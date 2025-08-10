@@ -2471,11 +2471,24 @@ body {
     --accent-color: #6b7280;
     --background-color: #111827;
     --card-background: #1f2937;
-    --text-color: #f9fafb;
+    --text-color: #ffffff;
     --border-color: #374151;
     --gradient-start: #1f2937;
     --gradient-end: #111827;
     --hover-overlay: rgba(107, 114, 128, 0.3);
+}
+
+[data-theme="black"] h1, [data-theme="black"] h2, [data-theme="black"] h3, 
+[data-theme="black"] h4, [data-theme="black"] h5, [data-theme="black"] h6, 
+[data-theme="black"] p, [data-theme="black"] span, [data-theme="black"] div, 
+[data-theme="black"] li, [data-theme="black"] td, [data-theme="black"] th, 
+[data-theme="black"] label, [data-theme="black"] small,
+[data-theme="black"] .app-title, [data-theme="black"] .app-description, 
+[data-theme="black"] .word-title, [data-theme="black"] .quiz-question,
+[data-theme="black"] .word-info, [data-theme="black"] .word-content, 
+[data-theme="black"] .stat-label, [data-theme="black"] .stat-value {
+    color: #ffffff !important;
+    text-shadow: 0 0 1px rgba(0, 0, 0, 0.8);
 }
 
 [data-theme="white"] {
@@ -2490,21 +2503,228 @@ body {
     --hover-overlay: rgba(139, 92, 246, 0.1);
 }
 
-/* Universal Text Visibility Fix */
-* {
-    color: var(--text-color) !important;
+/* Strong CSS Design with Universal Text Visibility */
+body, html {
+    color: #000000 !important;
+    font-weight: 500;
 }
 
-input, select, textarea, button {
-    color: var(--text-color) !important;
-    background: var(--card-background) !important;
-    border-color: var(--border-color) !important;
+/* Force black text on all text elements */
+h1, h2, h3, h4, h5, h6, p, span, div, li, td, th, label, small,
+.app-title, .app-description, .word-title, .quiz-question, 
+.word-info, .word-content, .stat-label, .stat-value,
+.form-group label, .category-card h3, .no-words h3, .no-words p,
+.results-header h2, .quiz-feedback h4, .word-marking-section h3,
+.word-marking-section p, .mark-option, .quiz-option,
+.results-breakdown, .learning-mode-grid h4, .specialized-modes h4,
+.theme-options h4, .theme-options h5, .word-item strong,
+.word-item span, .dictionary-stats .stat-label, .category-list h3,
+.note-item h4, .note-item p, .data-section h3, .data-section p,
+.word-selection-item strong, .word-selection-item span,
+.word-selection-item small, .selection-summary, .modal-content h3,
+.quiz-personalization h4 {
+    color: #000000 !important;
+    text-shadow: 0 0 1px rgba(255, 255, 255, 0.8);
+    font-weight: 600;
 }
 
-.main-btn, .mode-btn {
+/* Input elements with strong visibility */
+input, select, textarea {
+    color: #000000 !important;
+    background: rgba(255, 255, 255, 0.95) !important;
+    border: 2px solid var(--border-color) !important;
+    font-weight: 500;
+}
+
+input::placeholder {
+    color: #666666 !important;
+    font-weight: 400;
+}
+
+/* Button styling with proper contrast */
+.main-btn, .mode-btn, .action-btn {
+    color: white !important;
+    font-weight: 600;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.main-btn.secondary, .main-btn.tertiary, .back-btn {
+    color: #000000 !important;
+    background: rgba(255, 255, 255, 0.9) !important;
+    border: 2px solid #333333 !important;
+    text-shadow: none;
+}
+
+/* Card backgrounds for better contrast */
+.word-item, .category-card, .mode-btn, .quiz-option-card,
+.word-selection-item, .modal-content {
+    background: rgba(255, 255, 255, 0.95) !important;
+    border: 2px solid rgba(0, 0, 0, 0.2) !important;
+    backdrop-filter: blur(10px);
+}
+
+.word-selection-item.selected {
+    background: linear-gradient(135deg, var(--primary-color), var(--accent-color)) !important;
     color: white !important;
 }
 
-.main-btn.secondary, .main-btn.tertiary {
-    color: var(--text-color) !important;
+.word-selection-item.selected * {
+    color: white !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+/* Strong theme-specific enhancements */
+.container {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(20px);
+    border-radius: 15px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+}
+
+/* Enhanced visibility for specific elements */
+.quiz-feedback.correct {
+    background: rgba(16, 185, 129, 0.9) !important;
+    color: white !important;
+}
+
+.quiz-feedback.incorrect {
+    background: rgba(239, 68, 68, 0.9) !important;
+    color: white !important;
+}
+
+.toast {
+    color: white !important;
+    font-weight: 600;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+/* Stats and numbers */
+.stat-number {
+    color: #000000 !important;
+    font-weight: 700;
+    font-size: 1.2em;
+}
+
+
+/* Advanced Visual Effects and Animations */
+@keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+}
+
+/* Enhanced card effects */
+.word-item:hover, .category-card:hover {
+    animation: pulse 0.6s ease-in-out;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+}
+
+.mode-btn:hover {
+    animation: float 0.8s ease-in-out infinite;
+}
+
+/* Glowing borders for interactive elements */
+.word-selection-item:hover {
+    box-shadow: 0 0 20px var(--accent-color);
+    border-color: var(--accent-color) !important;
+}
+
+/* Enhanced gradient backgrounds */
+body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: 
+        radial-gradient(circle at 20% 80%, var(--primary-color) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, var(--accent-color) 0%, transparent 50%),
+        radial-gradient(circle at 40% 40%, var(--gradient-start) 0%, transparent 50%);
+    opacity: 0.1;
+    z-index: -2;
+    animation: gradientShift 20s ease infinite;
+}
+
+/* Particle effect background */
+body::after {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: 
+        radial-gradient(2px 2px at 20% 30%, white, transparent),
+        radial-gradient(2px 2px at 40% 70%, white, transparent),
+        radial-gradient(1px 1px at 90% 40%, white, transparent);
+    background-size: 200px 200px, 300px 300px, 150px 150px;
+    opacity: 0.3;
+    z-index: -1;
+    animation: float 15s ease-in-out infinite;
+}
+
+/* Interactive button effects */
+.main-btn, .mode-btn {
+    position: relative;
+    overflow: hidden;
+}
+
+.main-btn::after, .mode-btn::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+}
+
+.main-btn:active::after, .mode-btn:active::after {
+    width: 300px;
+    height: 300px;
+}
+
+/* Enhanced scroll effects */
+.screen {
+    animation: fadeInUp 0.6s ease-out;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Dynamic hover zones */
+.container:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+}
+
+/* Text emphasis effects */
+.word-item strong:hover {
+    animation: shimmer 1s ease-in-out;
+    background: linear-gradient(90deg, transparent, var(--accent-color), transparent);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent !important;
 }
