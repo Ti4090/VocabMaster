@@ -2235,7 +2235,8 @@ class VocabularyApp {
 
     toggleThemeOptions() {
         const options = document.getElementById('theme-options');
-        options.style.display = options.style.display === 'none' ? 'block' : 'none';
+        const isVisible = options.style.display === 'block' || options.style.display === '';
+        options.style.display = isVisible ? 'none' : 'block';
     }
 
     changeTheme(theme) {
@@ -2248,8 +2249,8 @@ class VocabularyApp {
             option.classList.toggle('active', option.dataset.theme === theme);
         });
         
-        // Hide theme options
-        document.getElementById('theme-options').style.display = 'none';
+        // Keep theme options visible after selection so user can see the change
+        // They can click outside to close if needed
         
         this.showToast(`Theme changed to ${theme}`, 'success');
     }
