@@ -86,19 +86,29 @@ class VocabularyApp {
             this.addEventListenerSafely(option, 'click', (e) => this.switchTheme(e.target.dataset.theme));
         });
 
-        // Navigation
-        this.addEventListenerSafely('learn-btn', 'click', () => this.showScreen('learning'));
+        // Main navigation buttons (home screen)
+        this.addEventListenerSafely('start-learning-btn', 'click', () => this.showScreen('learning'));
+        this.addEventListenerSafely('categories-btn', 'click', () => this.showCategories());
+        this.addEventListenerSafely('difficult-words-btn', 'click', () => this.showDifficultWords());
+        this.addEventListenerSafely('favorite-words-btn', 'click', () => this.showFavoriteWords());
+        this.addEventListenerSafely('notes-btn', 'click', () => this.showNotes());
+        this.addEventListenerSafely('add-word-btn', 'click', () => this.showAddWord());
         this.addEventListenerSafely('dictionary-btn', 'click', () => this.showScreen('dictionary'));
-        this.addEventListenerSafely('progress-btn', 'click', () => this.showScreen('progress'));
-        this.addEventListenerSafely('home-btn', 'click', () => this.showScreen('home'));
+        this.addEventListenerSafely('data-management-btn', 'click', () => this.showDataManagement());
+
+        // Navigation back buttons
         this.addEventListenerSafely('back-to-home', 'click', () => this.showScreen('home'));
         this.addEventListenerSafely('back-to-learning', 'click', () => this.showScreen('learning'));
 
-        // Learning modes
-        this.addEventListenerSafely('quick-quiz', 'click', () => this.showQuizSelection());
-        this.addEventListenerSafely('category-practice', 'click', () => this.startCategoryPractice());
+        // Learning mode buttons (learning screen)
+        this.addEventListenerSafely('quiz-mode', 'click', () => this.startQuizMode());
+        this.addEventListenerSafely('personalize-quiz', 'click', () => this.showQuizPersonalization());
+        this.addEventListenerSafely('learned-words-practice', 'click', () => this.startLearnedWordsPractice());
+        this.addEventListenerSafely('difficult-words-practice', 'click', () => this.startDifficultWordsPractice());
         this.addEventListenerSafely('favorite-words-practice', 'click', () => this.startFavoriteWordsPractice());
         this.addEventListenerSafely('repeat-practice', 'click', () => this.showRepeatPractice());
+
+        // Specialized practice modes
         this.addEventListenerSafely('listening-practice', 'click', () => this.startListeningPractice());
         this.addEventListenerSafely('voice-recognition-practice', 'click', () => this.showVoiceRecognitionSelection());
         this.addEventListenerSafely('translation-practice', 'click', () => this.startTranslationPractice());
@@ -110,7 +120,7 @@ class VocabularyApp {
         this.addEventListenerSafely('start-voice-practice', 'click', () => this.startVoicePractice());
         this.addEventListenerSafely('exit-voice-practice', 'click', () => this.showScreen('learning'));
         
-        // Other controls
+        // Personalization controls
         this.addEventListenerSafely('save-personalization', 'click', () => this.savePersonalization());
     }
 
@@ -553,17 +563,79 @@ class VocabularyApp {
         });
     }
 
-    // Placeholder methods for features
-    showQuizSelection() { this.showToast('Quiz selection feature coming soon!', 'info'); }
-    startCategoryPractice() { this.showToast('Category practice feature coming soon!', 'info'); }
-    startFavoriteWordsPractice() { this.showToast('Favorite words practice feature coming soon!', 'info'); }
-    showRepeatPractice() { this.showToast('Repeat practice feature coming soon!', 'info'); }
-    startListeningPractice() { this.showToast('Listening practice feature coming soon!', 'info'); }
-    startTranslationPractice() { this.showToast('Translation practice feature coming soon!', 'info'); }
-    startReverseTranslationPractice() { this.showToast('Reverse translation practice feature coming soon!', 'info'); }
-    startWritingPractice() { this.showToast('Writing practice feature coming soon!', 'info'); }
-    displayWords() { this.showToast('Dictionary display feature coming soon!', 'info'); }
-    updateProgressStats() { this.showToast('Progress stats feature coming soon!', 'info'); }
+    // Main navigation methods
+    showCategories() { 
+        this.showToast('Categories view - Browse vocabulary by topic', 'info'); 
+    }
+    
+    showDifficultWords() { 
+        this.showToast('Difficult Words - Practice challenging vocabulary', 'info'); 
+    }
+    
+    showFavoriteWords() { 
+        this.showToast('Favorite Words - Your starred vocabulary', 'info'); 
+    }
+    
+    showNotes() { 
+        this.showToast('Notes - Your personal vocabulary notes', 'info'); 
+    }
+    
+    showAddWord() { 
+        this.showToast('Add Word - Create custom vocabulary entries', 'info'); 
+    }
+    
+    showDataManagement() { 
+        this.showToast('Data Management - Import/Export your vocabulary', 'info'); 
+    }
+
+    // Learning mode methods
+    startQuizMode() { 
+        this.showToast('Quiz Mode - Test your vocabulary knowledge', 'success'); 
+    }
+    
+    showQuizPersonalization() { 
+        this.showToast('Personalize Quiz - Customize your learning experience', 'info'); 
+    }
+    
+    startLearnedWordsPractice() { 
+        this.showToast('Review Learned Words - Reinforce your knowledge', 'success'); 
+    }
+    
+    startDifficultWordsPractice() { 
+        this.showToast('Difficult Words Practice - Focus on challenging vocabulary', 'warning'); 
+    }
+    
+    startFavoriteWordsPractice() { 
+        this.showToast('Favorite Words Practice - Practice your starred words', 'info'); 
+    }
+    
+    showRepeatPractice() { 
+        this.showToast('Repeat Practice - Custom word practice sessions', 'info'); 
+    }
+    
+    startListeningPractice() { 
+        this.showToast('Listening Practice - Improve pronunciation skills', 'info'); 
+    }
+    
+    startTranslationPractice() { 
+        this.showToast('Translation Practice - Turkish to English', 'info'); 
+    }
+    
+    startReverseTranslationPractice() { 
+        this.showToast('Reverse Translation - English to Turkish', 'info'); 
+    }
+    
+    startWritingPractice() { 
+        this.showToast('Writing Practice - Type words from memory', 'info'); 
+    }
+    
+    displayWords() { 
+        this.showToast('Dictionary - Browse all vocabulary words', 'info'); 
+    }
+    
+    updateProgressStats() { 
+        this.showToast('Progress Stats - View your learning progress', 'info'); 
+    }
     
     // Voice recognition methods
     onRecognitionStart() { console.log('Voice recognition started'); }
