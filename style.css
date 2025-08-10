@@ -1743,32 +1743,61 @@ body {
     }
 }
 
-/* Theme System - Default White Theme */
+/* Theme System - Default Colorful Theme */
 :root {
-    --primary-color: #e2e8f0;
-    --primary-color-rgb: 226, 232, 240;
-    --secondary-color: #f1f5f9;
-    --background-color: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
-    --text-color: #000000;
-    --card-background: rgba(255,255,255,0.95);
-    --border-color: #cbd5e1;
-    --input-background: white;
-    --button-primary: linear-gradient(45deg, #e2e8f0, #cbd5e1);
-    --button-secondary: linear-gradient(45deg, #f1f5f9, #e2e8f0);
+    --primary-color: #ff6b6b;
+    --primary-color-rgb: 255, 107, 107;
+    --secondary-color: #4ecdc4;
+    --background-color: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+    --text-color: #ffffff;
+    --card-background: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(255,182,193,0.1) 100%);
+    --border-color: rgba(255,107,107,0.4);
+    --input-background: rgba(255,255,255,0.95);
+    --button-primary: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+    --button-secondary: linear-gradient(45deg, #45b7d1, #96ceb4);
 }
 
-/* Original Colorful Theme (now called "default") */
+/* Colorful Theme - Vibrant and Dynamic */
 [data-theme="default"] {
-    --primary-color: #667eea;
-    --primary-color-rgb: 102, 126, 234;
-    --secondary-color: #764ba2;
-    --background-color: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-    --text-color: #000000;
-    --card-background: rgba(255,255,255,0.9);
-    --border-color: #e0e0e0;
-    --input-background: white;
-    --button-primary: linear-gradient(45deg, #4CAF50, #45a049);
-    --button-secondary: linear-gradient(45deg, #2196F3, #1976D2);
+    --primary-color: #ff6b6b;
+    --primary-color-rgb: 255, 107, 107;
+    --secondary-color: #4ecdc4;
+    --background-color: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+    --text-color: #ffffff;
+    --card-background: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(255,182,193,0.1) 100%);
+    --border-color: rgba(255,107,107,0.4);
+    --input-background: rgba(255,255,255,0.95);
+    --button-primary: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+    --button-secondary: linear-gradient(45deg, #45b7d1, #96ceb4);
+}
+
+/* Colorful theme specific elements */
+[data-theme="default"] .container {
+    background: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(255,182,193,0.1) 100%) !important;
+    border: 2px solid rgba(255,107,107,0.3) !important;
+    box-shadow: 0 8px 32px rgba(255,107,107,0.2) !important;
+}
+
+[data-theme="default"] .word-item,
+[data-theme="default"] .category-card {
+    background: linear-gradient(135deg, rgba(255,255,255,0.9) 0%, rgba(78,205,196,0.1) 100%) !important;
+    border: 2px solid rgba(78,205,196,0.3) !important;
+    box-shadow: 0 4px 15px rgba(78,205,196,0.2) !important;
+}
+
+[data-theme="default"] .main-btn,
+[data-theme="default"] .action-btn {
+    background: linear-gradient(45deg, #ff6b6b, #4ecdc4) !important;
+    color: white !important;
+    border: none !important;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.3) !important;
+    box-shadow: 0 4px 15px rgba(255,107,107,0.3) !important;
+}
+
+[data-theme="default"] .main-btn:hover,
+[data-theme="default"] .action-btn:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 6px 20px rgba(255,107,107,0.4) !important;
 }
 
 /* Pure White Theme */
