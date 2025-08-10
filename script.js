@@ -338,6 +338,11 @@ class VocabularyApp {
         });
     }
 
+    getCategoryName(categoryId) {
+        const category = this.categories.find(cat => cat.id === categoryId);
+        return category ? category.name : 'General';
+    }
+
     // Event Listeners Setup
     setupEventListeners() {
         // Home screen navigation
