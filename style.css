@@ -3820,32 +3820,44 @@ h1, h2, h3, h4 {
     text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
 }
 
-/* Ensure all text is visible with strong contrast */
-p, span, div, label, button, input, textarea, select {
+/* SUPER BLACK TEXT - MAXIMUM VISIBILITY */
+*, *::before, *::after,
+p, span, div, label, button, input, textarea, select, h1, h2, h3, h4, h5, h6,
+.quiz-question, .quiz-option, .quiz-feedback, .word-item, .category-card,
+.container, .container *, .main-btn, .action-btn, .mode-btn {
     color: #000000 !important;
+    text-shadow: none !important;
+    font-weight: 700 !important;
 }
 
-/* Special handling for quiz text */
+/* Super white backgrounds for maximum contrast */
 .quiz-question, .quiz-option, .quiz-feedback {
-    color: #000000 !important;
-    background: rgba(255, 255, 255, 0.95) !important;
-    border: 2px solid rgba(0, 0, 0, 0.1) !important;
+    background: #FFFFFF !important;
+    border: 3px solid #000000 !important;
 }
 
-/* Word display text */
 .word-item, .category-card {
-    color: #000000 !important;
-    background: rgba(255, 255, 255, 0.98) !important;
+    background: #FFFFFF !important;
+    border: 2px solid #000000 !important;
 }
 
-/* Container text visibility */
 .container {
-    background: rgba(255, 255, 255, 0.95) !important;
-    color: #000000 !important;
+    background: #FFFFFF !important;
+    border: 2px solid #000000 !important;
 }
 
-.container * {
+/* Button text visibility */
+.main-btn, .action-btn {
+    color: #FFFFFF !important;
+    background: #000000 !important;
+    border: 2px solid #000000 !important;
+}
+
+/* Input field contrast */
+input[type="text"], input[type="search"], textarea, select {
+    background: #FFFFFF !important;
     color: #000000 !important;
+    border: 3px solid #000000 !important;
 }
 
 .app-title {
@@ -4032,4 +4044,94 @@ select:focus {
 /* Safe minimal transitions only */
 .word-item, .category-card, .mode-btn, .main-btn, .action-btn, .quiz-option {
     transition: box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease !important;
+}
+
+/* Footer Styles */
+.app-footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #000000 !important;
+    color: #FFFFFF !important;
+    padding: 15px 20px;
+    border-top: 3px solid #333333;
+    box-shadow: 0 -4px 15px rgba(0,0,0,0.3);
+    z-index: 1000;
+    font-size: 14px;
+    text-align: center;
+}
+
+.footer-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.footer-links {
+    display: flex;
+    gap: 30px;
+    flex-wrap: wrap;
+}
+
+.footer-links a {
+    color: #FFFFFF !important;
+    text-decoration: none !important;
+    font-weight: 600 !important;
+    transition: color 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.footer-links a:hover {
+    color: var(--primary-color) !important;
+    text-decoration: underline !important;
+}
+
+.footer-copyright {
+    color: #CCCCCC !important;
+    font-size: 12px;
+}
+
+.footer-copyright p {
+    margin: 0;
+    color: #CCCCCC !important;
+    font-weight: 400 !important;
+}
+
+/* Adjust main content to account for footer */
+body {
+    padding-bottom: 80px;
+}
+
+.screen {
+    margin-bottom: 80px;
+}
+
+/* Mobile footer adjustments */
+@media (max-width: 768px) {
+    .footer-content {
+        flex-direction: column;
+        text-align: center;
+        gap: 10px;
+    }
+    
+    .footer-links {
+        flex-direction: column;
+        gap: 15px;
+        align-items: center;
+    }
+    
+    body {
+        padding-bottom: 120px;
+    }
+    
+    .screen {
+        margin-bottom: 120px;
+    }
 }
