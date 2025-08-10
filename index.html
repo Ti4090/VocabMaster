@@ -160,9 +160,9 @@
                     <span class="btn-icon">📖</span>
                     All Words (Dictionary)
                 </button>
-                <button id="social-btn" class="main-btn success">
-                    <span class="btn-icon">👥</span>
-                    Social
+                <button id="statistics-btn" class="main-btn success">
+                    <span class="btn-icon">📊</span>
+                    Statistics & Reports
                 </button>
 
                 <button id="data-management-btn" class="main-btn tertiary">
@@ -825,128 +825,315 @@
         </div>
     </section>
 
-    <!-- Social Screen -->
-    <section id="social-screen" class="screen">
+    <!-- Statistics & Reports Screen -->
+    <section id="statistics-screen" class="screen">
         <div class="container">
             <header class="screen-header">
                 <button class="back-btn" onclick="app.showScreen('home')">← Back to Home</button>
-                <h2>👥 Social Features</h2>
+                <h2>📊 Statistics & Reports</h2>
             </header>
 
-            <div class="social-content">
-                <!-- Social Navigation -->
-                <div class="social-nav">
-                    <button id="profile-tab" class="social-tab active">👤 Profile</button>
-                    <button id="leaderboard-tab" class="social-tab">🏆 Leaderboard</button>
-                    <button id="friends-tab" class="social-tab">🤝 Friends</button>
-                    <button id="achievements-tab" class="social-tab">🏅 Achievements</button>
-                    <button id="share-tab" class="social-tab">📤 Share Progress</button>
+            <div class="statistics-content">
+                <!-- Statistics Navigation -->
+                <div class="stats-nav">
+                    <button id="overview-tab" class="stats-tab active">📈 Overview</button>
+                    <button id="detailed-tab" class="stats-tab">📋 Detailed Analysis</button>
+                    <button id="progress-tab" class="stats-tab">📊 Progress Tracking</button>
+                    <button id="reports-tab" class="stats-tab">📄 PDF Reports</button>
                 </div>
 
-                <!-- Profile Section -->
-                <div id="profile-section" class="social-section active">
-                    <div class="profile-card">
-                        <div class="profile-header">
-                            <div class="profile-avatar">
-                                <span id="profile-avatar-text">👤</span>
-                            </div>
-                            <div class="profile-info">
-                                <h3 id="profile-username">Vocabulary Learner</h3>
-                                <p id="profile-level">Level 1 Beginner</p>
-                                <div class="profile-stats">
-                                    <span id="profile-xp">0 XP</span>
-                                    <span id="profile-rank">Rank: #--</span>
-                                </div>
-                            </div>
-                            <button id="edit-profile-btn" class="action-btn">✏️ Edit</button>
-                        </div>
-                        <div class="profile-progress">
-                            <h4>Learning Progress</h4>
-                            <div class="progress-stats">
-                                <div class="progress-item">
-                                    <span class="progress-label">Words Learned</span>
-                                    <span class="progress-value" id="profile-words-learned">0</span>
-                                </div>
-                                <div class="progress-item">
-                                    <span class="progress-label">Quiz Accuracy</span>
-                                    <span class="progress-value" id="profile-accuracy">0%</span>
-                                </div>
-                                <div class="progress-item">
-                                    <span class="progress-label">Current Streak</span>
-                                    <span class="progress-value" id="profile-streak">0 days</span>
-                                </div>
-                                <div class="progress-item">
-                                    <span class="progress-label">Total Practice Time</span>
-                                    <span class="progress-value" id="profile-practice-time">0 min</span>
-                                </div>
+                <!-- Overview Section -->
+                <div id="overview-section" class="stats-section active">
+                    <div class="overview-grid">
+                        <div class="overview-card primary">
+                            <div class="card-icon">📚</div>
+                            <div class="card-content">
+                                <h3 id="overview-total-words">0</h3>
+                                <p>Total Words</p>
                             </div>
                         </div>
-                    </div>
-                </div>
-
-                <!-- Leaderboard Section -->
-                <div id="leaderboard-section" class="social-section">
-                    <div class="leaderboard-filters">
-                        <button id="weekly-leaderboard" class="filter-btn active">This Week</button>
-                        <button id="monthly-leaderboard" class="filter-btn">This Month</button>
-                        <button id="all-time-leaderboard" class="filter-btn">All Time</button>
-                    </div>
-                    <div class="leaderboard-list" id="leaderboard-list">
-                        <!-- Leaderboard entries will be populated here -->
-                    </div>
-                </div>
-
-                <!-- Friends Section -->
-                <div id="friends-section" class="social-section">
-                    <div class="friends-header">
-                        <h3>Friends & Community</h3>
-                        <button id="add-friend-btn" class="action-btn">👥 Add Friend</button>
-                    </div>
-                    <div class="friends-content">
-                        <div class="friend-requests" id="friend-requests" style="display: none;">
-                            <h4>Friend Requests</h4>
-                            <div id="requests-list"></div>
+                        <div class="overview-card success">
+                            <div class="card-icon">✅</div>
+                            <div class="card-content">
+                                <h3 id="overview-learned-words">0</h3>
+                                <p>Words Learned</p>
+                            </div>
                         </div>
-                        <div class="friends-list">
-                            <h4>Your Friends</h4>
-                            <div id="friends-list">
-                                <div class="no-friends">
-                                    <p>No friends yet! Add friends to compare progress and compete.</p>
-                                </div>
+                        <div class="overview-card warning">
+                            <div class="card-icon">⭐</div>
+                            <div class="card-content">
+                                <h3 id="overview-favorite-words">0</h3>
+                                <p>Favorite Words</p>
+                            </div>
+                        </div>
+                        <div class="overview-card danger">
+                            <div class="card-icon">⚠️</div>
+                            <div class="card-content">
+                                <h3 id="overview-difficult-words">0</h3>
+                                <p>Difficult Words</p>
+                            </div>
+                        </div>
+                        <div class="overview-card info">
+                            <div class="card-icon">🔥</div>
+                            <div class="card-content">
+                                <h3 id="overview-streak">0</h3>
+                                <p>Day Streak</p>
+                            </div>
+                        </div>
+                        <div class="overview-card secondary">
+                            <div class="card-icon">📁</div>
+                            <div class="card-content">
+                                <h3 id="overview-categories">0</h3>
+                                <p>Categories</p>
                             </div>
                         </div>
                     </div>
-                </div>
 
-                <!-- Achievements Section -->
-                <div id="achievements-section" class="social-section">
-                    <h3>🏅 Achievements</h3>
-                    <div class="achievements-grid" id="achievements-grid">
-                        <!-- Achievements will be populated here -->
+                    <!-- Learning Progress Chart -->
+                    <div class="progress-chart-container">
+                        <h3>Learning Progress Overview</h3>
+                        <div class="chart-placeholder">
+                            <div class="progress-visual">
+                                <div class="progress-circle">
+                                    <svg width="200" height="200">
+                                        <circle cx="100" cy="100" r="80" fill="none" stroke="#e0e0e0" stroke-width="20"/>
+                                        <circle id="progress-circle" cx="100" cy="100" r="80" fill="none" stroke="var(--primary-color)" 
+                                                stroke-width="20" stroke-linecap="round" 
+                                                stroke-dasharray="502.65" stroke-dashoffset="502.65"/>
+                                    </svg>
+                                    <div class="progress-text">
+                                        <span id="progress-percentage">0%</span>
+                                        <small>Learned</small>
+                                    </div>
+                                </div>
+                                <div class="progress-details">
+                                    <div class="detail-item">
+                                        <span class="detail-label">Words Added This Week:</span>
+                                        <span class="detail-value" id="words-this-week">0</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">Quiz Sessions Completed:</span>
+                                        <span class="detail-value" id="quiz-sessions">0</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">Average Quiz Score:</span>
+                                        <span class="detail-value" id="average-score">0%</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">Total Study Time:</span>
+                                        <span class="detail-value" id="total-study-time">0 min</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Share Progress Section -->
-                <div id="share-section" class="social-section">
-                    <h3>📤 Share Your Progress</h3>
-                    <div class="share-options">
-                        <div class="share-card">
-                            <h4>Generate Progress Report</h4>
-                            <p>Create a beautiful image showing your learning statistics</p>
-                            <button id="generate-progress-image" class="main-btn primary">📊 Generate Report</button>
+                <!-- Detailed Analysis Section -->
+                <div id="detailed-section" class="stats-section">
+                    <div class="detailed-analysis">
+                        <h3>📋 Detailed Learning Analysis</h3>
+                        
+                        <!-- Category Breakdown -->
+                        <div class="analysis-card">
+                            <h4>Category Performance</h4>
+                            <div id="category-breakdown" class="category-list">
+                                <!-- Categories will be populated here -->
+                            </div>
                         </div>
-                        <div class="share-card">
-                            <h4>Share Achievement</h4>
-                            <p>Share your latest achievement with friends</p>
-                            <select id="achievement-selector">
-                                <option value="">Select an achievement...</option>
-                            </select>
-                            <button id="share-achievement" class="main-btn secondary">🏆 Share Achievement</button>
+
+                        <!-- Difficulty Analysis -->
+                        <div class="analysis-card">
+                            <h4>Difficulty Level Distribution</h4>
+                            <div class="difficulty-stats">
+                                <div class="difficulty-item">
+                                    <span class="difficulty-label">Beginner:</span>
+                                    <div class="difficulty-bar">
+                                        <div class="difficulty-fill beginner" id="beginner-fill"></div>
+                                    </div>
+                                    <span class="difficulty-count" id="beginner-count">0</span>
+                                </div>
+                                <div class="difficulty-item">
+                                    <span class="difficulty-label">Intermediate:</span>
+                                    <div class="difficulty-bar">
+                                        <div class="difficulty-fill intermediate" id="intermediate-fill"></div>
+                                    </div>
+                                    <span class="difficulty-count" id="intermediate-count">0</span>
+                                </div>
+                                <div class="difficulty-item">
+                                    <span class="difficulty-label">Advanced:</span>
+                                    <div class="difficulty-bar">
+                                        <div class="difficulty-fill advanced" id="advanced-fill"></div>
+                                    </div>
+                                    <span class="difficulty-count" id="advanced-count">0</span>
+                                </div>
+                            </div>
                         </div>
-                        <div class="share-card">
-                            <h4>Challenge Friends</h4>
-                            <p>Create a vocabulary challenge for your friends</p>
-                            <button id="create-challenge" class="main-btn success">⚔️ Create Challenge</button>
+
+                        <!-- Quiz Performance -->
+                        <div class="analysis-card">
+                            <h4>Quiz Performance Breakdown</h4>
+                            <div class="quiz-stats">
+                                <div class="quiz-type-stats">
+                                    <div class="quiz-type-item">
+                                        <span class="quiz-type-label">Turkish to English:</span>
+                                        <span class="quiz-type-score" id="tr-en-score">0%</span>
+                                    </div>
+                                    <div class="quiz-type-item">
+                                        <span class="quiz-type-label">English to Turkish:</span>
+                                        <span class="quiz-type-score" id="en-tr-score">0%</span>
+                                    </div>
+                                    <div class="quiz-type-item">
+                                        <span class="quiz-type-label">Writing Practice:</span>
+                                        <span class="quiz-type-score" id="writing-score">0%</span>
+                                    </div>
+                                    <div class="quiz-type-item">
+                                        <span class="quiz-type-label">Audio Practice:</span>
+                                        <span class="quiz-type-score" id="audio-score">0%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Progress Tracking Section -->
+                <div id="progress-section" class="stats-section">
+                    <div class="progress-tracking">
+                        <h3>📊 Progress Tracking</h3>
+                        
+                        <div class="tracking-cards">
+                            <div class="tracking-card">
+                                <h4>Weekly Goals</h4>
+                                <div class="goal-progress">
+                                    <div class="goal-item">
+                                        <span>Words to Learn: <span id="weekly-goal">10</span></span>
+                                        <div class="goal-bar">
+                                            <div class="goal-fill" id="weekly-progress"></div>
+                                        </div>
+                                        <span class="goal-status" id="weekly-status">0/10</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="tracking-card">
+                                <h4>Learning Streaks</h4>
+                                <div class="streak-info">
+                                    <div class="streak-item">
+                                        <span class="streak-label">Current Streak:</span>
+                                        <span class="streak-value" id="current-streak">0 days</span>
+                                    </div>
+                                    <div class="streak-item">
+                                        <span class="streak-label">Longest Streak:</span>
+                                        <span class="streak-value" id="longest-streak">0 days</span>
+                                    </div>
+                                    <div class="streak-item">
+                                        <span class="streak-label">This Week:</span>
+                                        <span class="streak-value" id="week-activity">0/7 days</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="tracking-card">
+                                <h4>Recent Activity</h4>
+                                <div class="activity-log" id="recent-activity">
+                                    <!-- Recent activities will be populated here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PDF Reports Section -->
+                <div id="reports-section" class="stats-section">
+                    <div class="reports-generator">
+                        <h3>📄 PDF Reports</h3>
+                        
+                        <div class="report-options">
+                            <div class="report-card">
+                                <h4>Learning Summary Report</h4>
+                                <p>Comprehensive overview of your learning progress, statistics, and achievements</p>
+                                <div class="report-settings">
+                                    <label>
+                                        <input type="checkbox" id="include-words" checked>
+                                        Include word list
+                                    </label>
+                                    <label>
+                                        <input type="checkbox" id="include-categories" checked>
+                                        Include category breakdown
+                                    </label>
+                                    <label>
+                                        <input type="checkbox" id="include-progress" checked>
+                                        Include progress charts
+                                    </label>
+                                </div>
+                                <button id="generate-summary-pdf" class="main-btn primary">📄 Generate Summary PDF</button>
+                            </div>
+
+                            <div class="report-card">
+                                <h4>Detailed Analysis Report</h4>
+                                <p>In-depth analysis of quiz performance, difficulty levels, and learning patterns</p>
+                                <div class="report-settings">
+                                    <label>
+                                        <input type="checkbox" id="include-quiz-stats" checked>
+                                        Include quiz statistics
+                                    </label>
+                                    <label>
+                                        <input type="checkbox" id="include-difficulty" checked>
+                                        Include difficulty analysis
+                                    </label>
+                                    <label>
+                                        <input type="checkbox" id="include-recommendations" checked>
+                                        Include learning recommendations
+                                    </label>
+                                </div>
+                                <button id="generate-analysis-pdf" class="main-btn secondary">📊 Generate Analysis PDF</button>
+                            </div>
+
+                            <div class="report-card">
+                                <h4>Progress Timeline Report</h4>
+                                <p>Visual timeline of your learning journey with milestones and achievements</p>
+                                <div class="report-settings">
+                                    <label>
+                                        <input type="checkbox" id="include-timeline" checked>
+                                        Include progress timeline
+                                    </label>
+                                    <label>
+                                        <input type="checkbox" id="include-milestones" checked>
+                                        Include milestone markers
+                                    </label>
+                                    <label>
+                                        <input type="checkbox" id="include-streaks" checked>
+                                        Include streak information
+                                    </label>
+                                </div>
+                                <button id="generate-timeline-pdf" class="main-btn success">📈 Generate Timeline PDF</button>
+                            </div>
+
+                            <div class="report-card">
+                                <h4>Custom Report</h4>
+                                <p>Create a personalized report with selected data and custom date range</p>
+                                <div class="report-settings">
+                                    <div class="date-range">
+                                        <label>From: <input type="date" id="report-start-date"></label>
+                                        <label>To: <input type="date" id="report-end-date"></label>
+                                    </div>
+                                    <div class="custom-options">
+                                        <label><input type="checkbox" id="custom-overview">Overview Statistics</label>
+                                        <label><input type="checkbox" id="custom-words">Word Lists</label>
+                                        <label><input type="checkbox" id="custom-quizzes">Quiz Results</label>
+                                        <label><input type="checkbox" id="custom-progress">Progress Charts</label>
+                                    </div>
+                                </div>
+                                <button id="generate-custom-pdf" class="main-btn info">🎯 Generate Custom PDF</button>
+                            </div>
+                        </div>
+
+                        <div class="pdf-history">
+                            <h4>Recent Reports</h4>
+                            <div id="pdf-history-list" class="history-list">
+                                <p class="no-reports">No reports generated yet. Create your first report above!</p>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -954,98 +1141,7 @@
         </div>
     </section>
 
-    <!-- Edit Profile Modal -->
-    <div id="edit-profile-modal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3>Edit Profile</h3>
-                <button class="modal-close" id="close-profile-modal">&times;</button>
-            </div>
-            <div class="modal-body">
-                <div class="form-group">
-                    <label for="profile-username-input">Username</label>
-                    <input type="text" id="profile-username-input" maxlength="20" placeholder="Enter your username">
-                </div>
-                <div class="form-group">
-                    <label for="profile-avatar-selector">Avatar</label>
-                    <div class="avatar-options">
-                        <button class="avatar-option" data-avatar="👤">👤</button>
-                        <button class="avatar-option" data-avatar="🧑‍🎓">🧑‍🎓</button>
-                        <button class="avatar-option" data-avatar="👩‍🏫">👩‍🏫</button>
-                        <button class="avatar-option" data-avatar="🧑‍💼">🧑‍💼</button>
-                        <button class="avatar-option" data-avatar="🦸">🦸</button>
-                        <button class="avatar-option" data-avatar="🤖">🤖</button>
-                        <button class="avatar-option" data-avatar="🦉">🦉</button>
-                        <button class="avatar-option" data-avatar="🐱">🐱</button>
-                    </div>
-                </div>
-                <div class="modal-actions">
-                    <button id="save-profile-changes" class="main-btn primary">💾 Save Changes</button>
-                    <button id="cancel-profile-edit" class="main-btn secondary">❌ Cancel</button>
-                </div>
-            </div>
-        </div>
-    </div>
 
-    <!-- Add Friend Modal -->
-    <div id="add-friend-modal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3>Add Friend</h3>
-                <button class="modal-close" id="close-add-friend-modal">&times;</button>
-            </div>
-            <div class="modal-body">
-                <div class="form-group">
-                    <label for="friend-username">Friend's Username</label>
-                    <input type="text" id="friend-username" placeholder="Enter username">
-                </div>
-                <div class="form-group">
-                    <label for="friend-code">Or Friend Code</label>
-                    <input type="text" id="friend-code" placeholder="Enter friend code">
-                </div>
-                <div class="modal-actions">
-                    <button id="send-friend-request" class="main-btn primary">📤 Send Request</button>
-                    <button id="cancel-add-friend" class="main-btn secondary">❌ Cancel</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Challenge Modal -->
-    <div id="challenge-modal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3>Create Challenge</h3>
-                <button class="modal-close" id="close-challenge-modal">&times;</button>
-            </div>
-            <div class="modal-body">
-                <div class="form-group">
-                    <label for="challenge-name">Challenge Name</label>
-                    <input type="text" id="challenge-name" placeholder="Enter challenge name">
-                </div>
-                <div class="form-group">
-                    <label for="challenge-type">Challenge Type</label>
-                    <select id="challenge-type">
-                        <option value="quiz">Quiz Challenge</option>
-                        <option value="streak">Streak Challenge</option>
-                        <option value="words">Word Learning Challenge</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label for="challenge-target">Target</label>
-                    <input type="number" id="challenge-target" min="1" placeholder="Enter target number">
-                </div>
-                <div class="form-group">
-                    <label for="challenge-duration">Duration (days)</label>
-                    <input type="number" id="challenge-duration" min="1" max="30" value="7">
-                </div>
-                <div class="modal-actions">
-                    <button id="create-challenge-btn" class="main-btn primary">⚔️ Create Challenge</button>
-                    <button id="cancel-challenge" class="main-btn secondary">❌ Cancel</button>
-                </div>
-            </div>
-        </div>
-    </div>
 
     <!-- Edit Word Modal -->
     <div id="edit-word-modal" class="modal">

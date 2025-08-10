@@ -5206,75 +5206,339 @@ input[type="text"], input[type="search"], textarea, select {
     display: block;
 }
 
-/* Profile Section */
-.profile-card {
+/* Statistics Overview Section */
+.stats-overview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.overview-card {
     background: var(--card-background);
     border-radius: 12px;
     padding: 25px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    text-align: center;
+    border: 2px solid transparent;
+    transition: all 0.3s ease;
+}
+
+.overview-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    border-color: var(--primary-color);
+}
+
+.overview-number {
+    font-size: 3rem;
+    font-weight: 700;
+    color: var(--primary-color);
+    margin-bottom: 10px;
+    line-height: 1;
+}
+
+.overview-label {
+    font-size: 1.1rem;
+    color: var(--text-color);
+    font-weight: 600;
+    margin: 0;
+}
+
+/* Progress Circle */
+.progress-circle-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 30px;
+    background: var(--card-background);
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    margin-bottom: 30px;
+}
+
+.progress-circle-svg {
+    width: 200px;
+    height: 200px;
+    transform: rotate(-90deg);
     margin-bottom: 20px;
+}
+
+.progress-circle-bg {
+    fill: none;
+    stroke: rgba(var(--primary-color-rgb), 0.1);
+    stroke-width: 8;
+}
+
+.progress-circle {
+    fill: none;
+    stroke: var(--primary-color);
+    stroke-width: 8;
+    stroke-linecap: round;
+    stroke-dasharray: 502.65;
+    stroke-dashoffset: 502.65;
+    transition: stroke-dashoffset 1s ease-in-out;
+}
+
+.progress-percentage {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--primary-color);
+    margin-bottom: 10px;
+}
+
+.progress-text {
+    font-size: 1.2rem;
+    color: var(--text-color);
+    font-weight: 600;
+}
+
+/* Detailed Analysis Section */
+.analysis-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 25px;
+    margin-bottom: 30px;
+}
+
+.analysis-card {
+    background: var(--card-background);
+    border-radius: 12px;
+    padding: 25px;
     box-shadow: 0 4px 15px rgba(0,0,0,0.1);
 }
 
-.profile-header {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-    margin-bottom: 25px;
-    flex-wrap: wrap;
+.analysis-card h3 {
+    color: var(--primary-color);
+    margin-bottom: 20px;
+    font-size: 1.3rem;
+    border-bottom: 2px solid var(--primary-color);
+    padding-bottom: 10px;
 }
 
-.profile-avatar {
-    width: 80px;
-    height: 80px;
+.category-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 0;
+    border-bottom: 1px solid rgba(var(--primary-color-rgb), 0.1);
+}
+
+.category-item:last-child {
+    border-bottom: none;
+}
+
+.category-info {
+    flex: 1;
+}
+
+.category-name {
+    font-weight: 600;
+    color: var(--text-color);
+    display: block;
+    margin-bottom: 5px;
+}
+
+.category-stats {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+.category-progress {
+    width: 100px;
+    height: 8px;
+    background: rgba(var(--primary-color-rgb), 0.1);
+    border-radius: 4px;
+    margin: 0 15px;
+    overflow: hidden;
+}
+
+.category-progress-bar {
+    height: 100%;
+    background: var(--primary-color);
+    border-radius: 4px;
+    transition: width 0.5s ease;
+}
+
+.category-percentage {
+    font-weight: 600;
+    color: var(--primary-color);
+    min-width: 40px;
+    text-align: right;
+}
+
+/* Difficulty Distribution */
+.difficulty-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.difficulty-item {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.difficulty-label {
+    width: 100px;
+    font-weight: 600;
+    color: var(--text-color);
+}
+
+.difficulty-bar {
+    flex: 1;
+    height: 20px;
+    background: rgba(var(--primary-color-rgb), 0.1);
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+}
+
+.difficulty-fill {
+    height: 100%;
+    border-radius: 10px;
+    transition: width 0.5s ease;
+}
+
+.difficulty-count {
+    font-weight: 600;
+    color: var(--primary-color);
+    min-width: 40px;
+    text-align: right;
+}
+
+/* Quiz Performance Grid */
+.quiz-performance-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+}
+
+.quiz-performance-item {
+    text-align: center;
+    padding: 20px;
+    background: rgba(var(--primary-color-rgb), 0.05);
+    border-radius: 10px;
+    border: 2px solid transparent;
+    transition: all 0.3s ease;
+}
+
+.quiz-performance-item:hover {
+    border-color: var(--primary-color);
+    transform: translateY(-3px);
+}
+
+.quiz-performance-score {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--primary-color);
+    margin-bottom: 8px;
+}
+
+.quiz-performance-label {
+    font-size: 0.9rem;
+    color: var(--text-color);
+    font-weight: 600;
+}
+
+/* Progress Tracking Section */
+.progress-tracking-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 25px;
+    margin-bottom: 30px;
+}
+
+.tracking-card {
+    background: var(--card-background);
+    border-radius: 12px;
+    padding: 25px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.tracking-card h3 {
+    color: var(--primary-color);
+    margin-bottom: 20px;
+    font-size: 1.3rem;
+    border-bottom: 2px solid var(--primary-color);
+    padding-bottom: 10px;
+}
+
+/* Weekly Goals */
+.weekly-goal-container {
+    text-align: center;
+}
+
+.weekly-goal-circle {
+    width: 120px;
+    height: 120px;
     border-radius: 50%;
-    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    background: conic-gradient(var(--primary-color) 0deg, rgba(var(--primary-color-rgb), 0.1) 0deg);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 2.5rem;
-    color: white;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    margin: 0 auto 20px;
+    position: relative;
 }
 
-.profile-info h3 {
-    margin: 0 0 5px 0;
-    font-size: 1.8rem;
+.weekly-goal-text {
+    font-size: 1.2rem;
+    font-weight: 700;
     color: var(--text-color);
 }
 
-.profile-info p {
-    margin: 0 0 10px 0;
-    color: var(--primary-color);
-    font-weight: 600;
-}
-
-.profile-stats {
-    display: flex;
-    gap: 15px;
-    flex-wrap: wrap;
-}
-
-.profile-stats span {
+.weekly-progress-bar {
+    width: 100%;
+    height: 12px;
     background: rgba(var(--primary-color-rgb), 0.1);
-    padding: 5px 12px;
-    border-radius: 20px;
-    font-size: 0.9rem;
+    border-radius: 6px;
+    overflow: hidden;
+    margin: 15px 0;
+}
+
+.weekly-progress {
+    height: 100%;
+    background: var(--primary-color);
+    border-radius: 6px;
+    transition: width 0.5s ease;
+}
+
+/* Streak Information */
+.streak-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    text-align: center;
+}
+
+.streak-item {
+    padding: 15px;
+    background: rgba(var(--primary-color-rgb), 0.05);
+    border-radius: 8px;
+}
+
+.streak-number {
+    font-size: 1.8rem;
+    font-weight: 700;
     color: var(--primary-color);
+    margin-bottom: 5px;
+}
+
+.streak-label {
+    font-size: 0.9rem;
+    color: var(--text-color);
     font-weight: 600;
 }
 
-.profile-progress h4 {
-    margin-bottom: 15px;
-    color: var(--text-color);
-}
-
-.progress-stats {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+/* Recent Activity */
+.activity-list {
+    display: flex;
+    flex-direction: column;
     gap: 15px;
 }
 
-.progress-item {
+.activity-item {
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -5284,41 +5548,339 @@ input[type="text"], input[type="search"], textarea, select {
     border-left: 4px solid var(--primary-color);
 }
 
-.progress-label {
+.activity-text {
+    flex: 1;
+}
+
+.activity-action {
     font-weight: 600;
     color: var(--text-color);
 }
 
-.progress-value {
-    font-weight: 700;
+.activity-item-text {
     color: var(--primary-color);
-    font-size: 1.1rem;
+    font-weight: 500;
 }
 
-/* Leaderboard Section */
-.leaderboard-filters {
-    display: flex;
-    gap: 10px;
-    margin-bottom: 20px;
-    flex-wrap: wrap;
+.activity-time {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    font-weight: 500;
 }
 
-.filter-btn {
-    padding: 10px 20px;
-    background: rgba(var(--primary-color-rgb), 0.1);
+/* PDF Reports Section */
+.pdf-reports-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 25px;
+    margin-bottom: 30px;
+}
+
+.pdf-report-card {
+    background: var(--card-background);
+    border-radius: 12px;
+    padding: 25px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
     border: 2px solid transparent;
-    border-radius: 25px;
-    cursor: pointer;
-    color: var(--primary-color);
-    font-weight: 600;
     transition: all 0.3s ease;
 }
 
-.filter-btn.active,
-.filter-btn:hover {
+.pdf-report-card:hover {
+    border-color: var(--primary-color);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+.pdf-report-card h3 {
+    color: var(--primary-color);
+    margin-bottom: 15px;
+    font-size: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.pdf-report-card .report-icon {
+    font-size: 1.5rem;
+}
+
+.pdf-report-card p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-bottom: 20px;
+    line-height: 1.5;
+}
+
+.report-options {
+    margin-bottom: 20px;
+}
+
+.report-options h4 {
+    color: var(--text-color);
+    font-size: 1rem;
+    margin-bottom: 10px;
+}
+
+.checkbox-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.checkbox-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.checkbox-item input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--primary-color);
+}
+
+.checkbox-item label {
+    color: var(--text-color);
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.date-range-selector {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.date-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.date-row label {
+    color: var(--text-color);
+    font-weight: 600;
+    min-width: 60px;
+}
+
+.date-row input[type="date"] {
+    flex: 1;
+    padding: 8px 12px;
+    border: 2px solid var(--border-color);
+    border-radius: 6px;
+    background: var(--input-background);
+    color: var(--text-color);
+    font-size: 0.9rem;
+}
+
+.generate-btn {
+    width: 100%;
+    padding: 12px;
     background: var(--primary-color);
     color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.generate-btn:hover {
+    background: var(--primary-color-dark);
     transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(var(--primary-color-rgb), 0.3);
+}
+
+.generate-btn:active {
+    transform: translateY(0);
+}
+
+/* PDF History Section */
+.pdf-history {
+    background: var(--card-background);
+    border-radius: 12px;
+    padding: 25px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    margin-top: 30px;
+}
+
+.pdf-history h3 {
+    color: var(--primary-color);
+    margin-bottom: 20px;
+    font-size: 1.3rem;
+    border-bottom: 2px solid var(--primary-color);
+    padding-bottom: 10px;
+}
+
+.pdf-history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.report-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px;
+    background: rgba(var(--primary-color-rgb), 0.05);
+    border-radius: 8px;
+    border-left: 4px solid var(--primary-color);
+}
+
+.report-info {
+    flex: 1;
+}
+
+.report-name {
+    font-weight: 600;
+    color: var(--text-color);
+    display: block;
+    margin-bottom: 5px;
+}
+
+.report-date {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+.no-reports {
+    text-align: center;
+    color: var(--text-muted);
+    font-style: italic;
+    padding: 40px 20px;
+}
+
+/* Statistics Tab Navigation */
+.stats-tabs {
+    display: flex;
+    background: rgba(var(--primary-color-rgb), 0.1);
+    border-radius: 10px;
+    padding: 5px;
+    margin-bottom: 30px;
+    overflow-x: auto;
+}
+
+.stats-tab {
+    flex: 1;
+    padding: 12px 20px;
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+    color: var(--primary-color);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+    min-width: 120px;
+}
+
+.stats-tab.active {
+    background: var(--primary-color);
+    color: white;
+    box-shadow: 0 2px 8px rgba(var(--primary-color-rgb), 0.3);
+}
+
+.stats-tab:hover:not(.active) {
+    background: rgba(var(--primary-color-rgb), 0.2);
+}
+
+.stats-section {
+    display: none;
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+.stats-section.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Responsive Design for Statistics */
+@media (max-width: 768px) {
+    .stats-overview-grid {
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+    }
+    
+    .overview-number {
+        font-size: 2.2rem;
+    }
+    
+    .analysis-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    
+    .progress-tracking-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    
+    .pdf-reports-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    
+    .stats-tabs {
+        flex-direction: column;
+        gap: 5px;
+    }
+    
+    .stats-tab {
+        flex: none;
+        width: 100%;
+    }
+    
+    .progress-circle-svg {
+        width: 150px;
+        height: 150px;
+    }
+    
+    .progress-percentage {
+        font-size: 2rem;
+    }
+    
+    .category-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+    
+    .category-progress {
+        width: 100%;
+        margin: 0;
+    }
+    
+    .difficulty-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+    
+    .difficulty-bar {
+        width: 100%;
+    }
+    
+    .quiz-performance-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+    
+    .streak-stats {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+}
     box-shadow: 0 4px 15px rgba(var(--primary-color-rgb), 0.3);
 }
 
