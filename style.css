@@ -4473,18 +4473,19 @@ input:focus, textarea:focus, select:focus, button:focus {
 
 /* Footer Styles */
 .app-footer {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
+    position: static;
+    bottom: auto;
+    left: auto;
+    right: auto;
     background: #000000 !important;
     color: #FFFFFF !important;
-    padding: 15px 20px;
+    padding: 25px 20px;
     border-top: 3px solid #333333;
     box-shadow: 0 -4px 15px rgba(0,0,0,0.3);
     z-index: 1000;
     font-size: 14px;
     text-align: center;
+    margin-top: 50px;
 }
 
 .footer-content {
@@ -4513,6 +4514,19 @@ input:focus, textarea:focus, select:focus, button:focus {
     gap: 8px;
 }
 
+.instagram-icon {
+    width: 20px;
+    height: 20px;
+    background: linear-gradient(45deg, #f09433 0%,#e6683c 25%,#dc2743 50%,#cc2366 75%,#bc1888 100%);
+    border-radius: 5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 12px;
+    font-weight: bold;
+}
+
 .footer-links a:hover {
     color: var(--primary-color) !important;
     text-decoration: underline !important;
@@ -4529,13 +4543,13 @@ input:focus, textarea:focus, select:focus, button:focus {
     font-weight: 400 !important;
 }
 
-/* Adjust main content to account for footer */
+/* Remove fixed footer spacing */
 body {
-    padding-bottom: 80px;
+    padding-bottom: 0;
 }
 
 .screen {
-    margin-bottom: 80px;
+    margin-bottom: 0;
 }
 
 /* Mobile footer adjustments */
@@ -4550,13 +4564,5 @@ body {
         flex-direction: column;
         gap: 15px;
         align-items: center;
-    }
-    
-    body {
-        padding-bottom: 120px;
-    }
-    
-    .screen {
-        margin-bottom: 120px;
     }
 }
