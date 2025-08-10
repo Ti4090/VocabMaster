@@ -1990,6 +1990,26 @@ body {
     border: 2px solid #dee2e6 !important;
 }
 
+/* Black theme neon hover effects */
+[data-theme="black"] .main-btn:hover,
+[data-theme="black"] .action-btn:hover,
+[data-theme="black"] button:hover {
+    box-shadow: 
+        0 0 35px rgba(0, 255, 136, 0.8),
+        0 0 70px rgba(0, 255, 136, 0.6),
+        0 0 105px rgba(0, 255, 136, 0.4) !important;
+    text-shadow: 0 0 15px rgba(0, 255, 136, 0.8) !important;
+}
+
+[data-theme="black"] .word-item:hover,
+[data-theme="black"] .category-card:hover,
+[data-theme="black"] .quiz-option:hover {
+    border-color: #00ffff !important;
+    box-shadow: 
+        0 0 25px rgba(0, 255, 255, 0.5),
+        0 0 50px rgba(0, 255, 255, 0.3) !important;
+}
+
 [data-theme="green"] .theme-toggle {
     background: linear-gradient(135deg, #28a745 0%, #20c997 100%) !important;
     color: #FFFFFF !important;
@@ -3911,12 +3931,67 @@ button, input, textarea, select {
     text-shadow: 0 0 10px rgba(102, 126, 234, 0.3) !important;
 }
 
-/* Neon glow effects for interactive elements */
+/* Neon glow effects for interactive elements - theme adaptive */
 .main-btn, .action-btn, .mode-btn {
     box-shadow: 
         0 0 20px rgba(var(--primary-color-rgb), 0.4),
         0 4px 15px rgba(0,0,0,0.2) !important;
     border: 2px solid var(--primary-color) !important;
+}
+
+/* Theme-specific neon colors */
+[data-theme="default"] .main-btn,
+[data-theme="default"] .action-btn,
+[data-theme="default"] button {
+    box-shadow: 
+        0 0 20px rgba(102, 126, 234, 0.4),
+        0 4px 15px rgba(0,0,0,0.2) !important;
+    border: 2px solid #667eea !important;
+}
+
+[data-theme="green"] .main-btn,
+[data-theme="green"] .action-btn,
+[data-theme="green"] button {
+    box-shadow: 
+        0 0 20px rgba(40, 167, 69, 0.4),
+        0 4px 15px rgba(0,0,0,0.2) !important;
+    border: 2px solid #28a745 !important;
+}
+
+[data-theme="red"] .main-btn,
+[data-theme="red"] .action-btn,
+[data-theme="red"] button {
+    box-shadow: 
+        0 0 20px rgba(220, 53, 69, 0.4),
+        0 4px 15px rgba(0,0,0,0.2) !important;
+    border: 2px solid #dc3545 !important;
+}
+
+[data-theme="blue"] .main-btn,
+[data-theme="blue"] .action-btn,
+[data-theme="blue"] button {
+    box-shadow: 
+        0 0 20px rgba(0, 123, 255, 0.4),
+        0 4px 15px rgba(0,0,0,0.2) !important;
+    border: 2px solid #007bff !important;
+}
+
+[data-theme="orange"] .main-btn,
+[data-theme="orange"] .action-btn,
+[data-theme="orange"] button {
+    box-shadow: 
+        0 0 20px rgba(253, 126, 20, 0.4),
+        0 4px 15px rgba(0,0,0,0.2) !important;
+    border: 2px solid #fd7e14 !important;
+}
+
+[data-theme="pink"] .main-btn,
+[data-theme="pink"] .action-btn,
+[data-theme="pink"] button {
+    box-shadow: 
+        0 0 20px rgba(232, 62, 140, 0.4),
+        0 4px 15px rgba(0,0,0,0.2) !important;
+    border: 2px solid #e83e8c !important;
 }
 
 .app-title {
@@ -3972,22 +4047,22 @@ button, input, textarea, select {
     border: 2px solid #00ff88 !important;
     color: #000000 !important;
     box-shadow: 
-        0 0 20px rgba(0, 255, 136, 0.3),
-        0 0 40px rgba(0, 204, 255, 0.2) !important;
+        0 0 15px rgba(0, 255, 136, 0.4),
+        0 0 30px rgba(0, 255, 136, 0.2) !important;
 }
 
 [data-theme="black"] .main-btn,
 [data-theme="black"] .action-btn,
 [data-theme="black"] button {
-    color: #000000 !important;
-    background: linear-gradient(135deg, #00ff88 0%, #00ccff 50%, #ff00ff 100%) !important;
+    color: #FFFFFF !important;
+    background: #000000 !important;
     border: 2px solid #00ff88 !important;
     box-shadow: 
         0 0 25px rgba(0, 255, 136, 0.6),
-        0 0 50px rgba(0, 204, 255, 0.4),
-        0 0 75px rgba(255, 0, 255, 0.3) !important;
+        0 0 50px rgba(0, 255, 136, 0.4),
+        0 0 75px rgba(0, 255, 136, 0.2) !important;
     font-weight: 700 !important;
-    text-shadow: none !important;
+    text-shadow: 0 0 10px rgba(0, 255, 136, 0.5) !important;
 }
 
 [data-theme="black"] input,
