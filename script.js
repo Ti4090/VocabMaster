@@ -2900,10 +2900,6 @@ class VocabularyApp {
     editNote(noteId) {
         this.showToast('Edit note functionality coming soon!', 'info');
     }
-}
-
-// Initialize the application
-const app = new VocabularyApp();
 
     // Advanced Visual Effects System
     initializeAdvancedEffects() {
@@ -3174,4 +3170,8 @@ const app = new VocabularyApp();
             document.head.removeChild(style);
         }, 1500);
     }
+}
+
+// Initialize the application
+const app = new VocabularyApp();
 
