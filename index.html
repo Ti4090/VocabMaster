@@ -783,6 +783,30 @@
         </div>
     </section>
 
+    <!-- Edit Note Modal -->
+    <div id="edit-note-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Edit Note</h3>
+                <button class="modal-close" id="close-edit-note-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="edit-note-title">Note Title *</label>
+                    <input type="text" id="edit-note-title" required maxlength="100">
+                </div>
+                <div class="form-group">
+                    <label for="edit-note-content">Note Content *</label>
+                    <textarea id="edit-note-content" required rows="6"></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button id="save-note-changes" class="main-btn primary">💾 Save Changes</button>
+                    <button id="cancel-note-edit" class="main-btn secondary">❌ Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Data Management Screen -->
     <section id="data-management-screen" class="screen">
         <div class="container">

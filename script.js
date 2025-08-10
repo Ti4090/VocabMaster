@@ -423,6 +423,11 @@ class VocabularyApp {
         this.addEventListenerSafely('cancel-edit', 'click', () => this.closeEditModal());
         this.addEventListenerSafely('edit-word-form', 'submit', (e) => this.saveWordEdit(e));
         
+        // Edit note modal
+        this.addEventListenerSafely('close-edit-note-modal', 'click', () => this.hideEditNoteModal());
+        this.addEventListenerSafely('save-note-changes', 'click', () => this.saveNoteChanges());
+        this.addEventListenerSafely('cancel-note-edit', 'click', () => this.hideEditNoteModal());
+        
         // Quiz personalization
         this.addEventListenerSafely('apply-quiz-settings', 'click', () => this.applyQuizSettings());
         this.addEventListenerSafely('close-quiz-settings', 'click', () => this.hideQuizPersonalization());
@@ -2905,7 +2910,63 @@ class VocabularyApp {
     }
 
     editNote(noteId) {
-        this.showToast('Edit note functionality coming soon!', 'info');
+        const note = this.notes.find(n => n.id === noteId);
+        if (!note) {
+            this.showToast('Note not found', 'error');
+            return;
+        }
+        
+        // Populate edit modal
+        document.getElementById('edit-note-title').value = note.title;
+        document.getElementById('edit-note-content').value = note.content;
+        
+        // Store current note ID for saving
+        this.currentEditingNoteId = noteId;
+        
+        // Show modal
+        this.showEditNoteModal();
+    }
+
+    showEditNoteModal() {
+        document.getElementById('edit-note-modal').style.display = 'block';
+    }
+
+    hideEditNoteModal() {
+        document.getElementById('edit-note-modal').style.display = 'none';
+        this.currentEditingNoteId = null;
+    }
+
+    saveNoteChanges() {
+        const title = document.getElementById('edit-note-title').value.trim();
+        const content = document.getElementById('edit-note-content').value.trim();
+        
+        if (!title || !content) {
+            this.showToast('Please fill in both title and content', 'warning');
+            return;
+        }
+        
+        if (!this.currentEditingNoteId) {
+            this.showToast('No note selected for editing', 'error');
+            return;
+        }
+        
+        // Find and update the note
+        const noteIndex = this.notes.findIndex(note => note.id === this.currentEditingNoteId);
+        if (noteIndex === -1) {
+            this.showToast('Note not found', 'error');
+            return;
+        }
+        
+        // Update note
+        this.notes[noteIndex].title = title;
+        this.notes[noteIndex].content = content;
+        this.notes[noteIndex].updatedAt = new Date().toISOString();
+        
+        // Save and refresh
+        this.saveData();
+        this.displayNotes();
+        this.hideEditNoteModal();
+        this.showToast('Note updated successfully!', 'success');
     }
 
     // Optimized Visual Effects System
