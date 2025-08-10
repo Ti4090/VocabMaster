@@ -1995,19 +1995,19 @@ body {
 [data-theme="black"] .action-btn:hover,
 [data-theme="black"] button:hover {
     box-shadow: 
-        0 0 35px rgba(255, 255, 255, 0.8),
-        0 0 70px rgba(255, 255, 255, 0.6),
-        0 0 105px rgba(255, 255, 255, 0.4) !important;
-    text-shadow: 0 0 15px rgba(255, 255, 255, 0.8) !important;
+        0 0 35px rgba(0, 0, 0, 0.8),
+        0 0 70px rgba(0, 0, 0, 0.6),
+        0 0 105px rgba(0, 0, 0, 0.4) !important;
+    text-shadow: 0 0 15px rgba(0, 0, 0, 0.8) !important;
 }
 
 [data-theme="black"] .word-item:hover,
 [data-theme="black"] .category-card:hover,
 [data-theme="black"] .quiz-option:hover {
-    border-color: #FFFFFF !important;
+    border-color: #000000 !important;
     box-shadow: 
-        0 0 25px rgba(255, 255, 255, 0.5),
-        0 0 50px rgba(255, 255, 255, 0.3) !important;
+        0 0 25px rgba(0, 0, 0, 0.5),
+        0 0 50px rgba(0, 0, 0, 0.3) !important;
 }
 
 [data-theme="green"] .theme-toggle {
@@ -4028,7 +4028,7 @@ button, input, textarea, select {
 
 /* Black theme specific overrides */
 [data-theme="black"] {
-    background: #FFFFFF !important;
+    background: #000000 !important;
 }
 
 [data-theme="black"] *,
@@ -4053,25 +4053,25 @@ button, input, textarea, select {
 [data-theme="black"] .quiz-feedback,
 [data-theme="black"] .quiz-option {
     background: rgba(255, 255, 255, 0.95) !important;
-    border: 2px solid #FFFFFF !important;
+    border: 2px solid #000000 !important;
     color: #000000 !important;
     box-shadow: 
-        0 0 15px rgba(255, 255, 255, 0.4),
-        0 0 30px rgba(255, 255, 255, 0.2) !important;
+        0 0 15px rgba(0, 0, 0, 0.4),
+        0 0 30px rgba(0, 0, 0, 0.2) !important;
 }
 
 [data-theme="black"] .main-btn,
 [data-theme="black"] .action-btn,
 [data-theme="black"] button {
-    color: #FFFFFF !important;
-    background: #000000 !important;
-    border: 2px solid #FFFFFF !important;
+    color: #000000 !important;
+    background: #FFFFFF !important;
+    border: 2px solid #000000 !important;
     box-shadow: 
-        0 0 25px rgba(255, 255, 255, 0.6),
-        0 0 50px rgba(255, 255, 255, 0.4),
-        0 0 75px rgba(255, 255, 255, 0.2) !important;
+        0 0 25px rgba(0, 0, 0, 0.6),
+        0 0 50px rgba(0, 0, 0, 0.4),
+        0 0 75px rgba(0, 0, 0, 0.2) !important;
     font-weight: 700 !important;
-    text-shadow: 0 0 10px rgba(255, 255, 255, 0.5) !important;
+    text-shadow: 0 0 10px rgba(0, 0, 0, 0.5) !important;
 }
 
 [data-theme="black"] input,
@@ -4080,6 +4080,9 @@ button, input, textarea, select {
     background: rgba(255, 255, 255, 0.95) !important;
     color: #000000 !important;
     border: 2px solid #000000 !important;
+    box-shadow: 
+        0 0 10px rgba(0, 0, 0, 0.3),
+        0 0 20px rgba(0, 0, 0, 0.1) !important;
 }
 
 /* High contrast backgrounds with neon accents */
