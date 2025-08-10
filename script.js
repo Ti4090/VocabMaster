@@ -2901,43 +2901,11 @@ class VocabularyApp {
         this.showToast('Edit note functionality coming soon!', 'info');
     }
 
-    // Advanced Visual Effects System
+    // Optimized Visual Effects System
     initializeAdvancedEffects() {
-        this.createMouseFollower();
         this.setupScrollAnimations();
         this.addInteractiveBorders();
-        this.setupParallaxElements();
         this.enhanceCardInteractions();
-    }
-
-    createMouseFollower() {
-        const follower = document.createElement("div");
-        follower.className = "mouse-follower";
-        document.body.appendChild(follower);
-
-        let mouseX = 0, mouseY = 0;
-        let followerX = 0, followerY = 0;
-
-        document.addEventListener("mousemove", (e) => {
-            mouseX = e.clientX;
-            mouseY = e.clientY;
-            follower.style.opacity = "0.6";
-        });
-
-        document.addEventListener("mouseleave", () => {
-            follower.style.opacity = "0";
-        });
-
-        const updateFollower = () => {
-            followerX += (mouseX - followerX) * 0.1;
-            followerY += (mouseY - followerY) * 0.1;
-            
-            follower.style.left = followerX + "px";
-            follower.style.top = followerY + "px";
-            
-            requestAnimationFrame(updateFollower);
-        };
-        updateFollower();
     }
 
     setupScrollAnimations() {
@@ -2966,46 +2934,17 @@ class VocabularyApp {
         });
     }
 
-    setupParallaxElements() {
-        const parallaxElements = document.querySelectorAll(".floating-element");
-        
-        window.addEventListener("scroll", () => {
-            const scrolled = window.pageYOffset;
-            const rate = scrolled * -0.5;
-            
-            parallaxElements.forEach((element, index) => {
-                const speed = (index + 1) * 0.3;
-                element.style.transform = `translateY(${rate * speed}px) rotate(${scrolled * 0.1}deg)`;
-            });
-        });
-    }
+
 
     enhanceCardInteractions() {
+        // Simplified card interactions for better performance
         document.querySelectorAll(".word-item, .category-card, .mode-btn").forEach(card => {
-            card.addEventListener("mouseenter", (e) => {
-                const rect = e.target.getBoundingClientRect();
-                const x = e.clientX - rect.left;
-                const y = e.clientY - rect.top;
-                
-                e.target.style.setProperty("--mouse-x", x + "px");
-                e.target.style.setProperty("--mouse-y", y + "px");
+            card.addEventListener("mouseenter", () => {
+                card.style.transform = "translateY(-5px) scale(1.02)";
             });
 
-            card.addEventListener("mousemove", (e) => {
-                const rect = e.target.getBoundingClientRect();
-                const x = e.clientX - rect.left;
-                const y = e.clientY - rect.top;
-                const centerX = rect.width / 2;
-                const centerY = rect.height / 2;
-                
-                const rotateX = (y - centerY) / 10;
-                const rotateY = (centerX - x) / 10;
-                
-                e.target.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateZ(20px)`;
-            });
-
-            card.addEventListener("mouseleave", (e) => {
-                e.target.style.transform = "perspective(1000px) rotateX(0deg) rotateY(0deg) translateZ(0px)";
+            card.addEventListener("mouseleave", () => {
+                card.style.transform = "translateY(0) scale(1)";
             });
         });
     }
