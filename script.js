@@ -522,6 +522,8 @@ class VocabularyApp {
         document.getElementById('quiz-results').style.display = 'none';
         document.getElementById('word-display').style.display = 'none';
         document.getElementById('no-words-message').style.display = 'none';
+        // Hide quiz personalization when showing word selection
+        document.getElementById('quiz-personalization').style.display = 'none';
     }
 
     startQuizMode() {
@@ -721,6 +723,7 @@ class VocabularyApp {
         document.getElementById('word-selection-phase').style.display = 'none';
         document.getElementById('quiz-phase').style.display = 'block';
         document.getElementById('quiz-results').style.display = 'none';
+        document.getElementById('quiz-personalization').style.display = 'none';
 
         // Initialize quiz state
         this.currentQuizStep = 0;
@@ -1657,8 +1660,16 @@ class VocabularyApp {
         }
         
         this.selectedQuizWords = selectedWords;
-        this.quizPhase = quizType;
+        this.quizPhase = quizType === 'mixed' ? 'mixed' : quizType;
+        
+        // Hide quiz personalization and go directly to quiz
+        this.hideQuizPersonalization();
         this.showScreen('learning');
+        
+        // Hide word selection and show quiz directly
+        document.getElementById('word-selection-phase').style.display = 'none';
+        document.getElementById('quiz-personalization').style.display = 'none';
+        
         this.startQuiz();
     }
 
@@ -1681,8 +1692,16 @@ class VocabularyApp {
         }
         
         this.selectedQuizWords = selectedWords;
-        this.quizPhase = quizType;
+        this.quizPhase = quizType === 'mixed' ? 'mixed' : quizType;
+        
+        // Hide quiz personalization and go directly to quiz
+        this.hideQuizPersonalization();
         this.showScreen('learning');
+        
+        // Hide word selection and show quiz directly
+        document.getElementById('word-selection-phase').style.display = 'none';
+        document.getElementById('quiz-personalization').style.display = 'none';
+        
         this.startQuiz();
     }
 
