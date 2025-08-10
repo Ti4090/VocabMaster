@@ -4332,3 +4332,64 @@ input:focus, select:focus, textarea:focus {
     background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(239, 68, 68, 0.05));
 }
 
+
+/* Fix text visibility issues */
+body {
+    color: #333333 !important;
+}
+
+.app-title, .app-description, .stat-label, .stat-number {
+    color: #000000 !important;
+    text-shadow: 0 1px 2px rgba(255,255,255,0.8) !important;
+}
+
+.main-btn, .mode-btn {
+    color: #000000 !important;
+    font-weight: 600 !important;
+}
+
+.screen-header h2 {
+    color: #000000 !important;
+}
+
+.mode-title, .mode-desc {
+    color: #000000 !important;
+}
+
+/* Ensure buttons are properly styled */
+.main-btn:hover, .mode-btn:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15) !important;
+}
+
+/* Make sure footer text is visible */
+.developer-text {
+    color: #000000 !important;
+    font-weight: 700 !important;
+    font-size: 20px !important;
+}
+
+.contact-link {
+    color: #000000 !important;
+    font-weight: 600 !important;
+}
+
+.copyright p {
+    color: #555555 !important;
+    font-weight: 500 !important;
+}
+
+/* Fix theme specific text colors */
+[data-theme="white"] * {
+    color: #000000 !important;
+}
+
+[data-theme="black"] * {
+    color: #ffffff !important;
+}
+
+[data-theme="black"] .developer-text,
+[data-theme="black"] .contact-link {
+    color: #ffffff !important;
+}
+
