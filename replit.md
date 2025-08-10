@@ -8,6 +8,13 @@ VocabMaster is a client-side vocabulary learning application that helps users le
 
 Preferred communication style: Simple, everyday language.
 
+Recent User Requests (January 2025):
+- Selective super black text for content visibility (not buttons/decorative elements)
+- Enhanced word editing with comprehensive fields (pronunciation, antonyms, synonyms, examples, images)
+- Visual effects and mouse cursor improvements without movement/shaking
+- Footer with contact information and copyright
+- Performance optimization by removing complex animations
+
 ## System Architecture
 
 ### Frontend Architecture
