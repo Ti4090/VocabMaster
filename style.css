@@ -1943,7 +1943,7 @@ body {
     height: 35px !important;
     cursor: pointer;
     font-size: 12px !important;
-    transition: all 0.3s ease;
+    transition: all 0.4s ease;
     box-shadow: 0 4px 15px rgba(0,0,0,0.3);
     color: #FFFFFF !important;
     font-weight: 700 !important;
@@ -1954,12 +1954,44 @@ body {
 }
 
 .theme-toggle:hover {
-    transform: scale(1.05) !important;
-    box-shadow: 0 6px 20px rgba(0,0,0,0.4) !important;
+    transform: scale(1.05) rotate(5deg) !important;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.4) !important;
 }
 
 [data-theme="black"] .theme-toggle {
-    background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%) !important;
+    background: linear-gradient(135deg, #000000 0%, #333333 100%) !important;
+    color: #FFFFFF !important;
+    border: 2px solid #000000 !important;
+}
+
+[data-theme="white"] .theme-toggle {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%) !important;
+    color: #000000 !important;
+    border: 2px solid #dee2e6 !important;
+}
+
+[data-theme="green"] .theme-toggle {
+    background: linear-gradient(135deg, #28a745 0%, #20c997 100%) !important;
+    color: #FFFFFF !important;
+}
+
+[data-theme="orange"] .theme-toggle {
+    background: linear-gradient(135deg, #fd7e14 0%, #ffc107 100%) !important;
+    color: #FFFFFF !important;
+}
+
+[data-theme="red"] .theme-toggle {
+    background: linear-gradient(135deg, #dc3545 0%, #e83e8c 100%) !important;
+    color: #FFFFFF !important;
+}
+
+[data-theme="blue"] .theme-toggle {
+    background: linear-gradient(135deg, #007bff 0%, #6f42c1 100%) !important;
+    color: #FFFFFF !important;
+}
+
+[data-theme="pink"] .theme-toggle {
+    background: linear-gradient(135deg, #e83e8c 0%, #fd79a8 100%) !important;
     color: #FFFFFF !important;
 }
 
@@ -3861,7 +3893,7 @@ button, input, textarea, select {
 
 /* Black theme specific overrides */
 [data-theme="black"] {
-    background: #000000 !important;
+    background: #FFFFFF !important;
 }
 
 [data-theme="black"] *,
@@ -3875,7 +3907,7 @@ button, input, textarea, select {
 [data-theme="black"] h4, 
 [data-theme="black"] h5, 
 [data-theme="black"] h6 {
-    color: #FFFFFF !important;
+    color: #000000 !important;
     font-weight: 700 !important;
 }
 
@@ -3885,25 +3917,25 @@ button, input, textarea, select {
 [data-theme="black"] .quiz-question,
 [data-theme="black"] .quiz-feedback,
 [data-theme="black"] .quiz-option {
-    background: rgba(255, 255, 255, 0.1) !important;
-    border: 2px solid #FFFFFF !important;
-    color: #FFFFFF !important;
+    background: rgba(255, 255, 255, 0.95) !important;
+    border: 2px solid #000000 !important;
+    color: #000000 !important;
 }
 
 [data-theme="black"] .main-btn,
 [data-theme="black"] .action-btn,
 [data-theme="black"] button {
-    color: #000000 !important;
-    background: #FFFFFF !important;
-    border: 2px solid #FFFFFF !important;
+    color: #FFFFFF !important;
+    background: #000000 !important;
+    border: 2px solid #000000 !important;
 }
 
 [data-theme="black"] input,
 [data-theme="black"] textarea,
 [data-theme="black"] select {
-    background: rgba(255, 255, 255, 0.9) !important;
+    background: rgba(255, 255, 255, 0.95) !important;
     color: #000000 !important;
-    border: 2px solid #FFFFFF !important;
+    border: 2px solid #000000 !important;
 }
 
 /* High contrast backgrounds for all themes */
