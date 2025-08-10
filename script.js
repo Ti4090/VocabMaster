@@ -536,12 +536,16 @@ class VocabularyApp {
             this.showToast('You need at least 5 words to start a quiz. Add more words first.', 'warning');
             return;
         }
+        // Ensure mixed quiz phase for regular quiz mode
+        this.quizPhase = 'mixed';
         this.showQuizSelection();
     }
 
     showQuizSelection() {
         document.getElementById('quiz-selection').style.display = 'block';
         document.getElementById('repeat-selection').style.display = 'none';
+        // Hide quiz personalization when showing selection
+        this.hideQuizPersonalization();
     }
 
     showRepeatPractice() {
@@ -564,6 +568,8 @@ class VocabularyApp {
         }
         
         this.selectedQuizWords = availableWords.slice(0, selectedCount);
+        // Hide quiz personalization before starting
+        this.hideQuizPersonalization();
         this.startQuiz();
     }
 
@@ -621,6 +627,8 @@ class VocabularyApp {
             this.showToast('Please select at least 5 words for the quiz.', 'warning');
             return;
         }
+        // Hide quiz personalization before starting
+        this.hideQuizPersonalization();
         this.startQuiz();
     }
 
@@ -688,9 +696,9 @@ class VocabularyApp {
             this.showToast('No words available for listening practice.', 'warning');
             return;
         }
-        this.selectedQuizWords = this.words.slice();
+        // Show word selection for listening practice
         this.quizPhase = 'audio-only';
-        this.startQuiz();
+        this.showQuizSelection();
     }
 
     startTranslationPractice() {
@@ -698,9 +706,9 @@ class VocabularyApp {
             this.showToast('No words available for translation practice.', 'warning');
             return;
         }
-        this.selectedQuizWords = this.words.slice();
+        // Show word selection for translation practice
         this.quizPhase = 'turkish-to-english-only';
-        this.startQuiz();
+        this.showQuizSelection();
     }
 
     startReverseTranslationPractice() {
@@ -708,9 +716,9 @@ class VocabularyApp {
             this.showToast('No words available for reverse translation practice.', 'warning');
             return;
         }
-        this.selectedQuizWords = this.words.slice();
+        // Show word selection for reverse translation practice
         this.quizPhase = 'english-to-turkish-only';
-        this.startQuiz();
+        this.showQuizSelection();
     }
 
     startWritingPractice() {
@@ -718,9 +726,9 @@ class VocabularyApp {
             this.showToast('No words available for writing practice.', 'warning');
             return;
         }
-        this.selectedQuizWords = this.words.slice();
+        // Show word selection for writing practice
         this.quizPhase = 'writing-only';
-        this.startQuiz();
+        this.showQuizSelection();
     }
 
     // Quiz System
