@@ -616,6 +616,34 @@
                 <h2>⚠️ Difficult Words</h2>
             </header>
 
+            <!-- Quiz Customization Panel -->
+            <div class="quiz-customization" id="difficult-quiz-customization" style="display: none;">
+                <h3>📋 Quiz Settings</h3>
+                <div class="quiz-settings">
+                    <div class="setting-group">
+                        <label>Number of Words:</label>
+                        <select id="difficult-quiz-word-count">
+                            <option value="5">5 Words</option>
+                            <option value="10" selected>10 Words</option>
+                            <option value="15">15 Words</option>
+                            <option value="20">20 Words</option>
+                            <option value="all">All Words</option>
+                        </select>
+                    </div>
+                    <div class="setting-group">
+                        <label>Quiz Type:</label>
+                        <select id="difficult-quiz-type">
+                            <option value="mixed">Mixed Quiz (All Types)</option>
+                            <option value="turkish-to-english-only">Turkish to English</option>
+                            <option value="english-to-turkish-only">English to Turkish</option>
+                            <option value="writing-only">Writing Practice</option>
+                            <option value="audio-only">Audio Practice</option>
+                        </select>
+                    </div>
+                </div>
+                <button id="start-difficult-quiz" class="main-btn primary">🎯 Start Quiz</button>
+            </div>
+
             <div class="words-list" id="difficult-words-list">
                 <!-- Difficult words will be populated here -->
             </div>
@@ -635,6 +663,34 @@
                 <button class="back-btn" onclick="app.showScreen('home')">← Back to Home</button>
                 <h2>⭐ Favorite Words</h2>
             </header>
+
+            <!-- Quiz Customization Panel -->
+            <div class="quiz-customization" id="favorite-quiz-customization" style="display: none;">
+                <h3>📋 Quiz Settings</h3>
+                <div class="quiz-settings">
+                    <div class="setting-group">
+                        <label>Number of Words:</label>
+                        <select id="favorite-quiz-word-count">
+                            <option value="5">5 Words</option>
+                            <option value="10" selected>10 Words</option>
+                            <option value="15">15 Words</option>
+                            <option value="20">20 Words</option>
+                            <option value="all">All Words</option>
+                        </select>
+                    </div>
+                    <div class="setting-group">
+                        <label>Quiz Type:</label>
+                        <select id="favorite-quiz-type">
+                            <option value="mixed">Mixed Quiz (All Types)</option>
+                            <option value="turkish-to-english-only">Turkish to English</option>
+                            <option value="english-to-turkish-only">English to Turkish</option>
+                            <option value="writing-only">Writing Practice</option>
+                            <option value="audio-only">Audio Practice</option>
+                        </select>
+                    </div>
+                </div>
+                <button id="start-favorite-quiz" class="main-btn primary">⭐ Start Quiz</button>
+            </div>
 
             <div class="words-list" id="favorite-words-list">
                 <!-- Favorite words will be populated here -->

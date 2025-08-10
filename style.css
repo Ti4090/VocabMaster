@@ -4739,3 +4739,68 @@ body {
         align-items: center;
     }
 }
+
+/* Quiz customization styles */
+.quiz-customization {
+    background: rgba(var(--primary-color-rgb), 0.1);
+    border: 2px solid var(--primary-color);
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 25px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.quiz-customization h3 {
+    margin: 0 0 20px 0;
+    color: var(--text-color);
+    text-align: center;
+    font-size: 1.3em;
+}
+
+.quiz-settings {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.setting-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.setting-group label {
+    font-weight: 600;
+    color: var(--text-color);
+    font-size: 0.95em;
+}
+
+.setting-group select {
+    padding: 10px;
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--bg-color);
+    color: var(--text-color);
+    font-size: 0.95em;
+    transition: border-color 0.3s ease;
+}
+
+.setting-group select:focus {
+    outline: none;
+    border-color: var(--primary-color);
+}
+
+.quiz-customization .main-btn {
+    width: 100%;
+    margin: 0;
+    font-size: 1.1em;
+    padding: 12px;
+}
+
+@media (max-width: 768px) {
+    .quiz-settings {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+}

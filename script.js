@@ -431,6 +431,10 @@ class VocabularyApp {
         this.addEventListenerSafely('dictionary-search', 'input', () => this.filterDictionary());
         this.addEventListenerSafely('dictionary-filter', 'change', () => this.filterDictionary());
         this.addEventListenerSafely('dictionary-sort', 'change', () => this.filterDictionary());
+        
+        // Quiz customization buttons
+        this.addEventListenerSafely('start-favorite-quiz', 'click', () => this.startFavoriteQuiz());
+        this.addEventListenerSafely('start-difficult-quiz', 'click', () => this.startDifficultQuiz());
 
         // Theme options
         document.querySelectorAll('.theme-option').forEach(option => {
@@ -1535,16 +1539,19 @@ class VocabularyApp {
     displayDifficultWords() {
         const container = document.getElementById('difficult-words-list');
         const noWordsMessage = document.getElementById('no-difficult-words');
+        const quizCustomization = document.getElementById('difficult-quiz-customization');
         
         const difficultWords = this.words.filter(word => this.difficultWords.includes(word.id));
         
         if (difficultWords.length === 0) {
             container.innerHTML = '';
             noWordsMessage.style.display = 'block';
+            quizCustomization.style.display = 'none';
             return;
         }
 
         noWordsMessage.style.display = 'none';
+        quizCustomization.style.display = 'block';
         this.displayWordsList(container, difficultWords);
     }
 
@@ -1557,16 +1564,19 @@ class VocabularyApp {
     displayFavoriteWords() {
         const container = document.getElementById('favorite-words-list');
         const noWordsMessage = document.getElementById('no-favorite-words');
+        const quizCustomization = document.getElementById('favorite-quiz-customization');
         
         const favoriteWords = this.words.filter(word => this.favoriteWords.includes(word.id));
         
         if (favoriteWords.length === 0) {
             container.innerHTML = '';
             noWordsMessage.style.display = 'block';
+            quizCustomization.style.display = 'none';
             return;
         }
 
         noWordsMessage.style.display = 'none';
+        quizCustomization.style.display = 'block';
         this.displayWordsList(container, favoriteWords);
     }
 
@@ -1623,6 +1633,55 @@ class VocabularyApp {
         if (!word) return;
         
         this.selectedQuizWords = [word];
+        this.showScreen('learning');
+        this.startQuiz();
+    }
+
+    // Quiz customization functions
+    startFavoriteQuiz() {
+        const wordCount = document.getElementById('favorite-quiz-word-count').value;
+        const quizType = document.getElementById('favorite-quiz-type').value;
+        
+        const favoriteWords = this.words.filter(word => this.favoriteWords.includes(word.id));
+        
+        if (favoriteWords.length === 0) {
+            this.showToast('No favorite words available for quiz', 'error');
+            return;
+        }
+        
+        // Select words based on count
+        let selectedWords = favoriteWords;
+        if (wordCount !== 'all') {
+            const count = parseInt(wordCount);
+            selectedWords = favoriteWords.slice(0, count);
+        }
+        
+        this.selectedQuizWords = selectedWords;
+        this.quizPhase = quizType;
+        this.showScreen('learning');
+        this.startQuiz();
+    }
+
+    startDifficultQuiz() {
+        const wordCount = document.getElementById('difficult-quiz-word-count').value;
+        const quizType = document.getElementById('difficult-quiz-type').value;
+        
+        const difficultWords = this.words.filter(word => this.difficultWords.includes(word.id));
+        
+        if (difficultWords.length === 0) {
+            this.showToast('No difficult words available for quiz', 'error');
+            return;
+        }
+        
+        // Select words based on count
+        let selectedWords = difficultWords;
+        if (wordCount !== 'all') {
+            const count = parseInt(wordCount);
+            selectedWords = difficultWords.slice(0, count);
+        }
+        
+        this.selectedQuizWords = selectedWords;
+        this.quizPhase = quizType;
         this.showScreen('learning');
         this.startQuiz();
     }
