@@ -4031,19 +4031,26 @@ button, input, textarea, select {
     background: #000000 !important;
 }
 
-[data-theme="black"] *,
-[data-theme="black"] p, 
-[data-theme="black"] span, 
-[data-theme="black"] div, 
-[data-theme="black"] label, 
-[data-theme="black"] h1, 
-[data-theme="black"] h2, 
-[data-theme="black"] h3, 
-[data-theme="black"] h4, 
-[data-theme="black"] h5, 
-[data-theme="black"] h6 {
+[data-theme="black"] .container *,
+[data-theme="black"] .container p, 
+[data-theme="black"] .container span, 
+[data-theme="black"] .container div, 
+[data-theme="black"] .container label, 
+[data-theme="black"] .container h1, 
+[data-theme="black"] .container h2, 
+[data-theme="black"] .container h3, 
+[data-theme="black"] .container h4, 
+[data-theme="black"] .container h5, 
+[data-theme="black"] .container h6 {
     color: #000000 !important;
     font-weight: 700 !important;
+}
+
+/* Override for outside container text - should be white on black background */
+[data-theme="black"] body > *:not(.container),
+[data-theme="black"] .screen-header *,
+[data-theme="black"] .back-btn {
+    color: #FFFFFF !important;
 }
 
 [data-theme="black"] .container,
@@ -4120,30 +4127,7 @@ input[type="text"], input[type="search"], textarea, select {
     color: #000000 !important;
 }
 
-/* Black theme data management text colors */
-[data-theme="black"] .data-section h3,
-[data-theme="black"] .data-section p,
-[data-theme="black"] .data-stats h3,
-[data-theme="black"] .stat-label {
-    color: #FFFFFF !important;
-}
-
-[data-theme="black"] .stat-number {
-    color: #FFFFFF !important;
-    font-weight: 700 !important;
-}
-
-[data-theme="black"] .warning {
-    color: #FFCCCC !important;
-}
-
-/* Ensure all text in containers is white in black theme */
-[data-theme="black"] .container h3,
-[data-theme="black"] .container p:not(.warning),
-[data-theme="black"] .stat-card .stat-label,
-[data-theme="black"] .stat-card .stat-number {
-    color: #FFFFFF !important;
-}
+/* Remove data management specific overrides - now using consistent container rules */
 
 .app-title {
     background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
