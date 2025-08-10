@@ -369,7 +369,6 @@ class VocabularyApp {
 
         // Learning mode buttons
         this.addEventListenerSafely('quiz-mode', 'click', () => this.startQuizMode());
-        this.addEventListenerSafely('personalize-quiz', 'click', () => this.showQuizPersonalization());
         this.addEventListenerSafely('learned-words-practice', 'click', () => this.startLearnedWordsPractice());
         this.addEventListenerSafely('difficult-words-practice', 'click', () => this.startDifficultWordsPractice());
         this.addEventListenerSafely('favorite-words-practice', 'click', () => this.startFavoriteWordsPractice());
@@ -377,21 +376,9 @@ class VocabularyApp {
 
         // Specialized practice modes
         this.addEventListenerSafely('listening-practice', 'click', () => this.startListeningPractice());
-        this.addEventListenerSafely('voice-recognition-practice', 'click', () => this.showVoiceRecognitionSelection());
         this.addEventListenerSafely('translation-practice', 'click', () => this.startTranslationPractice());
         this.addEventListenerSafely('reverse-translation-practice', 'click', () => this.startReverseTranslationPractice());
         this.addEventListenerSafely('writing-practice', 'click', () => this.startWritingPractice());
-        
-        // Voice recognition controls
-        this.addEventListenerSafely('test-microphone', 'click', () => this.testMicrophone());
-        this.addEventListenerSafely('start-voice-practice', 'click', () => this.startVoicePractice());
-        this.addEventListenerSafely('exit-voice-practice', 'click', () => this.showScreen('learning'));
-        this.addEventListenerSafely('start-voice-recognition', 'mousedown', () => this.startListening());
-        this.addEventListenerSafely('start-voice-recognition', 'mouseup', () => this.stopListening());
-        this.addEventListenerSafely('start-voice-recognition', 'mouseleave', () => this.stopListening());
-        this.addEventListenerSafely('voice-play-word', 'click', () => this.playCurrentVoiceWord());
-        this.addEventListenerSafely('voice-next-word', 'click', () => this.nextVoiceWord());
-        this.addEventListenerSafely('voice-try-again', 'click', () => this.tryVoiceAgain());
         this.addEventListenerSafely('voice-skip-word', 'click', () => this.skipVoiceWord());
 
         // Quiz selection
@@ -762,8 +749,142 @@ class VocabularyApp {
             this.showToast('No favorite words marked yet.', 'warning');
             return;
         }
-        this.selectedQuizWords = favoriteWords;
-        this.startWordDisplay();
+        
+        // Show favorite words quiz interface instead of just word display
+        this.showFavoriteWordsQuizInterface();
+    }
+
+    showFavoriteWordsQuizInterface() {
+        const favoriteWordsList = this.words.filter(word => this.favoriteWords.includes(word.id));
+
+        if (favoriteWordsList.length === 0) {
+            this.showToast('No favorite words available for quiz.', 'warning');
+            return;
+        }
+
+        const quizContainer = document.getElementById('quiz-selection');
+        quizContainer.style.display = 'block';
+        
+        // Update the header to show favorite words context
+        const learningModes = document.querySelector('.learning-mode-grid');
+        learningModes.style.display = 'none';
+        
+        // Create favorite words specific interface
+        quizContainer.innerHTML = `
+            <div class="favorite-quiz-header">
+                <h4>⭐ Favorite Words Quiz</h4>
+                <p>Practice your ${favoriteWordsList.length} favorite words with interactive quizzes</p>
+            </div>
+            
+            <div class="quiz-type-selection">
+                <h5>Select Quiz Type:</h5>
+                <div class="quiz-type-grid">
+                    <button class="quiz-type-btn" onclick="app.startFavoriteQuiz('mixed')">
+                        <span class="quiz-icon">🎯</span>
+                        <span class="quiz-title">Mixed Quiz</span>
+                        <span class="quiz-desc">All question types</span>
+                    </button>
+                    <button class="quiz-type-btn" onclick="app.startFavoriteQuiz('translation')">
+                        <span class="quiz-icon">🔄</span>
+                        <span class="quiz-title">Translation Only</span>
+                        <span class="quiz-desc">Turkish to English</span>
+                    </button>
+                    <button class="quiz-type-btn" onclick="app.startFavoriteQuiz('reverse')">
+                        <span class="quiz-icon">↩️</span>
+                        <span class="quiz-title">Reverse Translation</span>
+                        <span class="quiz-desc">English to Turkish</span>
+                    </button>
+                    <button class="quiz-type-btn" onclick="app.startFavoriteQuiz('writing')">
+                        <span class="quiz-icon">✍️</span>
+                        <span class="quiz-title">Writing Practice</span>
+                        <span class="quiz-desc">Type the words</span>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="quiz-settings">
+                <h5>Quiz Settings:</h5>
+                <div class="settings-row">
+                    <label for="favorite-quiz-count">Number of questions:</label>
+                    <select id="favorite-quiz-count">
+                        <option value="5">5 Questions</option>
+                        <option value="10">10 Questions</option>
+                        <option value="15">15 Questions</option>
+                        <option value="all" selected>All Favorite Words (${favoriteWordsList.length})</option>
+                    </select>
+                </div>
+                <div class="settings-row">
+                    <label for="favorite-quiz-shuffle">Question order:</label>
+                    <select id="favorite-quiz-shuffle">
+                        <option value="random" selected>Random Order</option>
+                        <option value="alphabetical">Alphabetical Order</option>
+                        <option value="difficulty">By Difficulty</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="favorite-words-preview">
+                <h5>Your Favorite Words (${favoriteWordsList.length} total):</h5>
+                <div class="words-preview-grid">
+                    ${favoriteWordsList.slice(0, 6).map(word => `
+                        <div class="word-preview-card">
+                            <span class="word-en">${word.english}</span>
+                            <span class="word-tr">${word.turkish}</span>
+                        </div>
+                    `).join('')}
+                    ${favoriteWordsList.length > 6 ? `<div class="more-words">+${favoriteWordsList.length - 6} more...</div>` : ''}
+                </div>
+            </div>
+            
+            <div class="quiz-actions">
+                <button class="back-btn" onclick="app.showWordSelection()">← Back to Learning Modes</button>
+            </div>
+        `;
+    }
+
+    startFavoriteQuiz(quizType) {
+        const favoriteWordsList = this.words.filter(word => this.favoriteWords.includes(word.id));
+
+        if (favoriteWordsList.length === 0) {
+            this.showToast('No favorite words available for quiz.', 'warning');
+            return;
+        }
+
+        // Get quiz settings
+        const quizCount = document.getElementById('favorite-quiz-count').value;
+        const shuffleType = document.getElementById('favorite-quiz-shuffle').value;
+
+        // Prepare words based on settings
+        let wordsToUse = [...favoriteWordsList];
+        
+        // Apply sorting
+        if (shuffleType === 'alphabetical') {
+            wordsToUse.sort((a, b) => a.english.localeCompare(b.english));
+        } else if (shuffleType === 'difficulty') {
+            wordsToUse.sort((a, b) => {
+                const difficultyOrder = { 'beginner': 1, 'intermediate': 2, 'advanced': 3 };
+                return (difficultyOrder[a.difficulty] || 2) - (difficultyOrder[b.difficulty] || 2);
+            });
+        } else {
+            wordsToUse = this.shuffleArray(wordsToUse);
+        }
+
+        // Limit number of words
+        if (quizCount !== 'all') {
+            wordsToUse = wordsToUse.slice(0, parseInt(quizCount));
+        }
+
+        // Set up quiz
+        this.currentQuizWords = wordsToUse;
+        this.currentQuizIndex = 0;
+        this.currentScore = 0;
+        this.currentAnswers = [];
+        this.quizMode = 'favorite-practice';
+        this.favoriteQuizType = quizType;
+        
+        // Hide quiz selection and show quiz
+        document.getElementById('quiz-selection').style.display = 'none';
+        this.showQuizQuestion();
     }
 
     startListeningPractice() {
