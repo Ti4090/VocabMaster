@@ -2541,21 +2541,29 @@ class VocabularyApp {
         this.voicePracticeWords = [];
         this.currentVoiceWordIndex = 0;
         this.voiceResults = [];
+        this.recognitionTimeout = null;
         
         // Check if speech recognition is supported
         if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
-            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-            this.recognition = new SpeechRecognition();
-            
-            this.recognition.continuous = false;
-            this.recognition.interimResults = false;
-            this.recognition.lang = 'en-US';
-            this.recognition.maxAlternatives = 1;
-            
-            this.recognition.onstart = () => this.onRecognitionStart();
-            this.recognition.onresult = (event) => this.onRecognitionResult(event);
-            this.recognition.onerror = (event) => this.onRecognitionError(event);
-            this.recognition.onend = () => this.onRecognitionEnd();
+            try {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                this.recognition = new SpeechRecognition();
+                
+                this.recognition.continuous = false;
+                this.recognition.interimResults = false;
+                this.recognition.lang = 'en-US';
+                this.recognition.maxAlternatives = 1;
+                
+                this.recognition.onstart = () => this.onRecognitionStart();
+                this.recognition.onresult = (event) => this.onRecognitionResult(event);
+                this.recognition.onerror = (event) => this.onRecognitionError(event);
+                this.recognition.onend = () => this.onRecognitionEnd();
+                
+                console.log('Voice recognition initialized successfully');
+            } catch (error) {
+                console.error('Error initializing voice recognition:', error);
+                this.recognition = null;
+            }
         } else {
             console.warn('Speech recognition not supported in this browser');
         }
@@ -2669,17 +2677,36 @@ class VocabularyApp {
     }
 
     startListening() {
-        if (!this.recognition || this.isListening) return;
-
-        this.isListening = true;
-        const micBtn = document.getElementById('start-voice-recognition');
-        const statusElement = document.getElementById('voice-status');
+        if (!this.recognition) {
+            this.showToast('Voice recognition not available. Please check microphone permissions.', 'error');
+            return;
+        }
         
-        micBtn.classList.add('listening');
-        statusElement.textContent = 'Listening... Speak now!';
-        statusElement.classList.add('listening');
+        if (this.isListening) return;
 
-        this.recognition.start();
+        try {
+            this.isListening = true;
+            const micBtn = document.getElementById('start-voice-recognition');
+            const statusElement = document.getElementById('voice-status');
+            
+            micBtn.classList.add('listening');
+            statusElement.textContent = 'Listening... Speak now!';
+            statusElement.classList.add('listening');
+
+            // Set timeout for recognition
+            this.recognitionTimeout = setTimeout(() => {
+                if (this.isListening) {
+                    this.stopListening();
+                    document.getElementById('voice-status').textContent = 'Timeout - Try again';
+                }
+            }, 10000); // 10 second timeout
+
+            this.recognition.start();
+        } catch (error) {
+            console.error('Error starting voice recognition:', error);
+            this.isListening = false;
+            this.showToast('Error starting voice recognition. Please try again.', 'error');
+        }
     }
 
     stopListening() {
@@ -2702,20 +2729,72 @@ class VocabularyApp {
     }
 
     onRecognitionResult(event) {
-        const result = event.results[0][0].transcript;
-        const confidence = event.results[0][0].confidence;
-        
-        this.processVoiceResult(result, confidence);
+        try {
+            // Clear timeout since we got a result
+            if (this.recognitionTimeout) {
+                clearTimeout(this.recognitionTimeout);
+                this.recognitionTimeout = null;
+            }
+            
+            if (event.results && event.results[0] && event.results[0][0]) {
+                const result = event.results[0][0].transcript;
+                const confidence = event.results[0][0].confidence || 0.8; // Default confidence if not provided
+                
+                console.log('Voice recognition result:', result, 'Confidence:', confidence);
+                this.processVoiceResult(result, confidence);
+            } else {
+                console.warn('No speech result found');
+                document.getElementById('voice-status').textContent = 'No speech detected. Try again.';
+            }
+        } catch (error) {
+            console.error('Error processing voice result:', error);
+            document.getElementById('voice-status').textContent = 'Error processing speech. Try again.';
+        }
     }
 
     onRecognitionError(event) {
         console.error('Voice recognition error:', event.error);
         const statusElement = document.getElementById('voice-status');
-        statusElement.textContent = `Error: ${event.error}. Try again.`;
+        const micBtn = document.getElementById('start-voice-recognition');
+        
+        // Clear timeout
+        if (this.recognitionTimeout) {
+            clearTimeout(this.recognitionTimeout);
+            this.recognitionTimeout = null;
+        }
+        
+        // Provide user-friendly error messages
+        let errorMessage = 'Try again';
+        switch (event.error) {
+            case 'no-speech':
+                errorMessage = 'No speech detected. Click and speak clearly.';
+                break;
+            case 'audio-capture':
+                errorMessage = 'Microphone not accessible. Check permissions.';
+                break;
+            case 'not-allowed':
+                errorMessage = 'Microphone permission denied. Enable in browser settings.';
+                break;
+            case 'network':
+                errorMessage = 'Network error. Check internet connection.';
+                break;
+            case 'service-not-allowed':
+                errorMessage = 'Speech service not available.';
+                break;
+            default:
+                errorMessage = `Error: ${event.error}. Try again.`;
+        }
+        
+        statusElement.textContent = errorMessage;
         statusElement.classList.remove('listening');
+        micBtn.classList.remove('listening');
         
         this.isListening = false;
-        document.getElementById('start-voice-recognition').classList.remove('listening');
+        
+        // Show toast for critical errors
+        if (['not-allowed', 'audio-capture'].includes(event.error)) {
+            this.showToast(errorMessage, 'error');
+        }
     }
 
     onRecognitionEnd() {
@@ -2723,8 +2802,19 @@ class VocabularyApp {
         const micBtn = document.getElementById('start-voice-recognition');
         const statusElement = document.getElementById('voice-status');
         
+        // Clear timeout
+        if (this.recognitionTimeout) {
+            clearTimeout(this.recognitionTimeout);
+            this.recognitionTimeout = null;
+        }
+        
         micBtn.classList.remove('listening');
         statusElement.classList.remove('listening');
+        
+        // If no result was processed yet, show a message
+        if (this.isListening === false && !document.getElementById('voice-feedback').style.display === 'block') {
+            statusElement.textContent = 'Ready to listen - Click microphone to try again';
+        }
     }
 
     processVoiceResult(spokenText, confidence) {
