@@ -52,6 +52,7 @@ class VocabularyApp {
         this.loadPersonalization();
         this.loadQuizSettings();
         this.setupDynamicThemes();
+        this.initializeVoiceRecognition();
     }
 
     clearExistingData() {
@@ -344,9 +345,22 @@ class VocabularyApp {
 
         // Specialized practice modes
         this.addEventListenerSafely('listening-practice', 'click', () => this.startListeningPractice());
+        this.addEventListenerSafely('voice-recognition-practice', 'click', () => this.showVoiceRecognitionSelection());
         this.addEventListenerSafely('translation-practice', 'click', () => this.startTranslationPractice());
         this.addEventListenerSafely('reverse-translation-practice', 'click', () => this.startReverseTranslationPractice());
         this.addEventListenerSafely('writing-practice', 'click', () => this.startWritingPractice());
+        
+        // Voice recognition controls
+        this.addEventListenerSafely('test-microphone', 'click', () => this.testMicrophone());
+        this.addEventListenerSafely('start-voice-practice', 'click', () => this.startVoicePractice());
+        this.addEventListenerSafely('exit-voice-practice', 'click', () => this.showScreen('learning'));
+        this.addEventListenerSafely('start-voice-recognition', 'mousedown', () => this.startListening());
+        this.addEventListenerSafely('start-voice-recognition', 'mouseup', () => this.stopListening());
+        this.addEventListenerSafely('start-voice-recognition', 'mouseleave', () => this.stopListening());
+        this.addEventListenerSafely('voice-play-word', 'click', () => this.playCurrentVoiceWord());
+        this.addEventListenerSafely('voice-next-word', 'click', () => this.nextVoiceWord());
+        this.addEventListenerSafely('voice-try-again', 'click', () => this.tryVoiceAgain());
+        this.addEventListenerSafely('voice-skip-word', 'click', () => this.skipVoiceWord());
 
         // Quiz selection
         this.addEventListenerSafely('random-words', 'click', () => this.selectRandomWords());
@@ -2497,6 +2511,380 @@ class VocabularyApp {
         cards.forEach(card => {
             card.style.transition = 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
         });
+    }
+
+    // Voice Recognition System
+    initializeVoiceRecognition() {
+        this.recognition = null;
+        this.isListening = false;
+        this.voicePracticeWords = [];
+        this.currentVoiceWordIndex = 0;
+        this.voiceResults = [];
+        
+        // Check if speech recognition is supported
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            this.recognition = new SpeechRecognition();
+            
+            this.recognition.continuous = false;
+            this.recognition.interimResults = false;
+            this.recognition.lang = 'en-US';
+            this.recognition.maxAlternatives = 1;
+            
+            this.recognition.onstart = () => this.onRecognitionStart();
+            this.recognition.onresult = (event) => this.onRecognitionResult(event);
+            this.recognition.onerror = (event) => this.onRecognitionError(event);
+            this.recognition.onend = () => this.onRecognitionEnd();
+        } else {
+            console.warn('Speech recognition not supported in this browser');
+        }
+    }
+
+    showVoiceRecognitionSelection() {
+        this.hideAllSelections();
+        document.getElementById('voice-recognition-selection').style.display = 'block';
+    }
+
+    testMicrophone() {
+        const resultElement = document.getElementById('mic-test-result');
+        const testButton = document.getElementById('test-microphone');
+        
+        if (!this.recognition) {
+            resultElement.textContent = 'Speech recognition not supported in this browser';
+            resultElement.className = 'test-result error';
+            return;
+        }
+
+        testButton.textContent = 'Testing...';
+        resultElement.textContent = 'Say "test" to check your microphone...';
+        resultElement.className = 'test-result';
+
+        const testRecognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+        testRecognition.continuous = false;
+        testRecognition.interimResults = false;
+        testRecognition.lang = 'en-US';
+
+        testRecognition.onresult = (event) => {
+            const result = event.results[0][0].transcript.toLowerCase();
+            if (result.includes('test')) {
+                resultElement.textContent = '✓ Microphone working perfectly!';
+                resultElement.className = 'test-result success';
+            } else {
+                resultElement.textContent = `✓ Microphone detected: "${result}"`;
+                resultElement.className = 'test-result success';
+            }
+            testButton.textContent = '🎤 Test Microphone';
+        };
+
+        testRecognition.onerror = (event) => {
+            resultElement.textContent = `✗ Error: ${event.error}. Please check microphone permissions.`;
+            resultElement.className = 'test-result error';
+            testButton.textContent = '🎤 Test Microphone';
+        };
+
+        testRecognition.onend = () => {
+            testButton.textContent = '🎤 Test Microphone';
+        };
+
+        testRecognition.start();
+    }
+
+    startVoicePractice() {
+        if (!this.recognition) {
+            this.showToast('Speech recognition not supported in this browser', 'error');
+            return;
+        }
+
+        const wordCount = parseInt(document.getElementById('voice-word-count').value) || 5;
+        const difficulty = document.getElementById('voice-difficulty').value;
+
+        // Filter words by difficulty
+        let availableWords = this.words;
+        if (difficulty !== 'all') {
+            availableWords = this.words.filter(word => word.level === difficulty);
+        }
+
+        if (availableWords.length === 0) {
+            this.showToast('No words available for selected difficulty', 'warning');
+            return;
+        }
+
+        // Select random words
+        this.voicePracticeWords = this.shuffleArray(availableWords).slice(0, Math.min(wordCount, availableWords.length));
+        this.currentVoiceWordIndex = 0;
+        this.voiceResults = [];
+
+        this.showScreen('voice-recognition-phase');
+        this.displayCurrentVoiceWord();
+    }
+
+    displayCurrentVoiceWord() {
+        if (this.currentVoiceWordIndex >= this.voicePracticeWords.length) {
+            this.showVoiceResults();
+            return;
+        }
+
+        const currentWord = this.voicePracticeWords[this.currentVoiceWordIndex];
+        
+        document.getElementById('voice-current-word').textContent = currentWord.english;
+        document.getElementById('voice-current-translation').textContent = currentWord.turkish;
+        document.getElementById('voice-progress-text').textContent = 
+            `Word ${this.currentVoiceWordIndex + 1} of ${this.voicePracticeWords.length}`;
+        
+        const progressPercent = ((this.currentVoiceWordIndex) / this.voicePracticeWords.length) * 100;
+        document.getElementById('voice-progress-bar').style.width = `${progressPercent}%`;
+
+        // Reset feedback
+        document.getElementById('voice-feedback').style.display = 'none';
+        document.getElementById('voice-next-word').style.display = 'none';
+        document.getElementById('voice-try-again').style.display = 'none';
+        document.getElementById('voice-status').textContent = 'Ready to listen';
+        document.getElementById('voice-status').className = 'voice-status';
+    }
+
+    playCurrentVoiceWord() {
+        const currentWord = this.voicePracticeWords[this.currentVoiceWordIndex];
+        this.speakText(currentWord.english);
+    }
+
+    startListening() {
+        if (!this.recognition || this.isListening) return;
+
+        this.isListening = true;
+        const micBtn = document.getElementById('start-voice-recognition');
+        const statusElement = document.getElementById('voice-status');
+        
+        micBtn.classList.add('listening');
+        statusElement.textContent = 'Listening... Speak now!';
+        statusElement.classList.add('listening');
+
+        this.recognition.start();
+    }
+
+    stopListening() {
+        if (!this.isListening) return;
+        
+        this.isListening = false;
+        const micBtn = document.getElementById('start-voice-recognition');
+        const statusElement = document.getElementById('voice-status');
+        
+        micBtn.classList.remove('listening');
+        statusElement.classList.remove('listening');
+
+        if (this.recognition) {
+            this.recognition.stop();
+        }
+    }
+
+    onRecognitionStart() {
+        console.log('Voice recognition started');
+    }
+
+    onRecognitionResult(event) {
+        const result = event.results[0][0].transcript;
+        const confidence = event.results[0][0].confidence;
+        
+        this.processVoiceResult(result, confidence);
+    }
+
+    onRecognitionError(event) {
+        console.error('Voice recognition error:', event.error);
+        const statusElement = document.getElementById('voice-status');
+        statusElement.textContent = `Error: ${event.error}. Try again.`;
+        statusElement.classList.remove('listening');
+        
+        this.isListening = false;
+        document.getElementById('start-voice-recognition').classList.remove('listening');
+    }
+
+    onRecognitionEnd() {
+        this.isListening = false;
+        const micBtn = document.getElementById('start-voice-recognition');
+        const statusElement = document.getElementById('voice-status');
+        
+        micBtn.classList.remove('listening');
+        statusElement.classList.remove('listening');
+    }
+
+    processVoiceResult(spokenText, confidence) {
+        const currentWord = this.voicePracticeWords[this.currentVoiceWordIndex];
+        const targetWord = currentWord.english.toLowerCase();
+        const spoken = spokenText.toLowerCase().trim();
+
+        // Calculate pronunciation accuracy
+        const accuracy = this.calculatePronunciationAccuracy(targetWord, spoken);
+        
+        // Display results
+        document.getElementById('recognized-word').textContent = spokenText;
+        document.getElementById('pronunciation-score').textContent = this.getAccuracyLabel(accuracy);
+        document.getElementById('pronunciation-score').className = this.getAccuracyClass(accuracy);
+        
+        // Show feedback
+        document.getElementById('voice-feedback').style.display = 'block';
+        
+        // Generate tips
+        const tips = this.generatePronunciationTips(targetWord, spoken, accuracy);
+        document.getElementById('pronunciation-tips').innerHTML = tips;
+
+        // Store result
+        this.voiceResults.push({
+            word: currentWord,
+            spoken: spokenText,
+            accuracy: accuracy,
+            confidence: confidence
+        });
+
+        // Show appropriate buttons
+        if (accuracy >= 70) {
+            document.getElementById('voice-next-word').style.display = 'inline-block';
+            document.getElementById('voice-status').textContent = 'Great pronunciation!';
+        } else {
+            document.getElementById('voice-try-again').style.display = 'inline-block';
+            document.getElementById('voice-status').textContent = 'Try again for better accuracy';
+        }
+    }
+
+    calculatePronunciationAccuracy(target, spoken) {
+        // Simple similarity calculation
+        if (target === spoken) return 100;
+        
+        // Levenshtein distance based accuracy
+        const distance = this.levenshteinDistance(target, spoken);
+        const maxLength = Math.max(target.length, spoken.length);
+        const similarity = ((maxLength - distance) / maxLength) * 100;
+        
+        return Math.max(0, Math.round(similarity));
+    }
+
+    levenshteinDistance(str1, str2) {
+        const matrix = [];
+        for (let i = 0; i <= str2.length; i++) {
+            matrix[i] = [i];
+        }
+        for (let j = 0; j <= str1.length; j++) {
+            matrix[0][j] = j;
+        }
+        for (let i = 1; i <= str2.length; i++) {
+            for (let j = 1; j <= str1.length; j++) {
+                if (str2.charAt(i - 1) === str1.charAt(j - 1)) {
+                    matrix[i][j] = matrix[i - 1][j - 1];
+                } else {
+                    matrix[i][j] = Math.min(
+                        matrix[i - 1][j - 1] + 1,
+                        matrix[i][j - 1] + 1,
+                        matrix[i - 1][j] + 1
+                    );
+                }
+            }
+        }
+        return matrix[str2.length][str1.length];
+    }
+
+    getAccuracyLabel(accuracy) {
+        if (accuracy >= 90) return 'Excellent (90%+)';
+        if (accuracy >= 75) return 'Good (75%+)';
+        if (accuracy >= 60) return 'Fair (60%+)';
+        return 'Needs Practice (<60%)';
+    }
+
+    getAccuracyClass(accuracy) {
+        if (accuracy >= 90) return 'score-excellent';
+        if (accuracy >= 75) return 'score-good';
+        if (accuracy >= 60) return 'score-fair';
+        return 'score-poor';
+    }
+
+    generatePronunciationTips(target, spoken, accuracy) {
+        let tips = '';
+        
+        if (accuracy >= 90) {
+            tips = '🎉 Perfect pronunciation! Keep up the excellent work!';
+        } else if (accuracy >= 75) {
+            tips = '👍 Good pronunciation! Just minor adjustments needed.';
+        } else if (accuracy >= 60) {
+            tips = '📚 Practice tip: Try speaking more slowly and clearly. Listen to the word again and repeat.';
+        } else {
+            tips = '🔄 Let\'s practice! Click "Listen" to hear the correct pronunciation, then try again. Focus on each syllable.';
+        }
+        
+        return tips;
+    }
+
+    nextVoiceWord() {
+        this.currentVoiceWordIndex++;
+        this.displayCurrentVoiceWord();
+    }
+
+    tryVoiceAgain() {
+        // Reset feedback for another attempt
+        document.getElementById('voice-feedback').style.display = 'none';
+        document.getElementById('voice-try-again').style.display = 'none';
+        document.getElementById('voice-status').textContent = 'Ready to listen - try again!';
+    }
+
+    skipVoiceWord() {
+        // Add skipped result
+        this.voiceResults.push({
+            word: this.voicePracticeWords[this.currentVoiceWordIndex],
+            spoken: '[Skipped]',
+            accuracy: 0,
+            confidence: 0
+        });
+        
+        this.nextVoiceWord();
+    }
+
+    showVoiceResults() {
+        // Calculate overall performance
+        const totalWords = this.voiceResults.length;
+        const avgAccuracy = this.voiceResults.reduce((sum, result) => sum + result.accuracy, 0) / totalWords;
+        
+        let resultsHTML = `
+            <div class="voice-practice-results">
+                <h3>🎤 Voice Practice Complete!</h3>
+                <div class="overall-score">
+                    <h4>Overall Performance: ${Math.round(avgAccuracy)}%</h4>
+                    <p class="${this.getAccuracyClass(avgAccuracy)}">${this.getAccuracyLabel(avgAccuracy)}</p>
+                </div>
+                <div class="word-results">
+        `;
+        
+        this.voiceResults.forEach((result, index) => {
+            resultsHTML += `
+                <div class="word-result">
+                    <strong>${result.word.english}</strong> → 
+                    <span class="${this.getAccuracyClass(result.accuracy)}">
+                        ${result.spoken} (${result.accuracy}%)
+                    </span>
+                </div>
+            `;
+        });
+        
+        resultsHTML += `
+                </div>
+                <div class="results-actions">
+                    <button onclick="app.showScreen('learning')" class="main-btn primary">Practice More</button>
+                    <button onclick="app.showScreen('home')" class="main-btn secondary">Home</button>
+                </div>
+            </div>
+        `;
+        
+        document.querySelector('.voice-practice-content').innerHTML = resultsHTML;
+    }
+
+    shuffleArray(array) {
+        const shuffled = [...array];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        return shuffled;
+    }
+
+    hideAllSelections() {
+        document.getElementById('quiz-selection').style.display = 'none';
+        document.getElementById('repeat-selection').style.display = 'none';
+        document.getElementById('voice-recognition-selection').style.display = 'none';
     }
 
     // Utility Methods

@@ -2728,3 +2728,247 @@ body::after {
     background-clip: text;
     color: transparent !important;
 }
+
+
+/* Voice Recognition Styles */
+.mode-btn.voice {
+    background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+    color: white;
+}
+
+.voice-practice-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.voice-practice-content {
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.current-word-display {
+    text-align: center;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 15px;
+    padding: 30px;
+    margin-bottom: 30px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+}
+
+.current-word-display h2 {
+    font-size: 3em;
+    margin: 0 0 10px 0;
+    color: var(--primary-color) !important;
+}
+
+.current-word-display p {
+    font-size: 1.2em;
+    color: #666 !important;
+    margin-bottom: 20px;
+}
+
+.voice-control-btn {
+    background: var(--accent-color);
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: all 0.3s ease;
+}
+
+.voice-control-btn:hover {
+    background: var(--primary-color);
+    transform: translateY(-2px);
+}
+
+.voice-recognition-controls {
+    text-align: center;
+}
+
+.microphone-area {
+    margin-bottom: 30px;
+}
+
+.mic-btn {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    border: none;
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: white;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 15px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+}
+
+.mic-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 8px 25px rgba(239, 68, 68, 0.4);
+}
+
+.mic-btn.listening {
+    background: linear-gradient(135deg, #10b981, #059669);
+    animation: pulse 1.5s infinite;
+}
+
+.mic-icon {
+    font-size: 2em;
+    margin-bottom: 5px;
+}
+
+.mic-text {
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.voice-status {
+    font-size: 16px;
+    font-weight: 500;
+    color: #666 !important;
+    margin-bottom: 20px;
+}
+
+.voice-status.listening {
+    color: #10b981 !important;
+    animation: pulse 2s infinite;
+}
+
+.voice-feedback {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    text-align: left;
+}
+
+.recognized-text, .pronunciation-score {
+    margin-bottom: 15px;
+    font-size: 16px;
+}
+
+.pronunciation-tips {
+    background: #f0f9ff;
+    border: 1px solid #0ea5e9;
+    border-radius: 8px;
+    padding: 15px;
+    margin-top: 15px;
+    color: #0c4a6e !important;
+}
+
+.voice-practice-actions {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.voice-setup {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 12px;
+    padding: 25px;
+    margin: 20px 0;
+}
+
+.microphone-test {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.test-result {
+    margin-top: 10px;
+    font-weight: 500;
+}
+
+.test-result.success {
+    color: #10b981 !important;
+}
+
+.test-result.error {
+    color: #ef4444 !important;
+}
+
+.voice-settings {
+    display: grid;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.voice-settings label {
+    font-weight: 600;
+    color: #000 !important;
+}
+
+.voice-input, .voice-select {
+    padding: 10px;
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    background: white;
+    color: #000 !important;
+    font-size: 14px;
+}
+
+/* Accuracy scoring colors */
+.score-excellent { color: #10b981 !important; }
+.score-good { color: #059669 !important; }
+.score-fair { color: #f59e0b !important; }
+.score-poor { color: #ef4444 !important; }
+
+@keyframes micPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}
+
+.mic-btn.recording {
+    animation: micPulse 1s infinite;
+}
+
+
+/* Voice Results Styling */
+.voice-practice-results {
+    text-align: center;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 15px;
+    padding: 30px;
+    margin: 20px 0;
+}
+
+.overall-score {
+    background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+    color: white;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 25px;
+}
+
+.overall-score h4 {
+    color: white !important;
+    margin-bottom: 10px;
+    font-size: 1.5em;
+}
+
+.word-results {
+    text-align: left;
+    margin-bottom: 25px;
+}
+
+.word-result {
+    background: #f8fafc;
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 8px;
+    border-left: 4px solid var(--accent-color);
+}
+
+.results-actions {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
