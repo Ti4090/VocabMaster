@@ -26,33 +26,18 @@ class VocabularyApp {
     }
 
     init() {
-        // Clear any existing data and start fresh
-        this.clearExistingData();
         this.loadData();
         this.loadCategories();
         this.setupEventListeners();
         this.showScreen('home');
         this.updateStats();
-        this.updateCategoryOptions();
         this.initializeTheme();
         this.createToastContainer();
         this.loadPersonalization();
-        this.loadQuizSettings();
         this.setupDynamicThemes();
         this.initializeVoiceRecognition();
         this.initializeAdvancedEffects();
         this.optimizeForMobile();
-    }
-
-    // Clear existing data and DOM elements to prevent conflicts
-    clearExistingData() {
-        // Remove any existing event listeners and data
-        this.selectedQuizWords = [];
-        this.currentQuizWords = [];
-        this.userAnswers = [];
-        this.studiedWords = new Set();
-        this.favoriteWords = new Set();
-        this.reviewWords = new Set();
     }
 
     // Load sample data
@@ -67,20 +52,9 @@ class VocabularyApp {
             { id: 7, english: "software", turkish: "yazılım", category: "technology", level: "advanced", pronunciation: "/ˈsɔːftˌwɛr/" },
             { id: 8, english: "programming", turkish: "programlama", category: "technology", level: "advanced", pronunciation: "/ˈproʊˌɡræmɪŋ/" },
             { id: 9, english: "beautiful", turkish: "güzel", category: "adjectives", level: "beginner", pronunciation: "/ˈbjuːtɪfəl/" },
-            { id: 10, english: "excellent", turkish: "mükemmel", category: "adjectives", level: "intermediate", pronunciation: "/ˈɛksələnt/" },
-            { id: 11, english: "magnificent", turkish: "muhteşem", category: "adjectives", level: "advanced", pronunciation: "/mæɡˈnɪfɪsənt/" },
-            { id: 12, english: "extraordinary", turkish: "olağanüstü", category: "adjectives", level: "advanced", pronunciation: "/ɪkˈstrɔːrdəˌnɛri/" },
-            { id: 13, english: "house", turkish: "ev", category: "family", level: "beginner", pronunciation: "/haʊs/" },
-            { id: 14, english: "family", turkish: "aile", category: "family", level: "beginner", pronunciation: "/ˈfæməli/" },
-            { id: 15, english: "education", turkish: "eğitim", category: "education", level: "intermediate", pronunciation: "/ˌɛdʒəˈkeɪʃən/" },
-            { id: 16, english: "university", turkish: "üniversite", category: "education", level: "intermediate", pronunciation: "/ˌjuːnəˈvɜːrsəti/" },
-            { id: 17, english: "knowledge", turkish: "bilgi", category: "education", level: "intermediate", pronunciation: "/ˈnɑːlɪdʒ/" },
-            { id: 18, english: "wisdom", turkish: "hikmet", category: "education", level: "advanced", pronunciation: "/ˈwɪzdəm/" },
-            { id: 19, english: "adventure", turkish: "macera", category: "life", level: "intermediate", pronunciation: "/ədˈvɛntʃər/" },
-            { id: 20, english: "achievement", turkish: "başarı", category: "life", level: "advanced", pronunciation: "/əˈtʃiːvmənt/" }
+            { id: 10, english: "excellent", turkish: "mükemmel", category: "adjectives", level: "intermediate", pronunciation: "/ˈɛksələnt/" }
         ];
 
-        // Load favorites and studied words from localStorage
         const savedFavorites = localStorage.getItem('favoriteWords');
         if (savedFavorites) {
             this.favoriteWords = new Set(JSON.parse(savedFavorites));
@@ -111,7 +85,6 @@ class VocabularyApp {
         document.querySelectorAll('.theme-option').forEach(option => {
             this.addEventListenerSafely(option, 'click', (e) => this.switchTheme(e.target.dataset.theme));
         });
-        this.addEventListenerSafely('save-personalization', 'click', () => this.savePersonalization());
 
         // Navigation
         this.addEventListenerSafely('learn-btn', 'click', () => this.showScreen('learning'));
@@ -126,8 +99,6 @@ class VocabularyApp {
         this.addEventListenerSafely('category-practice', 'click', () => this.startCategoryPractice());
         this.addEventListenerSafely('favorite-words-practice', 'click', () => this.startFavoriteWordsPractice());
         this.addEventListenerSafely('repeat-practice', 'click', () => this.showRepeatPractice());
-
-        // Specialized practice modes
         this.addEventListenerSafely('listening-practice', 'click', () => this.startListeningPractice());
         this.addEventListenerSafely('voice-recognition-practice', 'click', () => this.showVoiceRecognitionSelection());
         this.addEventListenerSafely('translation-practice', 'click', () => this.startTranslationPractice());
@@ -138,40 +109,9 @@ class VocabularyApp {
         this.addEventListenerSafely('test-microphone', 'click', () => this.testMicrophone());
         this.addEventListenerSafely('start-voice-practice', 'click', () => this.startVoicePractice());
         this.addEventListenerSafely('exit-voice-practice', 'click', () => this.showScreen('learning'));
-        this.addEventListenerSafely('start-voice-recognition', 'mousedown', () => this.startListening());
-        this.addEventListenerSafely('start-voice-recognition', 'mouseup', () => this.stopListening());
-        this.addEventListenerSafely('start-voice-recognition', 'mouseleave', () => this.stopListening());
-        this.addEventListenerSafely('voice-play-word', 'click', () => this.playCurrentVoiceWord());
-        this.addEventListenerSafely('voice-next-word', 'click', () => this.nextVoiceWord());
-        this.addEventListenerSafely('voice-try-again', 'click', () => this.tryVoiceAgain());
-        this.addEventListenerSafely('voice-skip-word', 'click', () => this.skipVoiceWord());
-
-        // Quiz controls
-        this.addEventListenerSafely('start-quiz', 'click', () => this.startQuiz());
-        this.addEventListenerSafely('exit-quiz', 'click', () => this.showScreen('learning'));
-        this.addEventListenerSafely('next-question', 'click', () => this.nextQuestion());
-        this.addEventListenerSafely('submit-quiz', 'click', () => this.showResults());
-
-        // Word selection
-        this.addEventListenerSafely('manual-selection', 'click', () => this.showManualSelection());
-        this.addEventListenerSafely('select-all-words', 'click', () => this.selectAllWords());
-        this.addEventListenerSafely('clear-selection', 'click', () => this.clearWordSelection());
-        this.addEventListenerSafely('select-favorites', 'click', () => this.selectFavoriteWords());
-
-        // Quiz personalization
-        this.addEventListenerSafely('personalize-quiz', 'click', () => this.showQuizPersonalization());
-        this.addEventListenerSafely('apply-quiz-settings', 'click', () => this.applyQuizSettings());
-        this.addEventListenerSafely('close-quiz-settings', 'click', () => this.hideQuizPersonalization());
-
-        // Dictionary search
-        this.addEventListenerSafely('search-words', 'input', (e) => this.searchWords(e.target.value));
-
-        // Filter controls
-        this.addEventListenerSafely('category-filter', 'change', (e) => this.filterByCategory(e.target.value));
-        this.addEventListenerSafely('difficulty-filter', 'change', (e) => this.filterByDifficulty(e.target.value));
-        this.addEventListenerSafely('word-search', 'input', (e) => this.searchSelectedWords(e.target.value));
-        this.addEventListenerSafely('word-category-filter', 'change', (e) => this.filterSelectedWordsByCategory(e.target.value));
-        this.addEventListenerSafely('word-difficulty-filter', 'change', (e) => this.filterSelectedWordsByDifficulty(e.target.value));
+        
+        // Other controls
+        this.addEventListenerSafely('save-personalization', 'click', () => this.savePersonalization());
     }
 
     // Add event listener safely to prevent errors
@@ -193,7 +133,6 @@ class VocabularyApp {
             targetScreen.classList.add('active');
         }
 
-        // Load content based on screen
         switch(screenName) {
             case 'dictionary':
                 this.displayWords();
@@ -208,9 +147,13 @@ class VocabularyApp {
     }
 
     hideAllSelections() {
-        document.getElementById('quiz-selection').style.display = 'none';
-        document.getElementById('repeat-selection').style.display = 'none';
-        document.getElementById('voice-recognition-selection').style.display = 'none';
+        const elements = ['quiz-selection', 'repeat-selection', 'voice-recognition-selection'];
+        elements.forEach(id => {
+            const element = document.getElementById(id);
+            if (element) {
+                element.style.display = 'none';
+            }
+        });
     }
 
     // Theme management
@@ -221,24 +164,20 @@ class VocabularyApp {
 
     toggleThemeOptions() {
         const options = document.getElementById('theme-options');
-        options.style.display = options.style.display === 'none' ? 'block' : 'none';
+        if (options) {
+            options.style.display = options.style.display === 'none' ? 'block' : 'none';
+        }
     }
 
     switchTheme(themeName) {
         const body = document.body;
         const isMobile = window.innerWidth <= 768;
         
-        // Add transition class
         body.classList.add("theme-transitioning");
         
         setTimeout(() => {
             body.setAttribute("data-theme", themeName);
             localStorage.setItem("selectedTheme", themeName);
-            
-            // Add special effects for theme change (desktop only)
-            if (!isMobile && typeof this.createThemeChangeEffect === 'function') {
-                this.createThemeChangeEffect();
-            }
             
             setTimeout(() => {
                 body.classList.remove("theme-transitioning");
@@ -254,7 +193,6 @@ class VocabularyApp {
         this.currentVoiceWordIndex = 0;
         this.voiceResults = [];
         
-        // Check if speech recognition is supported
         if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
             const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
             this.recognition = new SpeechRecognition();
@@ -275,7 +213,10 @@ class VocabularyApp {
 
     showVoiceRecognitionSelection() {
         this.hideAllSelections();
-        document.getElementById('voice-recognition-selection').style.display = 'block';
+        const element = document.getElementById('voice-recognition-selection');
+        if (element) {
+            element.style.display = 'block';
+        }
     }
 
     testMicrophone() {
@@ -283,14 +224,18 @@ class VocabularyApp {
         const testButton = document.getElementById('test-microphone');
         
         if (!this.recognition) {
-            resultElement.textContent = 'Speech recognition not supported in this browser';
-            resultElement.className = 'test-result error';
+            if (resultElement) {
+                resultElement.textContent = 'Speech recognition not supported in this browser';
+                resultElement.className = 'test-result error';
+            }
             return;
         }
 
-        testButton.textContent = 'Testing...';
-        resultElement.textContent = 'Say "test" to check your microphone...';
-        resultElement.className = 'test-result';
+        if (testButton) testButton.textContent = 'Testing...';
+        if (resultElement) {
+            resultElement.textContent = 'Say "test" to check your microphone...';
+            resultElement.className = 'test-result';
+        }
 
         const testRecognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
         testRecognition.continuous = false;
@@ -299,24 +244,28 @@ class VocabularyApp {
 
         testRecognition.onresult = (event) => {
             const result = event.results[0][0].transcript.toLowerCase();
-            if (result.includes('test')) {
-                resultElement.textContent = '✓ Microphone working perfectly!';
-                resultElement.className = 'test-result success';
-            } else {
-                resultElement.textContent = `✓ Microphone detected: "${result}"`;
-                resultElement.className = 'test-result success';
+            if (resultElement) {
+                if (result.includes('test')) {
+                    resultElement.textContent = '✓ Microphone working perfectly!';
+                    resultElement.className = 'test-result success';
+                } else {
+                    resultElement.textContent = `✓ Microphone detected: "${result}"`;
+                    resultElement.className = 'test-result success';
+                }
             }
-            testButton.textContent = '🎤 Test Microphone';
+            if (testButton) testButton.textContent = '🎤 Test Microphone';
         };
 
         testRecognition.onerror = (event) => {
-            resultElement.textContent = `✗ Error: ${event.error}. Please check microphone permissions.`;
-            resultElement.className = 'test-result error';
-            testButton.textContent = '🎤 Test Microphone';
+            if (resultElement) {
+                resultElement.textContent = `✗ Error: ${event.error}. Please check microphone permissions.`;
+                resultElement.className = 'test-result error';
+            }
+            if (testButton) testButton.textContent = '🎤 Test Microphone';
         };
 
         testRecognition.onend = () => {
-            testButton.textContent = '🎤 Test Microphone';
+            if (testButton) testButton.textContent = '🎤 Test Microphone';
         };
 
         testRecognition.start();
@@ -328,10 +277,12 @@ class VocabularyApp {
             return;
         }
 
-        const wordCount = parseInt(document.getElementById('voice-word-count').value) || 5;
-        const difficulty = document.getElementById('voice-difficulty').value;
+        const wordCountElement = document.getElementById('voice-word-count');
+        const difficultyElement = document.getElementById('voice-difficulty');
+        
+        const wordCount = wordCountElement ? parseInt(wordCountElement.value) || 5 : 5;
+        const difficulty = difficultyElement ? difficultyElement.value : 'all';
 
-        // Filter words by difficulty
         let availableWords = this.words;
         if (difficulty !== 'all') {
             availableWords = this.words.filter(word => word.level === difficulty);
@@ -342,7 +293,6 @@ class VocabularyApp {
             return;
         }
 
-        // Select random words
         this.voicePracticeWords = this.shuffleArray(availableWords).slice(0, Math.min(wordCount, availableWords.length));
         this.currentVoiceWordIndex = 0;
         this.voiceResults = [];
@@ -353,16 +303,28 @@ class VocabularyApp {
 
     // Advanced Visual Effects System
     initializeAdvancedEffects() {
-        this.createMouseFollower();
-        this.setupScrollAnimations();
-        this.addInteractiveBorders();
-        this.setupParallaxElements();
-        this.enhanceCardInteractions();
+        if (window.innerWidth > 768) {
+            this.createMouseFollower();
+            this.setupScrollAnimations();
+            this.addInteractiveBorders();
+            this.enhanceCardInteractions();
+        }
     }
 
     createMouseFollower() {
         const follower = document.createElement("div");
         follower.className = "mouse-follower";
+        follower.style.cssText = `
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            background: radial-gradient(circle, rgba(255,255,255,0.8), transparent);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 999;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        `;
         document.body.appendChild(follower);
 
         let mouseX = 0, mouseY = 0;
@@ -415,20 +377,6 @@ class VocabularyApp {
         });
     }
 
-    setupParallaxElements() {
-        const parallaxElements = document.querySelectorAll(".floating-element");
-        
-        window.addEventListener("scroll", () => {
-            const scrolled = window.pageYOffset;
-            const rate = scrolled * -0.5;
-            
-            parallaxElements.forEach((element, index) => {
-                const speed = (index + 1) * 0.3;
-                element.style.transform = `translateY(${rate * speed}px) rotate(${scrolled * 0.1}deg)`;
-            });
-        });
-    }
-
     enhanceCardInteractions() {
         document.querySelectorAll(".word-item, .category-card, .mode-btn").forEach(card => {
             card.addEventListener("mouseenter", (e) => {
@@ -468,35 +416,23 @@ class VocabularyApp {
             this.enableMobileOptimizations();
         }
         
-        // Listen for orientation changes
         window.addEventListener("orientationchange", () => {
             setTimeout(() => {
                 this.handleOrientationChange();
             }, 100);
         });
         
-        // Listen for resize events
         window.addEventListener("resize", () => {
             this.handleResize();
         });
     }
     
     enableMobileOptimizations() {
-        // Reduce particle effects
-        const particles = document.querySelector("body::after");
-        if (particles) {
-            particles.style.opacity = "0.1";
-        }
-        
-        // Optimize animations
         document.body.classList.add("mobile-optimized");
-        
-        // Optimize touch interactions
         this.setupTouchOptimizations();
     }
     
     setupTouchOptimizations() {
-        // Add touch-friendly interactions
         document.querySelectorAll(".word-item, .category-card, .mode-btn").forEach(element => {
             element.addEventListener("touchstart", () => {
                 element.style.transform = "scale(0.98)";
@@ -508,30 +444,14 @@ class VocabularyApp {
                 }, 150);
             });
         });
-        
-        // Optimize microphone button for touch
-        const micBtn = document.getElementById("start-voice-recognition");
-        if (micBtn) {
-            micBtn.addEventListener("touchstart", (e) => {
-                e.preventDefault();
-                this.startListening();
-            });
-            
-            micBtn.addEventListener("touchend", (e) => {
-                e.preventDefault();
-                this.stopListening();
-            });
-        }
     }
     
     handleOrientationChange() {
-        // Recalculate layouts after orientation change
         const containers = document.querySelectorAll(".container");
         containers.forEach(container => {
             container.style.height = "auto";
         });
         
-        // Re-initialize animations if needed
         if (window.innerWidth > 768) {
             this.initializeAdvancedEffects();
         }
@@ -548,9 +468,11 @@ class VocabularyApp {
         }
     }
 
-    // Utility methods - shortened for brevity
+    // Utility methods
     showToast(message, type = 'info') {
         const toastContainer = document.getElementById('toast-container');
+        if (!toastContainer) return;
+        
         const toast = document.createElement('div');
         toast.className = `toast ${type}`;
         toast.textContent = message;
@@ -560,7 +482,11 @@ class VocabularyApp {
         setTimeout(() => toast.classList.add('show'), 100);
         setTimeout(() => {
             toast.classList.remove('show');
-            setTimeout(() => toastContainer.removeChild(toast), 300);
+            setTimeout(() => {
+                if (toastContainer.contains(toast)) {
+                    toastContainer.removeChild(toast);
+                }
+            }, 300);
         }, 3000);
     }
 
@@ -569,43 +495,65 @@ class VocabularyApp {
             const container = document.createElement('div');
             container.id = 'toast-container';
             container.className = 'toast-container';
+            container.style.cssText = `
+                position: fixed;
+                top: 20px;
+                left: 50%;
+                transform: translateX(-50%);
+                z-index: 10000;
+                pointer-events: none;
+            `;
             document.body.appendChild(container);
         }
     }
 
     updateStats() {
-        document.getElementById('total-words').textContent = this.words.length;
-        document.getElementById('learned-words-count').textContent = this.studiedWords.size;
-        document.getElementById('favorite-words-count').textContent = this.favoriteWords.size;
-        document.getElementById('current-streak').textContent = this.currentStreak;
+        const elements = {
+            'total-words': this.words.length,
+            'learned-words-count': this.studiedWords.size,
+            'favorite-words-count': this.favoriteWords.size,
+            'current-streak': this.currentStreak
+        };
+
+        Object.entries(elements).forEach(([id, value]) => {
+            const element = document.getElementById(id);
+            if (element) {
+                element.textContent = value;
+            }
+        });
     }
 
     loadPersonalization() {
         const savedName = localStorage.getItem('userName');
         if (savedName) {
             this.currentUser = savedName;
-            document.getElementById('user-name').value = savedName;
+            const userNameElement = document.getElementById('user-name');
+            if (userNameElement) {
+                userNameElement.value = savedName;
+            }
         }
     }
 
     savePersonalization() {
-        const userName = document.getElementById('user-name').value.trim();
-        if (userName) {
-            this.currentUser = userName;
-            localStorage.setItem('userName', userName);
-            this.showToast(`Welcome back, ${userName}!`, 'success');
+        const userNameElement = document.getElementById('user-name');
+        if (userNameElement) {
+            const userName = userNameElement.value.trim();
+            if (userName) {
+                this.currentUser = userName;
+                localStorage.setItem('userName', userName);
+                this.showToast(`Welcome back, ${userName}!`, 'success');
+            }
         }
     }
 
     setupDynamicThemes() {
-        // Dynamic theme effects
         const cards = document.querySelectorAll('.word-item, .category-card, .mode-btn');
         cards.forEach(card => {
             card.style.transition = 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
         });
     }
 
-    // Placeholder methods for additional functionality
+    // Placeholder methods for features
     showQuizSelection() { this.showToast('Quiz selection feature coming soon!', 'info'); }
     startCategoryPractice() { this.showToast('Category practice feature coming soon!', 'info'); }
     startFavoriteWordsPractice() { this.showToast('Favorite words practice feature coming soon!', 'info'); }
@@ -616,39 +564,27 @@ class VocabularyApp {
     startWritingPractice() { this.showToast('Writing practice feature coming soon!', 'info'); }
     displayWords() { this.showToast('Dictionary display feature coming soon!', 'info'); }
     updateProgressStats() { this.showToast('Progress stats feature coming soon!', 'info'); }
-    updateCategoryOptions() { }
-    loadQuizSettings() { }
-    showManualSelection() { this.showToast('Manual selection feature coming soon!', 'info'); }
-    selectAllWords() { this.showToast('Select all words feature coming soon!', 'info'); }
-    clearWordSelection() { this.showToast('Clear selection feature coming soon!', 'info'); }
-    selectFavoriteWords() { this.showToast('Select favorites feature coming soon!', 'info'); }
-    showQuizPersonalization() { this.showToast('Quiz personalization feature coming soon!', 'info'); }
-    applyQuizSettings() { this.showToast('Apply quiz settings feature coming soon!', 'info'); }
-    hideQuizPersonalization() { this.showToast('Hide quiz personalization feature coming soon!', 'info'); }
-    searchWords() { }
-    filterByCategory() { }
-    filterByDifficulty() { }
-    searchSelectedWords() { }
-    filterSelectedWordsByCategory() { }
-    filterSelectedWordsByDifficulty() { }
-    startQuiz() { this.showToast('Quiz feature coming soon!', 'info'); }
-    nextQuestion() { }
-    showResults() { }
-
-    // Voice recognition stub methods
-    startListening() { this.showToast('Voice recognition ready!', 'info'); }
-    stopListening() { }
-    onRecognitionStart() { }
-    onRecognitionResult() { }
-    onRecognitionError() { }
-    onRecognitionEnd() { }
-    displayCurrentVoiceWord() { }
-    playCurrentVoiceWord() { }
-    nextVoiceWord() { }
-    tryVoiceAgain() { }
-    skipVoiceWord() { }
+    
+    // Voice recognition methods
+    onRecognitionStart() { console.log('Voice recognition started'); }
+    onRecognitionResult(event) { console.log('Voice recognition result:', event); }
+    onRecognitionError(event) { console.log('Voice recognition error:', event); }
+    onRecognitionEnd() { console.log('Voice recognition ended'); }
+    displayCurrentVoiceWord() { console.log('Displaying current voice word'); }
     shuffleArray(array) { return array.sort(() => Math.random() - 0.5); }
 }
 
-// Initialize the application
-const app = new VocabularyApp();
+// Initialize the application when DOM is loaded
+document.addEventListener('DOMContentLoaded', function() {
+    const app = new VocabularyApp();
+    window.vocabApp = app; // Make globally accessible for debugging
+});
+
+// Fallback initialization if DOMContentLoaded already fired
+if (document.readyState === 'loading') {
+    // DOM is still loading
+} else {
+    // DOM already loaded
+    const app = new VocabularyApp();
+    window.vocabApp = app;
+}
