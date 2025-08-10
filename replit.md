@@ -41,14 +41,24 @@ Preferred communication style: Simple, everyday language.
 
 ### Browser APIs
 - **localStorage**: For persistent data storage across sessions
-- **Web Speech API**: For text-to-speech pronunciation features
-- **CSS Custom Properties**: For dynamic theme switching
+- **Web Speech API**: For text-to-speech pronunciation features and voice recognition
+- **CSS Custom Properties**: For dynamic theme switching and advanced visual effects
+- **Intersection Observer API**: For scroll-based animations and performance optimization
+- **RequestAnimationFrame**: For smooth animations and mouse tracking effects
 
 ### Assets
 - **SVG Logo**: Custom logo file referenced in HTML
 - **Custom Fonts**: Uses system fonts (Segoe UI, Tahoma, Geneva, Verdana)
 
+### Advanced Visual Features
+- **3D CSS Transforms**: For card hover effects and interactive elements
+- **Advanced Animations**: Multi-layer background systems, particle effects, and micro-interactions
+- **Glassmorphism Design**: Backdrop filters and transparency effects
+- **Mouse Tracking**: Real-time cursor following and interactive hover zones
+- **Theme Transitions**: Smooth color transitions and visual feedback systems
+
 ### No External Libraries
 - Pure vanilla JavaScript implementation without frameworks or libraries
 - Self-contained CSS styling without external stylesheets
 - No database or server-side dependencies required
+- Advanced effects achieved through modern CSS and JavaScript APIs

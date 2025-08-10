@@ -53,6 +53,7 @@ class VocabularyApp {
         this.loadQuizSettings();
         this.setupDynamicThemes();
         this.initializeVoiceRecognition();
+        this.initializeAdvancedEffects();
     }
 
     clearExistingData() {
@@ -2903,3 +2904,274 @@ class VocabularyApp {
 
 // Initialize the application
 const app = new VocabularyApp();
+
+    // Advanced Visual Effects System
+    initializeAdvancedEffects() {
+        this.createMouseFollower();
+        this.setupScrollAnimations();
+        this.addInteractiveBorders();
+        this.setupParallaxElements();
+        this.enhanceCardInteractions();
+    }
+
+    createMouseFollower() {
+        const follower = document.createElement("div");
+        follower.className = "mouse-follower";
+        document.body.appendChild(follower);
+
+        let mouseX = 0, mouseY = 0;
+        let followerX = 0, followerY = 0;
+
+        document.addEventListener("mousemove", (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            follower.style.opacity = "0.6";
+        });
+
+        document.addEventListener("mouseleave", () => {
+            follower.style.opacity = "0";
+        });
+
+        const updateFollower = () => {
+            followerX += (mouseX - followerX) * 0.1;
+            followerY += (mouseY - followerY) * 0.1;
+            
+            follower.style.left = followerX + "px";
+            follower.style.top = followerY + "px";
+            
+            requestAnimationFrame(updateFollower);
+        };
+        updateFollower();
+    }
+
+    setupScrollAnimations() {
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: "0px 0px -50px 0px"
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add("reveal-on-scroll");
+                }
+            });
+        }, observerOptions);
+
+        // Observe elements that should animate on scroll
+        document.querySelectorAll(".word-item, .category-card, .mode-btn").forEach(el => {
+            observer.observe(el);
+        });
+    }
+
+    addInteractiveBorders() {
+        document.querySelectorAll(".container").forEach(container => {
+            container.classList.add("interactive-border");
+        });
+    }
+
+    setupParallaxElements() {
+        const parallaxElements = document.querySelectorAll(".floating-element");
+        
+        window.addEventListener("scroll", () => {
+            const scrolled = window.pageYOffset;
+            const rate = scrolled * -0.5;
+            
+            parallaxElements.forEach((element, index) => {
+                const speed = (index + 1) * 0.3;
+                element.style.transform = `translateY(${rate * speed}px) rotate(${scrolled * 0.1}deg)`;
+            });
+        });
+    }
+
+    enhanceCardInteractions() {
+        document.querySelectorAll(".word-item, .category-card, .mode-btn").forEach(card => {
+            card.addEventListener("mouseenter", (e) => {
+                const rect = e.target.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                e.target.style.setProperty("--mouse-x", x + "px");
+                e.target.style.setProperty("--mouse-y", y + "px");
+            });
+
+            card.addEventListener("mousemove", (e) => {
+                const rect = e.target.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                
+                const rotateX = (y - centerY) / 10;
+                const rotateY = (centerX - x) / 10;
+                
+                e.target.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateZ(20px)`;
+            });
+
+            card.addEventListener("mouseleave", (e) => {
+                e.target.style.transform = "perspective(1000px) rotateX(0deg) rotateY(0deg) translateZ(0px)";
+            });
+        });
+    }
+
+    // Enhanced Theme System with Advanced Transitions
+    switchTheme(themeName) {
+        const body = document.body;
+        const container = document.querySelector(".container");
+        
+        // Add transition class
+        body.classList.add("theme-transitioning");
+        
+        setTimeout(() => {
+            body.setAttribute("data-theme", themeName);
+            localStorage.setItem("selectedTheme", themeName);
+            
+            // Add special effects for theme change
+            this.createThemeChangeEffect();
+            
+            setTimeout(() => {
+                body.classList.remove("theme-transitioning");
+            }, 500);
+        }, 150);
+    }
+
+    createThemeChangeEffect() {
+        const effect = document.createElement("div");
+        effect.style.cssText = `
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, var(--accent-color) 0%, transparent 70%);
+            opacity: 0;
+            z-index: 10000;
+            pointer-events: none;
+            animation: themeRipple 0.8s ease-out;
+        `;
+        
+        const style = document.createElement("style");
+        style.textContent = `
+            @keyframes themeRipple {
+                0% { opacity: 0; transform: scale(0); }
+                50% { opacity: 0.3; transform: scale(1); }
+                100% { opacity: 0; transform: scale(1.5); }
+            }
+        `;
+        
+        document.head.appendChild(style);
+        document.body.appendChild(effect);
+        
+        setTimeout(() => {
+            document.body.removeChild(effect);
+            document.head.removeChild(style);
+        }, 800);
+    }
+
+    // Enhanced Voice Recognition with Visual Feedback
+    processVoiceResult(spokenText, confidence) {
+        const currentWord = this.voicePracticeWords[this.currentVoiceWordIndex];
+        const targetWord = currentWord.english.toLowerCase();
+        const spoken = spokenText.toLowerCase().trim();
+
+        // Calculate pronunciation accuracy
+        const accuracy = this.calculatePronunciationAccuracy(targetWord, spoken);
+        
+        // Enhanced visual feedback
+        this.createAccuracyVisualFeedback(accuracy);
+        
+        // Display results with animations
+        const recognizedElement = document.getElementById("recognized-word");
+        const scoreElement = document.getElementById("pronunciation-score");
+        
+        recognizedElement.textContent = spokenText;
+        recognizedElement.style.animation = "none";
+        recognizedElement.offsetHeight; // Trigger reflow
+        recognizedElement.style.animation = "slideInFromRight 0.5s ease-out";
+        
+        scoreElement.textContent = this.getAccuracyLabel(accuracy);
+        scoreElement.className = this.getAccuracyClass(accuracy);
+        scoreElement.style.animation = "none";
+        scoreElement.offsetHeight; // Trigger reflow
+        scoreElement.style.animation = "scaleIn 0.6s ease-out 0.2s both";
+        
+        // Show feedback with stagger animation
+        document.getElementById("voice-feedback").style.display = "block";
+        
+        // Generate tips
+        const tips = this.generatePronunciationTips(targetWord, spoken, accuracy);
+        document.getElementById("pronunciation-tips").innerHTML = tips;
+
+        // Store result
+        this.voiceResults.push({
+            word: currentWord,
+            spoken: spokenText,
+            accuracy: accuracy,
+            confidence: confidence
+        });
+
+        // Show appropriate buttons with animations
+        if (accuracy >= 70) {
+            const nextBtn = document.getElementById("voice-next-word");
+            nextBtn.style.display = "inline-block";
+            nextBtn.style.animation = "bounceIn 0.8s ease-out 0.5s both";
+            document.getElementById("voice-status").textContent = "Great pronunciation!";
+        } else {
+            const tryBtn = document.getElementById("voice-try-again");
+            tryBtn.style.display = "inline-block";
+            tryBtn.style.animation = "bounceIn 0.8s ease-out 0.5s both";
+            document.getElementById("voice-status").textContent = "Try again for better accuracy";
+        }
+    }
+
+    createAccuracyVisualFeedback(accuracy) {
+        const feedback = document.createElement("div");
+        feedback.style.cssText = `
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: ${accuracy >= 70 ? 
+                "radial-gradient(circle, #10b981, #059669)" : 
+                "radial-gradient(circle, #f59e0b, #d97706)"};
+            opacity: 0;
+            z-index: 1000;
+            pointer-events: none;
+            animation: accuracyPulse 1.5s ease-out;
+        `;
+
+        const style = document.createElement("style");
+        style.textContent = `
+            @keyframes accuracyPulse {
+                0% { opacity: 0; transform: translate(-50%, -50%) scale(0); }
+                50% { opacity: 0.8; transform: translate(-50%, -50%) scale(1); }
+                100% { opacity: 0; transform: translate(-50%, -50%) scale(1.5); }
+            }
+            @keyframes slideInFromRight {
+                0% { opacity: 0; transform: translateX(50px); }
+                100% { opacity: 1; transform: translateX(0); }
+            }
+            @keyframes scaleIn {
+                0% { opacity: 0; transform: scale(0.5); }
+                100% { opacity: 1; transform: scale(1); }
+            }
+            @keyframes bounceIn {
+                0% { opacity: 0; transform: scale(0.3) translateY(50px); }
+                50% { opacity: 1; transform: scale(1.05); }
+                70% { transform: scale(0.9); }
+                100% { opacity: 1; transform: scale(1) translateY(0); }
+            }
+        `;
+
+        document.head.appendChild(style);
+        document.body.appendChild(feedback);
+
+        setTimeout(() => {
+            document.body.removeChild(feedback);
+            document.head.removeChild(style);
+        }, 1500);
+    }
+
