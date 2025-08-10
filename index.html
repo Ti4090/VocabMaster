@@ -49,6 +49,11 @@
             <button class="theme-option" data-theme="red">Red</button>
             <button class="theme-option" data-theme="blue">Blue</button>
             <button class="theme-option" data-theme="pink">Pink</button>
+            <div class="theme-customization">
+                <h5>Personalize Your Experience</h5>
+                <input type="text" id="user-name" placeholder="Enter your name" maxlength="20">
+                <button id="save-personalization" class="save-btn">Save</button>
+            </div>
         </div>
     </div>
     <!-- Home Screen -->
@@ -121,6 +126,10 @@
                 <button id="data-management-btn" class="main-btn tertiary">
                     <span class="btn-icon">💾</span>
                     Data Management
+                </button>
+                <button id="practice-favorites" class="main-btn warning">
+                    <span class="btn-icon">⭐</span>
+                    Practice Favorites
                 </button>
             </div>
         </div>
@@ -272,6 +281,10 @@
 
                 <div class="results-details">
                     <div id="results-breakdown"></div>
+                </div>
+
+                <div id="quiz-word-marking" style="display: none;">
+                    <!-- Word marking section will be populated by JavaScript -->
                 </div>
 
                 <div class="results-actions">

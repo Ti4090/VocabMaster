@@ -49,6 +49,7 @@ class VocabularyApp {
         this.updateCategoryOptions();
         this.initializeTheme();
         this.createToastContainer();
+        this.loadPersonalization();
     }
 
     clearExistingData() {
@@ -319,6 +320,7 @@ class VocabularyApp {
         this.addEventListenerSafely('categories-btn', 'click', () => this.showScreen('categories'));
         this.addEventListenerSafely('difficult-words-btn', 'click', () => this.showDifficultWordsScreen());
         this.addEventListenerSafely('favorite-words-btn', 'click', () => this.showFavoriteWordsScreen());
+        this.addEventListenerSafely('practice-favorites', 'click', () => this.startFavoriteWordsPractice());
         this.addEventListenerSafely('notes-btn', 'click', () => this.showScreen('notes'));
 
         this.addEventListenerSafely('dictionary-btn', 'click', () => {
@@ -388,6 +390,7 @@ class VocabularyApp {
 
         // Theme management
         this.addEventListenerSafely('theme-toggle', 'click', () => this.toggleThemeOptions());
+        this.addEventListenerSafely('save-personalization', 'click', () => this.savePersonalization());
         
         // Dictionary search and filters
         this.addEventListenerSafely('dictionary-search', 'input', () => this.filterDictionary());
@@ -868,7 +871,7 @@ class VocabularyApp {
             btn.style.pointerEvents = 'none';
         });
 
-        const isCorrect = selectedAnswer.toLowerCase().trim() === correctAnswer.toLowerCase().trim();
+        const isCorrect = this.checkAnswerVariations(selectedAnswer, correctAnswer);
         
         // Mark selected option
         optionElement.classList.add('selected');
@@ -888,6 +891,8 @@ class VocabularyApp {
                 });
             }
             
+            // Auto-pronounce the correct answer
+            this.speakText(correctAnswer);
             this.showQuizFeedback(isCorrect);
         }, 500);
     }
@@ -902,7 +907,7 @@ class VocabularyApp {
             return;
         }
 
-        const isCorrect = userAnswer.toLowerCase() === correctAnswer.toLowerCase();
+        const isCorrect = this.checkAnswerVariations(userAnswer, correctAnswer);
         if (isCorrect) {
             this.quizCorrectAnswers++;
         }
@@ -911,7 +916,39 @@ class VocabularyApp {
         input.disabled = true;
         document.getElementById('submit-text-answer').disabled = true;
 
+        // Auto-pronounce the correct answer
+        this.speakText(correctAnswer);
+
         this.showQuizFeedback(isCorrect);
+    }
+
+    checkAnswerVariations(userAnswer, correctAnswer) {
+        // Normalize answers for comparison
+        const normalizeText = (text) => text.toLowerCase().trim().replace(/[.,!?;:]/g, '');
+        
+        const normalizedUser = normalizeText(userAnswer);
+        const normalizedCorrect = normalizeText(correctAnswer);
+        
+        // Direct match
+        if (normalizedUser === normalizedCorrect) {
+            return true;
+        }
+        
+        // Check if answer contains multiple valid options separated by commas
+        const userOptions = normalizedUser.split(/[,\/]/).map(opt => opt.trim()).filter(opt => opt);
+        const correctOptions = normalizedCorrect.split(/[,\/]/).map(opt => opt.trim()).filter(opt => opt);
+        
+        // If correct answer has multiple options, check if user provided any of them
+        if (correctOptions.length > 1) {
+            return userOptions.some(userOpt => correctOptions.includes(userOpt));
+        }
+        
+        // If user provided multiple options, check if any match the correct answer
+        if (userOptions.length > 1) {
+            return userOptions.includes(normalizedCorrect);
+        }
+        
+        return false;
     }
 
     playAudioQuestion() {
@@ -987,7 +1024,95 @@ class VocabularyApp {
         // Show detailed breakdown
         this.showResultsBreakdown();
 
+        // Show word marking section for quiz mode
+        this.showQuizWordMarking();
+
         this.saveData();
+    }
+
+    showQuizWordMarking() {
+        const container = document.getElementById('quiz-word-marking');
+        if (!container) return;
+
+        container.innerHTML = `
+            <div class="word-marking-section">
+                <h3>Mark Words After Quiz</h3>
+                <p>Select how you found each word during the quiz:</p>
+                <div class="word-marking-grid">
+                    ${this.selectedQuizWords.map(word => `
+                        <div class="word-mark-item">
+                            <div class="word-info">
+                                <strong>${word.english}</strong>
+                                <span>${word.turkish}</span>
+                            </div>
+                            <div class="marking-options">
+                                <label class="mark-option">
+                                    <input type="checkbox" id="learned-${word.id}" 
+                                           ${this.learnedWords.has(word.id) ? 'checked' : ''}
+                                           onchange="app.toggleWordLearned('${word.id}')">
+                                    <span class="checkmark learned"></span>
+                                    Learned
+                                </label>
+                                <label class="mark-option">
+                                    <input type="checkbox" id="difficult-${word.id}"
+                                           ${this.difficultWords.includes(word.id) ? 'checked' : ''}
+                                           onchange="app.toggleWordDifficult('${word.id}')">
+                                    <span class="checkmark difficult"></span>
+                                    Difficult
+                                </label>
+                                <label class="mark-option">
+                                    <input type="checkbox" id="favorite-${word.id}"
+                                           ${this.favoriteWords.includes(word.id) ? 'checked' : ''}
+                                           onchange="app.toggleWordFavorite('${word.id}')">
+                                    <span class="checkmark favorite"></span>
+                                    Favorite
+                                </label>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+        
+        container.style.display = 'block';
+    }
+
+    toggleWordLearned(wordId) {
+        if (this.learnedWords.has(wordId)) {
+            this.learnedWords.delete(wordId);
+            this.showToast('Word removed from learned list', 'info');
+        } else {
+            this.learnedWords.add(wordId);
+            this.showToast('Word marked as learned!', 'success');
+        }
+        this.saveData();
+        this.updateStats();
+    }
+
+    toggleWordDifficult(wordId) {
+        const index = this.difficultWords.indexOf(wordId);
+        if (index > -1) {
+            this.difficultWords.splice(index, 1);
+            this.showToast('Word removed from difficult list', 'info');
+        } else {
+            this.difficultWords.push(wordId);
+            this.showToast('Word marked as difficult!', 'warning');
+        }
+        this.saveData();
+        this.updateStats();
+    }
+
+    toggleWordFavorite(wordId) {
+        const index = this.favoriteWords.indexOf(wordId);
+        if (index > -1) {
+            this.favoriteWords.splice(index, 1);
+            this.showToast('Word removed from favorites', 'info');
+        } else {
+            this.favoriteWords.push(wordId);
+            this.showToast('Word added to favorites!', 'success');
+        }
+        this.saveData();
+        this.updateStats();
     }
 
     showResultsBreakdown() {
@@ -1198,6 +1323,14 @@ class VocabularyApp {
 
         const learned = document.getElementById('mark-learned').checked;
         const favorite = document.getElementById('mark-favorite').checked;
+        
+        // Update favorites array
+        if (favorite && !this.favoriteWords.includes(currentWord.id)) {
+            this.favoriteWords.push(currentWord.id);
+        } else if (!favorite && this.favoriteWords.includes(currentWord.id)) {
+            const index = this.favoriteWords.indexOf(currentWord.id);
+            this.favoriteWords.splice(index, 1);
+        }
         const difficult = document.getElementById('mark-difficult').checked;
 
         // Update learned words
@@ -1992,6 +2125,63 @@ class VocabularyApp {
         this.currentQuizStep = 0;
         this.quizPhase = 'writing';
         this.startQuiz();
+    }
+
+    // Personalization Function
+    savePersonalization() {
+        const userName = document.getElementById('user-name').value.trim();
+        if (userName) {
+            localStorage.setItem('vocabmaster_user_name', userName);
+            this.updatePersonalizedGreeting(userName);
+            this.showToast(`Welcome, ${userName}! Your name has been saved.`, 'success');
+        }
+    }
+
+    updatePersonalizedGreeting(userName) {
+        const greetingElement = document.querySelector('.app-description');
+        if (greetingElement && userName) {
+            greetingElement.textContent = `Welcome back, ${userName}! Continue your English vocabulary journey with Turkish translations and intelligent progress tracking.`;
+        }
+    }
+
+    loadPersonalization() {
+        const userName = localStorage.getItem('vocabmaster_user_name');
+        if (userName) {
+            document.getElementById('user-name').value = userName;
+            this.updatePersonalizedGreeting(userName);
+        }
+    }
+
+    // Enhanced Difficult Words Practice
+    makeChallengingWordsEngaging() {
+        const difficultWords = this.words.filter(word => this.difficultWords.includes(word.id));
+        if (difficultWords.length === 0) return;
+
+        // Prioritize difficult words that haven't been practiced recently
+        difficultWords.sort((a, b) => {
+            const aLastPracticed = a.lastPracticed || 0;
+            const bLastPracticed = b.lastPracticed || 0;
+            return aLastPracticed - bLastPracticed;
+        });
+
+        return difficultWords.slice(0, Math.min(5, difficultWords.length));
+    }
+
+    // First word learned appearance in quiz
+    addFirstWordLearnedToQuiz() {
+        if (this.learnedWords.size > 0) {
+            const firstLearnedId = Array.from(this.learnedWords)[0];
+            const firstLearnedWord = this.words.find(w => w.id === firstLearnedId);
+            
+            if (firstLearnedWord && this.selectedQuizWords.length > 0) {
+                // Add the first learned word as the first question in quiz
+                this.selectedQuizWords.unshift(firstLearnedWord);
+                // Remove duplicates
+                this.selectedQuizWords = this.selectedQuizWords.filter((word, index, self) => 
+                    index === self.findIndex(w => w.id === word.id)
+                );
+            }
+        }
     }
 
     // Utility Methods

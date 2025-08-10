@@ -1840,7 +1840,20 @@ body {
 .form-group label,
 .category-card h3,
 .no-words h3,
-.no-words p {
+.no-words p,
+.results-header h2,
+.word-content strong,
+.word-content p,
+.quiz-feedback h4,
+.word-marking-section h3,
+.word-marking-section p,
+.word-info strong,
+.word-info span,
+.mark-option,
+.quiz-option,
+.results-breakdown,
+.stat-label,
+.stat-value {
     color: var(--text-color) !important;
 }
 
@@ -1982,5 +1995,160 @@ body {
     .word-form,
     .quiz-content {
         padding: 20px;
+    }
+}
+
+/* Word Marking Section Styles */
+.word-marking-section {
+    margin: 20px 0;
+    padding: 20px;
+    border-radius: 12px;
+    background: var(--card-background);
+    border: 1px solid var(--border-color);
+}
+
+.word-marking-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.word-mark-item {
+    background: rgba(255,255,255,0.1);
+    padding: 15px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    transition: all 0.3s ease;
+}
+
+.word-mark-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.word-info {
+    margin-bottom: 10px;
+}
+
+.word-info strong {
+    display: block;
+    font-size: 1.1em;
+    margin-bottom: 5px;
+    color: var(--text-color) !important;
+}
+
+.word-info span {
+    color: var(--text-color) !important;
+    opacity: 0.8;
+}
+
+.marking-options {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.mark-option {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    font-size: 0.9em;
+    transition: all 0.2s ease;
+    color: var(--text-color) !important;
+}
+
+.mark-option:hover {
+    transform: scale(1.05);
+}
+
+.mark-option input[type="checkbox"] {
+    display: none;
+}
+
+.checkmark {
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+    border: 2px solid #ddd;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    font-size: 12px;
+}
+
+.checkmark.learned {
+    border-color: #28a745;
+}
+
+.checkmark.difficult {
+    border-color: #dc3545;
+}
+
+.checkmark.favorite {
+    border-color: #ffc107;
+}
+
+input[type="checkbox"]:checked + .checkmark.learned {
+    background: #28a745;
+    color: white;
+}
+
+input[type="checkbox"]:checked + .checkmark.learned::after {
+    content: "✓";
+}
+
+input[type="checkbox"]:checked + .checkmark.difficult {
+    background: #dc3545;
+    color: white;
+}
+
+input[type="checkbox"]:checked + .checkmark.difficult::after {
+    content: "!";
+}
+
+input[type="checkbox"]:checked + .checkmark.favorite {
+    background: #ffc107;
+    color: white;
+}
+
+input[type="checkbox"]:checked + .checkmark.favorite::after {
+    content: "★";
+}
+
+/* Enhanced Quiz Styles */
+.quiz-option.selected {
+    background: #007bff !important;
+    color: white !important;
+    border-color: #0056b3 !important;
+}
+
+.quiz-option.correct {
+    background: #28a745 !important;
+    color: white !important;
+    border-color: #1e7e34 !important;
+}
+
+.quiz-option.incorrect {
+    background: #dc3545 !important;
+    color: white !important;
+    border-color: #c82333 !important;
+}
+
+/* Better responsive design for marking section */
+@media (max-width: 768px) {
+    .word-marking-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .marking-options {
+        justify-content: space-around;
+    }
+    
+    .mark-option {
+        flex: 1;
+        justify-content: center;
     }
 }
