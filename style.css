@@ -1688,8 +1688,8 @@ body {
 }
 
 [data-theme="black"] {
-    background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
-    color: #ecf0f1;
+    background: #000000 !important;
+    color: #ffffff !important;
 }
 
 [data-theme="black"] .container,
@@ -1697,8 +1697,6 @@ body {
 [data-theme="black"] .word-card,
 [data-theme="black"] .word-form,
 [data-theme="black"] .learning-mode-grid,
-[data-theme="black"] .mode-btn,
-[data-theme="black"] .main-btn,
 [data-theme="black"] .quiz-container,
 [data-theme="black"] .quiz-question,
 [data-theme="black"] .quiz-options,
@@ -1706,9 +1704,9 @@ body {
 [data-theme="black"] .modal-content,
 [data-theme="black"] .modal-header,
 [data-theme="black"] .modal-body {
-    background: rgba(52, 73, 94, 0.95) !important;
-    color: #ecf0f1 !important;
-    border-color: rgba(255, 255, 255, 0.2) !important;
+    background: #000000 !important;
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.3) !important;
 }
 
 [data-theme="black"] h1,
@@ -1725,36 +1723,36 @@ body {
 [data-theme="black"] .quiz-desc,
 [data-theme="black"] .stat-label,
 [data-theme="black"] .theme-name {
-    color: #ecf0f1 !important;
+    color: #ffffff !important;
 }
 
 [data-theme="black"] input,
 [data-theme="black"] textarea,
 [data-theme="black"] select {
-    background: rgba(44, 62, 80, 0.8) !important;
-    color: #ecf0f1 !important;
-    border-color: rgba(255, 255, 255, 0.3) !important;
+    background: #1a1a1a !important;
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.4) !important;
 }
 
 [data-theme="black"] .quiz-type-btn {
-    background: rgba(52, 73, 94, 0.95) !important;
-    color: #ecf0f1 !important;
-    border-color: rgba(255, 255, 255, 0.2) !important;
+    background: #1a1a1a !important;
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.3) !important;
 }
 
 [data-theme="black"] .favorite-quiz-header,
 [data-theme="black"] .quiz-settings,
 [data-theme="black"] .favorite-words-preview {
-    background: rgba(52, 73, 94, 0.95) !important;
-    color: #ecf0f1 !important;
-    border-color: rgba(255, 255, 255, 0.2) !important;
+    background: #000000 !important;
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.3) !important;
 }
 
 [data-theme="black"] .favorite-quiz-header h4,
 [data-theme="black"] .favorite-quiz-header p,
 [data-theme="black"] .quiz-settings h5,
 [data-theme="black"] .favorite-words-preview h5 {
-    color: #ecf0f1 !important;
+    color: #ffffff !important;
 }
 
 /* Pink Theme */
@@ -1862,9 +1860,9 @@ body {
 [data-theme="black"] .stat-item,
 [data-theme="black"] .word-item,
 [data-theme="black"] .category-card {
-    background: rgba(52, 73, 94, 0.95) !important;
-    border-color: rgba(255, 255, 255, 0.2) !important;
-    color: #ecf0f1 !important;
+    background: #1a1a1a !important;
+    border-color: rgba(255, 255, 255, 0.3) !important;
+    color: #ffffff !important;
 }
 
 /* Green Theme */
@@ -4708,19 +4706,16 @@ input:focus, select:focus, textarea:focus {
 
 /* Dark Mode Enhancements for Black Theme */
 [data-theme="black"] .container {
-    background: 
-        linear-gradient(135deg, rgba(31, 41, 55, 0.8) 0%, rgba(17, 24, 39, 0.9) 100%),
-        radial-gradient(circle at 30% 30%, rgba(107, 114, 128, 0.1) 0%, transparent 50%);
-    backdrop-filter: blur(25px) saturate(150%);
-    border: 1px solid rgba(107, 114, 128, 0.3);
+    background: #000000 !important;
+    border: 1px solid rgba(255, 255, 255, 0.3) !important;
 }
 
 [data-theme="black"] .word-item, 
 [data-theme="black"] .category-card, 
 [data-theme="black"] .mode-btn {
-    background: rgba(31, 41, 55, 0.8);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(107, 114, 128, 0.3);
+    background: #1a1a1a !important;
+    border: 1px solid rgba(255, 255, 255, 0.3) !important;
+    color: #ffffff !important;
 }
 
 /* Enhanced Loading States */
@@ -4959,10 +4954,10 @@ h1, h2, h3, h4 {
 *, *::before, *::after,
 p, span, div, label, h1, h2, h3, h4, h5, h6,
 .quiz-question, .quiz-feedback, .quiz-option,
+/* Global neon text styles - but will be overridden by specific theme rules */
 .word-item, .category-card, .container,
 .main-btn, .action-btn, .mode-btn,
 button, input, textarea, select {
-    color: #000000 !important;
     font-weight: 700 !important;
     text-shadow: 0 0 10px rgba(102, 126, 234, 0.3) !important;
 }
@@ -5078,7 +5073,7 @@ button, input, textarea, select {
 [data-theme="black"] .container h4, 
 [data-theme="black"] .container h5, 
 [data-theme="black"] .container h6 {
-    color: #000000 !important;
+    color: #ffffff !important;
     font-weight: 700 !important;
 }
 
@@ -5095,37 +5090,35 @@ button, input, textarea, select {
 [data-theme="black"] .quiz-question,
 [data-theme="black"] .quiz-feedback,
 [data-theme="black"] .quiz-option {
-    background: rgba(255, 255, 255, 0.95) !important;
-    border: 2px solid #000000 !important;
-    color: #000000 !important;
+    background: #000000 !important;
+    border: 2px solid rgba(255, 255, 255, 0.3) !important;
+    color: #ffffff !important;
     box-shadow: 
-        0 0 15px rgba(0, 0, 0, 0.4),
-        0 0 30px rgba(0, 0, 0, 0.2) !important;
+        0 0 15px rgba(255, 255, 255, 0.1),
+        0 0 30px rgba(255, 255, 255, 0.05) !important;
 }
 
 [data-theme="black"] .main-btn,
 [data-theme="black"] .action-btn,
 [data-theme="black"] button {
-    color: #000000 !important;
-    background: #FFFFFF !important;
-    border: 2px solid #000000 !important;
+    color: #ffffff !important;
+    background: #1a1a1a !important;
+    border: 2px solid rgba(255, 255, 255, 0.3) !important;
     box-shadow: 
-        0 0 25px rgba(0, 0, 0, 0.6),
-        0 0 50px rgba(0, 0, 0, 0.4),
-        0 0 75px rgba(0, 0, 0, 0.2) !important;
+        0 0 25px rgba(255, 255, 255, 0.1),
+        0 0 50px rgba(255, 255, 255, 0.05) !important;
     font-weight: 700 !important;
-    text-shadow: 0 0 10px rgba(0, 0, 0, 0.5) !important;
 }
 
 [data-theme="black"] input,
 [data-theme="black"] textarea,
 [data-theme="black"] select {
-    background: rgba(255, 255, 255, 0.95) !important;
-    color: #000000 !important;
-    border: 2px solid #000000 !important;
+    background: #1a1a1a !important;
+    color: #ffffff !important;
+    border: 2px solid rgba(255, 255, 255, 0.3) !important;
     box-shadow: 
-        0 0 10px rgba(0, 0, 0, 0.3),
-        0 0 20px rgba(0, 0, 0, 0.1) !important;
+        0 0 10px rgba(255, 255, 255, 0.1),
+        0 0 20px rgba(255, 255, 255, 0.05) !important;
 }
 
 /* High contrast backgrounds with neon accents */
@@ -5159,8 +5152,8 @@ input[type="text"], input[type="search"], textarea, select {
 [data-theme="black"] input[type="search"], 
 [data-theme="black"] textarea, 
 [data-theme="black"] select {
-    background: rgba(255, 255, 255, 0.9) !important;
-    color: #000000 !important;
+    background: #1a1a1a !important;
+    color: #ffffff !important;
 }
 
 /* Remove data management specific overrides - now using consistent container rules */
