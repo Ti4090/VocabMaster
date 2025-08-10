@@ -4934,6 +4934,7 @@ input[type="text"], input[type="search"], textarea, select {
     font-size: 16px;
     transition: all 0.3s ease;
     outline: none;
+    color: #000000;
 }
 
 input[type="text"]:focus, input[type="search"]:focus, textarea:focus, select:focus {
@@ -5121,27 +5122,33 @@ button, input, textarea, select {
         0 0 20px rgba(255, 255, 255, 0.05) !important;
 }
 
-/* High contrast backgrounds with neon accents */
-.quiz-question, .quiz-feedback, .quiz-option {
+/* High contrast backgrounds with neon accents - NOT for black theme */
+[data-theme]:not([data-theme="black"]) .quiz-question, 
+[data-theme]:not([data-theme="black"]) .quiz-feedback, 
+[data-theme]:not([data-theme="black"]) .quiz-option {
     background: rgba(255, 255, 255, 0.95) !important;
     border: 2px solid var(--primary-color) !important;
     box-shadow: 0 0 15px rgba(var(--primary-color-rgb), 0.2) !important;
 }
 
-.word-item, .category-card {
+[data-theme]:not([data-theme="black"]) .word-item, 
+[data-theme]:not([data-theme="black"]) .category-card {
     background: rgba(255, 255, 255, 0.9) !important;
     border: 2px solid var(--primary-color) !important;
     box-shadow: 0 0 10px rgba(var(--primary-color-rgb), 0.15) !important;
 }
 
-.container {
+[data-theme]:not([data-theme="black"]) .container {
     background: rgba(255, 255, 255, 0.9) !important;
     border: 2px solid var(--primary-color) !important;
     box-shadow: 0 0 20px rgba(var(--primary-color-rgb), 0.1) !important;
 }
 
-/* Input field improvements */
-input[type="text"], input[type="search"], textarea, select {
+/* Input field improvements - NOT for black theme */
+[data-theme]:not([data-theme="black"]) input[type="text"], 
+[data-theme]:not([data-theme="black"]) input[type="search"], 
+[data-theme]:not([data-theme="black"]) textarea, 
+[data-theme]:not([data-theme="black"]) select {
     background: rgba(255, 255, 255, 0.95) !important;
     color: #000000 !important;
     border: 2px solid rgba(0, 0, 0, 0.4) !important;
@@ -6269,9 +6276,9 @@ input[type="text"], input[type="search"], textarea, select {
 
 [data-theme="black"] .word-item,
 [data-theme="black"] .category-card {
-    background: rgba(255, 255, 255, 0.05);
-    border-color: rgba(255, 255, 255, 0.1);
-    color: #ffffff;
+    background: #1a1a1a !important;
+    border-color: rgba(255, 255, 255, 0.3) !important;
+    color: #ffffff !important;
 }
 
 /* Better responsive design */
@@ -6594,13 +6601,59 @@ input:focus, textarea:focus, select:focus, button:focus {
 
 /* Black theme feature cards */
 [data-theme="black"] .features-panel {
-    background: rgba(255, 255, 255, 0.1) !important;
-    border: 2px solid #FFFFFF !important;
+    background: #000000 !important;
+    border: 2px solid rgba(255, 255, 255, 0.3) !important;
 }
 
 [data-theme="black"] .feature-card {
-    background: rgba(255, 255, 255, 0.1) !important;
+    background: #1a1a1a !important;
     border: 2px solid rgba(255, 255, 255, 0.3) !important;
+    color: #ffffff !important;
+}
+
+/* Black theme overrides for all white background elements */
+[data-theme="black"] .mode-card,
+[data-theme="black"] .repeat-controls,
+[data-theme="black"] .quiz-option,
+[data-theme="black"] .audio-controls,
+[data-theme="black"] .quiz-feedback,
+[data-theme="black"] .quiz-progress,
+[data-theme="black"] .quiz-score,
+[data-theme="black"] .difficulty-card,
+[data-theme="black"] .favorite-word-card,
+[data-theme="black"] .category-stats,
+[data-theme="black"] .progress-card,
+[data-theme="black"] .achievement-card,
+[data-theme="black"] .stat-card,
+[data-theme="black"] .info-card,
+[data-theme="black"] .modal,
+[data-theme="black"] .settings-panel,
+[data-theme="black"] .help-panel,
+[data-theme="black"] .data-panel {
+    background: #1a1a1a !important;
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.3) !important;
+}
+
+[data-theme="black"] .mode-card *,
+[data-theme="black"] .repeat-controls *,
+[data-theme="black"] .quiz-option *,
+[data-theme="black"] .audio-controls *,
+[data-theme="black"] .quiz-feedback *,
+[data-theme="black"] .quiz-progress *,
+[data-theme="black"] .quiz-score *,
+[data-theme="black"] .difficulty-card *,
+[data-theme="black"] .favorite-word-card *,
+[data-theme="black"] .category-stats *,
+[data-theme="black"] .progress-card *,
+[data-theme="black"] .achievement-card *,
+[data-theme="black"] .stat-card *,
+[data-theme="black"] .info-card *,
+[data-theme="black"] .modal *,
+[data-theme="black"] .settings-panel *,
+[data-theme="black"] .help-panel *,
+[data-theme="black"] .data-panel * {
+    color: #ffffff !important;
 }
 
 [data-theme="black"] .feature-card h4 {
