@@ -1791,9 +1791,9 @@ body {
 [data-theme="pink"] .favorite-quiz-header,
 [data-theme="pink"] .quiz-settings,
 [data-theme="pink"] .favorite-words-preview {
-    background: rgba(255, 255, 255, 0.9) !important;
-    border-color: rgba(237, 100, 166, 0.2) !important;
-    color: #702459 !important;
+    background: rgba(253, 242, 248, 0.95) !important;
+    border-color: rgba(237, 100, 166, 0.3) !important;
+    color: #4a1d35 !important;
 }
 
 [data-theme="pink"] .mode-btn,
@@ -1901,9 +1901,9 @@ body {
 [data-theme="green"] .favorite-quiz-header,
 [data-theme="green"] .quiz-settings,
 [data-theme="green"] .favorite-words-preview {
-    background: rgba(255, 255, 255, 0.9) !important;
-    border-color: rgba(17, 153, 142, 0.2) !important;
-    color: #0d4d3a !important;
+    background: rgba(240, 255, 244, 0.95) !important;
+    border-color: rgba(17, 153, 142, 0.3) !important;
+    color: #0a2e1f !important;
 }
 
 [data-theme="green"] .mode-btn,
@@ -1942,9 +1942,9 @@ body {
 [data-theme="green"] .word-item,
 [data-theme="green"] .category-card,
 [data-theme="green"] .stat-item {
-    background: rgba(255, 255, 255, 0.9) !important;
-    border-color: rgba(17, 153, 142, 0.2) !important;
-    color: #0d4d3a !important;
+    background: rgba(198, 246, 213, 0.4) !important;
+    border-color: rgba(17, 153, 142, 0.5) !important;
+    color: #0a2e1f !important;
 }
 
 /* Orange Theme */
@@ -1981,9 +1981,9 @@ body {
 [data-theme="orange"] .favorite-quiz-header,
 [data-theme="orange"] .quiz-settings,
 [data-theme="orange"] .favorite-words-preview {
-    background: rgba(255, 255, 255, 0.9) !important;
-    border-color: rgba(253, 116, 108, 0.2) !important;
-    color: #7d1f2b !important;
+    background: rgba(255, 245, 235, 0.95) !important;
+    border-color: rgba(253, 116, 108, 0.3) !important;
+    color: #5a1f15 !important;
 }
 
 [data-theme="orange"] .mode-btn,
@@ -2022,9 +2022,9 @@ body {
 [data-theme="orange"] .word-item,
 [data-theme="orange"] .category-card,
 [data-theme="orange"] .stat-item {
-    background: rgba(255, 255, 255, 0.9) !important;
-    border-color: rgba(253, 116, 108, 0.2) !important;
-    color: #7d1f2b !important;
+    background: rgba(254, 215, 170, 0.4) !important;
+    border-color: rgba(253, 116, 108, 0.5) !important;
+    color: #5a1f15 !important;
 }
 
 /* Red Theme */
@@ -2061,9 +2061,9 @@ body {
 [data-theme="red"] .favorite-quiz-header,
 [data-theme="red"] .quiz-settings,
 [data-theme="red"] .favorite-words-preview {
-    background: rgba(255, 255, 255, 0.9) !important;
-    border-color: rgba(229, 62, 62, 0.2) !important;
-    color: #742a2a !important;
+    background: rgba(255, 245, 245, 0.95) !important;
+    border-color: rgba(229, 62, 62, 0.3) !important;
+    color: #4a1a1a !important;
 }
 
 [data-theme="red"] .mode-btn,
@@ -2102,9 +2102,9 @@ body {
 [data-theme="red"] .word-item,
 [data-theme="red"] .category-card,
 [data-theme="red"] .stat-item {
-    background: rgba(255, 255, 255, 0.9) !important;
-    border-color: rgba(229, 62, 62, 0.2) !important;
-    color: #742a2a !important;
+    background: rgba(254, 215, 215, 0.4) !important;
+    border-color: rgba(229, 62, 62, 0.5) !important;
+    color: #4a1a1a !important;
 }
 
 /* Blue Theme */
@@ -2141,9 +2141,9 @@ body {
 [data-theme="blue"] .favorite-quiz-header,
 [data-theme="blue"] .quiz-settings,
 [data-theme="blue"] .favorite-words-preview {
-    background: rgba(255, 255, 255, 0.9) !important;
-    border-color: rgba(66, 153, 225, 0.2) !important;
-    color: #2c5282 !important;
+    background: rgba(235, 248, 255, 0.95) !important;
+    border-color: rgba(66, 153, 225, 0.3) !important;
+    color: #1a365d !important;
 }
 
 [data-theme="blue"] .mode-btn,
@@ -2182,17 +2182,17 @@ body {
 [data-theme="blue"] .word-item,
 [data-theme="blue"] .category-card,
 [data-theme="blue"] .stat-item {
-    background: rgba(255, 255, 255, 0.9) !important;
-    border-color: rgba(66, 153, 225, 0.2) !important;
-    color: #2c5282 !important;
+    background: rgba(190, 227, 248, 0.4) !important;
+    border-color: rgba(66, 153, 225, 0.5) !important;
+    color: #1a365d !important;
 }
 
 [data-theme="pink"] .word-item,
 [data-theme="pink"] .category-card,
 [data-theme="pink"] .stat-item {
-    background: rgba(255, 255, 255, 0.9) !important;
-    border-color: rgba(237, 100, 166, 0.2) !important;
-    color: #702459 !important;
+    background: rgba(251, 207, 232, 0.4) !important;
+    border-color: rgba(237, 100, 166, 0.5) !important;
+    color: #4a1d35 !important;
 }
 
 /* Toast Notifications */
