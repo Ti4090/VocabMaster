@@ -1936,23 +1936,31 @@ body {
 }
 
 .theme-toggle {
-    background: rgba(255, 255, 255, 0.95) !important;
-    border: 3px solid #000000 !important;
-    border-radius: 50%;
-    width: 50px;
-    height: 50px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    border: none !important;
+    border-radius: 15px !important;
+    width: 60px !important;
+    height: 35px !important;
     cursor: pointer;
-    font-size: 1.5rem;
+    font-size: 12px !important;
     transition: all 0.3s ease;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-    color: #000000 !important;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    color: #FFFFFF !important;
     font-weight: 700 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+}
+
+.theme-toggle:hover {
+    transform: scale(1.05) !important;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.4) !important;
 }
 
 [data-theme="black"] .theme-toggle {
-    background: rgba(255, 255, 255, 0.95) !important;
-    border: 3px solid #FFFFFF !important;
-    color: #000000 !important;
+    background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%) !important;
+    color: #FFFFFF !important;
 }
 
 .theme-toggle:hover {
@@ -3852,11 +3860,34 @@ button, input, textarea, select {
 }
 
 /* Black theme specific overrides */
+[data-theme="black"] {
+    background: #000000 !important;
+}
+
 [data-theme="black"] *,
-[data-theme="black"] *::before,
-[data-theme="black"] *::after {
+[data-theme="black"] p, 
+[data-theme="black"] span, 
+[data-theme="black"] div, 
+[data-theme="black"] label, 
+[data-theme="black"] h1, 
+[data-theme="black"] h2, 
+[data-theme="black"] h3, 
+[data-theme="black"] h4, 
+[data-theme="black"] h5, 
+[data-theme="black"] h6 {
     color: #FFFFFF !important;
     font-weight: 700 !important;
+}
+
+[data-theme="black"] .container,
+[data-theme="black"] .word-item,
+[data-theme="black"] .category-card,
+[data-theme="black"] .quiz-question,
+[data-theme="black"] .quiz-feedback,
+[data-theme="black"] .quiz-option {
+    background: rgba(255, 255, 255, 0.1) !important;
+    border: 2px solid #FFFFFF !important;
+    color: #FFFFFF !important;
 }
 
 [data-theme="black"] .main-btn,
@@ -3864,6 +3895,15 @@ button, input, textarea, select {
 [data-theme="black"] button {
     color: #000000 !important;
     background: #FFFFFF !important;
+    border: 2px solid #FFFFFF !important;
+}
+
+[data-theme="black"] input,
+[data-theme="black"] textarea,
+[data-theme="black"] select {
+    background: rgba(255, 255, 255, 0.9) !important;
+    color: #000000 !important;
+    border: 2px solid #FFFFFF !important;
 }
 
 /* High contrast backgrounds for all themes */
@@ -4219,6 +4259,184 @@ input:focus, textarea:focus, select:focus, button:focus {
 ::-moz-selection {
     background: rgba(var(--primary-color-rgb), 0.3);
     color: #000000;
+}
+
+/* NEW FEATURES PANEL STYLES */
+.features-panel {
+    margin: 30px 0;
+    padding: 25px;
+    background: rgba(255, 255, 255, 0.9) !important;
+    border: 2px solid rgba(0, 0, 0, 0.1);
+    border-radius: 15px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+}
+
+.features-panel h3 {
+    text-align: center;
+    margin-bottom: 20px;
+    color: #000000 !important;
+    font-size: 1.4rem;
+    font-weight: 700 !important;
+}
+
+.feature-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.feature-card {
+    background: rgba(255, 255, 255, 0.95) !important;
+    border: 2px solid rgba(0, 0, 0, 0.1);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.feature-card:hover {
+    box-shadow: 0 0 20px rgba(var(--primary-color-rgb), 0.3) !important;
+    border-color: var(--primary-color) !important;
+    background: rgba(255, 255, 255, 1) !important;
+}
+
+.feature-icon {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+}
+
+.feature-card h4 {
+    color: #000000 !important;
+    font-weight: 700 !important;
+    margin: 10px 0 8px 0;
+    font-size: 1.1rem;
+}
+
+.feature-card p {
+    color: #333333 !important;
+    font-size: 0.9rem;
+    margin: 0;
+    font-weight: 500 !important;
+}
+
+/* Black theme feature cards */
+[data-theme="black"] .features-panel {
+    background: rgba(255, 255, 255, 0.1) !important;
+    border: 2px solid #FFFFFF !important;
+}
+
+[data-theme="black"] .feature-card {
+    background: rgba(255, 255, 255, 0.1) !important;
+    border: 2px solid rgba(255, 255, 255, 0.3) !important;
+}
+
+[data-theme="black"] .feature-card h4 {
+    color: #FFFFFF !important;
+}
+
+[data-theme="black"] .feature-card p {
+    color: #CCCCCC !important;
+}
+
+/* SPELLING CHALLENGE STYLES */
+.spelling-challenge {
+    padding: 30px;
+    text-align: center;
+}
+
+.spelling-word {
+    font-size: 2.5rem;
+    font-weight: 700 !important;
+    color: #000000 !important;
+    margin: 20px 0;
+    text-decoration: underline;
+    text-decoration-color: var(--primary-color);
+}
+
+.spelling-input {
+    font-size: 1.5rem !important;
+    padding: 15px !important;
+    width: 100% !important;
+    max-width: 400px !important;
+    text-align: center !important;
+    border: 3px solid var(--primary-color) !important;
+    border-radius: 10px !important;
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    font-weight: 600 !important;
+}
+
+.spelling-feedback {
+    margin: 20px 0;
+    font-size: 1.2rem;
+    font-weight: 700 !important;
+    min-height: 50px;
+}
+
+.correct-spelling {
+    color: #10b981 !important;
+}
+
+.incorrect-spelling {
+    color: #ef4444 !important;
+}
+
+/* WORD ASSOCIATION STYLES */
+.word-association {
+    padding: 30px;
+}
+
+.association-game {
+    text-align: center;
+}
+
+.main-word {
+    font-size: 2rem;
+    font-weight: 700 !important;
+    color: var(--primary-color) !important;
+    margin: 20px 0;
+    padding: 15px;
+    border: 3px solid var(--primary-color);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.9) !important;
+}
+
+.association-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+    margin: 20px 0;
+}
+
+.association-option {
+    padding: 15px;
+    background: rgba(255, 255, 255, 0.9) !important;
+    border: 2px solid rgba(0, 0, 0, 0.2);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: 600 !important;
+    color: #000000 !important;
+}
+
+.association-option:hover {
+    border-color: var(--primary-color) !important;
+    background: rgba(255, 255, 255, 1) !important;
+}
+
+.association-option.correct {
+    background: #10b981 !important;
+    color: #FFFFFF !important;
+    border-color: #10b981 !important;
+}
+
+.association-option.wrong {
+    background: #ef4444 !important;
+    color: #FFFFFF !important;
+    border-color: #ef4444 !important;
 }
 
 /* Footer Styles */

@@ -99,6 +99,33 @@
                 </div>
             </header>
 
+            <!-- New Features Panel -->
+            <div class="features-panel">
+                <h3>🎯 New Features</h3>
+                <div class="feature-cards">
+                    <div class="feature-card" onclick="app.showWordOfTheDay()">
+                        <div class="feature-icon">📅</div>
+                        <h4>Word of the Day</h4>
+                        <p>Learn a new word every day</p>
+                    </div>
+                    <div class="feature-card" onclick="app.showStreakTracker()">
+                        <div class="feature-icon">🔥</div>
+                        <h4>Study Streak</h4>
+                        <p>Track your learning journey</p>
+                    </div>
+                    <div class="feature-card" onclick="app.showSpellingChallenge()">
+                        <div class="feature-icon">🏆</div>
+                        <h4>Spelling Challenge</h4>
+                        <p>Test your spelling skills</p>
+                    </div>
+                    <div class="feature-card" onclick="app.showWordAssociation()">
+                        <div class="feature-icon">🧠</div>
+                        <h4>Word Association</h4>
+                        <p>Connect related words</p>
+                    </div>
+                </div>
+            </div>
+
             <div class="main-buttons">
                 <button id="start-learning-btn" class="main-btn primary">
                     <span class="btn-icon">📚</span>
@@ -883,6 +910,64 @@
             </div>
         </div>
     </footer>
+
+    <!-- Spelling Challenge Modal -->
+    <div id="spelling-challenge-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>🏆 Spelling Challenge</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="spelling-challenge">
+                <div class="spelling-word" id="spelling-word">Listen and spell the word</div>
+                <button class="main-btn primary" id="play-spelling-audio">🔊 Play Audio</button>
+                <input type="text" class="spelling-input" id="spelling-input" placeholder="Type the word here">
+                <div class="spelling-feedback" id="spelling-feedback"></div>
+                <div class="form-actions">
+                    <button class="main-btn secondary" id="spelling-skip">Skip Word</button>
+                    <button class="main-btn primary" id="spelling-check">Check Spelling</button>
+                    <button class="main-btn primary" id="spelling-next" style="display: none;">Next Word</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Word Association Modal -->
+    <div id="word-association-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>🧠 Word Association</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="word-association">
+                <div class="association-game">
+                    <div class="main-word" id="association-main-word">Select the related word</div>
+                    <div class="association-options" id="association-options"></div>
+                    <div class="association-feedback" id="association-feedback"></div>
+                    <button class="main-btn primary" id="association-next" style="display: none;">Next Word</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Word of the Day Modal -->
+    <div id="word-of-day-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>📅 Word of the Day</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="word-of-day">
+                <div class="featured-word" id="featured-word">
+                    <h2 id="daily-word">Loading...</h2>
+                    <p id="daily-translation">Loading...</p>
+                    <p id="daily-definition">Loading...</p>
+                </div>
+                <button class="main-btn primary" id="pronounce-daily">🔊 Pronounce</button>
+                <button class="main-btn secondary" id="add-daily-to-favorites">⭐ Add to Favorites</button>
+            </div>
+        </div>
+    </div>
 
     <script src="script.js"></script>
 </body>

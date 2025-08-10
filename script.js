@@ -3038,6 +3038,209 @@ class VocabularyApp {
             document.head.removeChild(style);
         }, 1500);
     }
+
+    // NEW FEATURES IMPLEMENTATION
+
+    // Word of the Day
+    showWordOfTheDay() {
+        const modal = document.getElementById('word-of-day-modal');
+        const today = new Date().toDateString();
+        const savedWordOfDay = localStorage.getItem('wordOfDay');
+        const savedDate = localStorage.getItem('wordOfDayDate');
+
+        let dailyWord;
+        if (savedDate === today && savedWordOfDay) {
+            dailyWord = JSON.parse(savedWordOfDay);
+        } else {
+            // Select a random word as word of the day
+            const randomIndex = Math.floor(Math.random() * this.words.length);
+            dailyWord = this.words[randomIndex] || {
+                english: 'Hello',
+                turkish: 'Merhaba',
+                definition: 'A greeting used when meeting someone'
+            };
+            localStorage.setItem('wordOfDay', JSON.stringify(dailyWord));
+            localStorage.setItem('wordOfDayDate', today);
+        }
+
+        document.getElementById('daily-word').textContent = dailyWord.english;
+        document.getElementById('daily-translation').textContent = dailyWord.turkish;
+        document.getElementById('daily-definition').textContent = dailyWord.definition || 'A useful English word to learn today';
+
+        modal.style.display = 'block';
+
+        // Add event listeners
+        document.getElementById('pronounce-daily').onclick = () => {
+            this.speak(dailyWord.english);
+        };
+
+        document.getElementById('add-daily-to-favorites').onclick = () => {
+            if (dailyWord.id && !this.favoriteWords.includes(dailyWord.id)) {
+                this.favoriteWords.push(dailyWord.id);
+                this.saveData();
+                this.showToast('Added to favorites!', 'success');
+            }
+        };
+    }
+
+    // Study Streak Tracker
+    showStreakTracker() {
+        const streak = this.dailyPractice.streak || 0;
+        const practiced = this.dailyPractice.practiced || 0;
+        const goal = this.dailyPractice.goal || 10;
+        
+        this.showToast(`Current Streak: ${streak} days | Today: ${practiced}/${goal} words practiced`, 'info');
+    }
+
+    // Spelling Challenge
+    showSpellingChallenge() {
+        const modal = document.getElementById('spelling-challenge-modal');
+        modal.style.display = 'block';
+        
+        this.currentSpellingWord = this.getRandomWord();
+        this.startSpellingChallenge();
+
+        // Add event listeners
+        document.getElementById('play-spelling-audio').onclick = () => {
+            this.speak(this.currentSpellingWord.english);
+        };
+
+        document.getElementById('spelling-check').onclick = () => {
+            this.checkSpelling();
+        };
+
+        document.getElementById('spelling-skip').onclick = () => {
+            this.nextSpellingWord();
+        };
+
+        document.getElementById('spelling-next').onclick = () => {
+            this.nextSpellingWord();
+        };
+
+        document.getElementById('spelling-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                this.checkSpelling();
+            }
+        });
+    }
+
+    startSpellingChallenge() {
+        document.getElementById('spelling-word').textContent = `Spell: ${this.currentSpellingWord.turkish}`;
+        document.getElementById('spelling-input').value = '';
+        document.getElementById('spelling-feedback').innerHTML = '';
+        document.getElementById('spelling-next').style.display = 'none';
+        document.getElementById('spelling-check').style.display = 'inline-block';
+    }
+
+    checkSpelling() {
+        const userInput = document.getElementById('spelling-input').value.trim().toLowerCase();
+        const correctWord = this.currentSpellingWord.english.toLowerCase();
+        const feedback = document.getElementById('spelling-feedback');
+
+        if (userInput === correctWord) {
+            feedback.innerHTML = '<div class="correct-spelling">✅ Correct! Well done!</div>';
+            document.getElementById('spelling-next').style.display = 'inline-block';
+            document.getElementById('spelling-check').style.display = 'none';
+        } else {
+            feedback.innerHTML = `<div class="incorrect-spelling">❌ Incorrect. The correct spelling is: <strong>${this.currentSpellingWord.english}</strong></div>`;
+            document.getElementById('spelling-next').style.display = 'inline-block';
+            document.getElementById('spelling-check').style.display = 'none';
+        }
+    }
+
+    nextSpellingWord() {
+        this.currentSpellingWord = this.getRandomWord();
+        this.startSpellingChallenge();
+    }
+
+    // Word Association Game
+    showWordAssociation() {
+        const modal = document.getElementById('word-association-modal');
+        modal.style.display = 'block';
+        
+        this.currentAssociationWord = this.getRandomWord();
+        this.startWordAssociation();
+
+        document.getElementById('association-next').onclick = () => {
+            this.nextAssociationWord();
+        };
+    }
+
+    startWordAssociation() {
+        const mainWord = this.currentAssociationWord;
+        document.getElementById('association-main-word').textContent = mainWord.english;
+        
+        // Create options (1 correct + 3 random)
+        const options = [mainWord.turkish];
+        const otherWords = this.words.filter(w => w.id !== mainWord.id);
+        
+        for (let i = 0; i < 3 && i < otherWords.length; i++) {
+            const randomWord = otherWords[Math.floor(Math.random() * otherWords.length)];
+            if (!options.includes(randomWord.turkish)) {
+                options.push(randomWord.turkish);
+            }
+        }
+
+        // Shuffle options
+        for (let i = options.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [options[i], options[j]] = [options[j], options[i]];
+        }
+
+        const optionsContainer = document.getElementById('association-options');
+        optionsContainer.innerHTML = '';
+
+        options.forEach(option => {
+            const optionBtn = document.createElement('div');
+            optionBtn.className = 'association-option';
+            optionBtn.textContent = option;
+            optionBtn.onclick = () => this.selectAssociation(option, mainWord.turkish);
+            optionsContainer.appendChild(optionBtn);
+        });
+
+        document.getElementById('association-feedback').innerHTML = '';
+        document.getElementById('association-next').style.display = 'none';
+    }
+
+    selectAssociation(selected, correct) {
+        const options = document.querySelectorAll('.association-option');
+        const feedback = document.getElementById('association-feedback');
+
+        options.forEach(option => {
+            option.onclick = null; // Disable further clicks
+            if (option.textContent === correct) {
+                option.classList.add('correct');
+            } else if (option.textContent === selected && selected !== correct) {
+                option.classList.add('wrong');
+            }
+        });
+
+        if (selected === correct) {
+            feedback.innerHTML = '<div class="correct-spelling">✅ Correct match!</div>';
+        } else {
+            feedback.innerHTML = `<div class="incorrect-spelling">❌ Incorrect. The correct match was: <strong>${correct}</strong></div>`;
+        }
+
+        document.getElementById('association-next').style.display = 'inline-block';
+    }
+
+    nextAssociationWord() {
+        this.currentAssociationWord = this.getRandomWord();
+        this.startWordAssociation();
+    }
+
+    getRandomWord() {
+        if (this.words.length === 0) {
+            return {
+                id: 'default',
+                english: 'Hello',
+                turkish: 'Merhaba',
+                definition: 'A common greeting'
+            };
+        }
+        const randomIndex = Math.floor(Math.random() * this.words.length);
+        return this.words[randomIndex];
+    }
 }
 
 // Initialize the application
