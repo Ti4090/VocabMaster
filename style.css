@@ -3878,7 +3878,7 @@ h1, h2, h3, h4 {
     text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
 }
 
-/* SUPER BLACK TEXT FOR ALL CONTENT */
+/* NEON ENHANCED TEXT WITH SUPER BLACK FOR CONTENT */
 /* Apply super black text to all elements for maximum visibility */
 *, *::before, *::after,
 p, span, div, label, h1, h2, h3, h4, h5, h6,
@@ -3888,7 +3888,38 @@ p, span, div, label, h1, h2, h3, h4, h5, h6,
 button, input, textarea, select {
     color: #000000 !important;
     font-weight: 700 !important;
-    text-shadow: none !important;
+    text-shadow: 0 0 10px rgba(102, 126, 234, 0.3) !important;
+}
+
+/* Neon glow effects for interactive elements */
+.main-btn, .action-btn, .mode-btn {
+    box-shadow: 
+        0 0 20px rgba(var(--primary-color-rgb), 0.4),
+        0 4px 15px rgba(0,0,0,0.2) !important;
+    border: 2px solid var(--primary-color) !important;
+}
+
+.app-title {
+    text-shadow: 
+        0 0 20px rgba(102, 126, 234, 0.6),
+        0 0 40px rgba(102, 126, 234, 0.4),
+        0 0 60px rgba(102, 126, 234, 0.2) !important;
+    animation: neonPulse 2s ease-in-out infinite alternate !important;
+}
+
+@keyframes neonPulse {
+    from {
+        text-shadow: 
+            0 0 20px rgba(102, 126, 234, 0.6),
+            0 0 40px rgba(102, 126, 234, 0.4),
+            0 0 60px rgba(102, 126, 234, 0.2);
+    }
+    to {
+        text-shadow: 
+            0 0 30px rgba(102, 126, 234, 0.8),
+            0 0 50px rgba(102, 126, 234, 0.6),
+            0 0 70px rgba(102, 126, 234, 0.4);
+    }
 }
 
 /* Black theme specific overrides */
@@ -3918,16 +3949,25 @@ button, input, textarea, select {
 [data-theme="black"] .quiz-feedback,
 [data-theme="black"] .quiz-option {
     background: rgba(255, 255, 255, 0.95) !important;
-    border: 2px solid #000000 !important;
+    border: 2px solid #00ff88 !important;
     color: #000000 !important;
+    box-shadow: 
+        0 0 20px rgba(0, 255, 136, 0.3),
+        0 0 40px rgba(0, 204, 255, 0.2) !important;
 }
 
 [data-theme="black"] .main-btn,
 [data-theme="black"] .action-btn,
 [data-theme="black"] button {
-    color: #FFFFFF !important;
-    background: #000000 !important;
-    border: 2px solid #000000 !important;
+    color: #000000 !important;
+    background: linear-gradient(135deg, #00ff88 0%, #00ccff 50%, #ff00ff 100%) !important;
+    border: 2px solid #00ff88 !important;
+    box-shadow: 
+        0 0 25px rgba(0, 255, 136, 0.6),
+        0 0 50px rgba(0, 204, 255, 0.4),
+        0 0 75px rgba(255, 0, 255, 0.3) !important;
+    font-weight: 700 !important;
+    text-shadow: none !important;
 }
 
 [data-theme="black"] input,
@@ -3938,20 +3978,23 @@ button, input, textarea, select {
     border: 2px solid #000000 !important;
 }
 
-/* High contrast backgrounds for all themes */
+/* High contrast backgrounds with neon accents */
 .quiz-question, .quiz-feedback, .quiz-option {
     background: rgba(255, 255, 255, 0.95) !important;
-    border: 2px solid rgba(0, 0, 0, 0.3) !important;
+    border: 2px solid var(--primary-color) !important;
+    box-shadow: 0 0 15px rgba(var(--primary-color-rgb), 0.2) !important;
 }
 
 .word-item, .category-card {
     background: rgba(255, 255, 255, 0.9) !important;
-    border: 2px solid rgba(0, 0, 0, 0.2) !important;
+    border: 2px solid var(--primary-color) !important;
+    box-shadow: 0 0 10px rgba(var(--primary-color-rgb), 0.15) !important;
 }
 
 .container {
     background: rgba(255, 255, 255, 0.9) !important;
-    border: 2px solid rgba(0, 0, 0, 0.1) !important;
+    border: 2px solid var(--primary-color) !important;
+    box-shadow: 0 0 20px rgba(var(--primary-color-rgb), 0.1) !important;
 }
 
 /* Input field improvements */
@@ -4183,30 +4226,56 @@ a, .footer-links a {
     cursor: pointer !important;
 }
 
-/* Hover glow effects without movement */
+/* Enhanced neon hover effects */
 .main-btn:hover {
     box-shadow: 
-        0 0 20px rgba(var(--primary-color-rgb), 0.4),
+        0 0 30px rgba(var(--primary-color-rgb), 0.8),
+        0 0 60px rgba(var(--primary-color-rgb), 0.4),
         0 4px 15px rgba(0,0,0,0.2) !important;
+    animation: neonButtonPulse 0.3s ease-out !important;
 }
 
 .word-item:hover {
     box-shadow: 
-        0 0 15px rgba(var(--primary-color-rgb), 0.3),
+        0 0 25px rgba(var(--primary-color-rgb), 0.5),
+        0 0 50px rgba(var(--primary-color-rgb), 0.3),
         0 4px 12px rgba(0,0,0,0.1) !important;
     background: rgba(255, 255, 255, 0.95) !important;
+    border: 2px solid var(--primary-color) !important;
 }
 
 .category-card:hover {
     box-shadow: 
-        0 0 15px rgba(var(--primary-color-rgb), 0.3),
+        0 0 25px rgba(var(--primary-color-rgb), 0.5),
+        0 0 50px rgba(var(--primary-color-rgb), 0.3),
         0 4px 12px rgba(0,0,0,0.1) !important;
+    border: 2px solid var(--primary-color) !important;
 }
 
 .quiz-option:hover {
     box-shadow: 
-        0 0 10px rgba(var(--primary-color-rgb), 0.2),
+        0 0 20px rgba(var(--primary-color-rgb), 0.4),
+        0 0 40px rgba(var(--primary-color-rgb), 0.2),
         0 3px 10px rgba(0,0,0,0.1) !important;
+    border: 2px solid var(--primary-color) !important;
+}
+
+@keyframes neonButtonPulse {
+    0% { 
+        box-shadow: 
+            0 0 30px rgba(var(--primary-color-rgb), 0.8),
+            0 0 60px rgba(var(--primary-color-rgb), 0.4);
+    }
+    50% { 
+        box-shadow: 
+            0 0 40px rgba(var(--primary-color-rgb), 1),
+            0 0 80px rgba(var(--primary-color-rgb), 0.6);
+    }
+    100% { 
+        box-shadow: 
+            0 0 30px rgba(var(--primary-color-rgb), 0.8),
+            0 0 60px rgba(var(--primary-color-rgb), 0.4);
+    }
 }
 
 /* Subtle gradient overlays */

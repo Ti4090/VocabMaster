@@ -12,8 +12,11 @@ Recent User Requests (January 2025):
 - Selective super black text for content visibility (not buttons/decorative elements)
 - Enhanced word editing with comprehensive fields (pronunciation, antonyms, synonyms, examples, images)
 - Visual effects and mouse cursor improvements without movement/shaking
-- Footer with contact information and copyright
+- Footer with contact information and copyright (non-fixed, with Instagram icon)
 - Performance optimization by removing complex animations
+- Black theme with white background and black text for visibility
+- Neon visual effects with glowing buttons and borders
+- Black theme buttons with neon gradient colors but black text
 
 ## System Architecture
 
