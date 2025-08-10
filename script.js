@@ -1,0 +1,1755 @@
+// VocabMaster - Complete Vocabulary Learning Application
+// Thoroughly implemented JavaScript based on HTML and CSS structure
+
+class VocabularyApp {
+    constructor() {
+        this.words = [];
+        this.categories = [];
+        this.difficultWords = [];
+        this.favoriteWords = [];
+        this.notes = [];
+        this.dailyPractice = {
+            practiced: 0,
+            goal: 10,
+            streak: 0,
+            lastPracticeDate: null
+        };
+        this.userPreferences = {
+            theme: 'default',
+            dailyGoal: 10
+        };
+
+        // Quiz-related properties
+        this.selectedQuizWords = [];
+        this.currentQuizStep = 0;
+        this.quizPhase = 'turkish-to-english';
+        this.quizCorrectAnswers = 0;
+        this.quizTotalQuestions = 0; // Will be set based on selected words (4 questions per word)
+        this.currentQuizWord = null;
+        this.currentScreen = 'home';
+        this.currentWordIndex = 0;
+        this.currentQuestionTypeIndex = 0;
+        this.currentRandomQuestionIndex = 0; // For randomized questions
+        this.questionTypes = ['turkish-to-english', 'english-to-turkish', 'writing', 'audio'];
+        this.learnedWords = new Set(); // Track learned words in localStorage
+        this.wordAnswerHistory = {}; // Track answers for each word
+        this.randomizedQuestions = []; // Randomized order of questions
+
+        this.init();
+    }
+
+    init() {
+        // Clear any existing data and start fresh
+        this.clearExistingData();
+        this.loadData();
+        this.loadCategories();
+        this.setupEventListeners();
+        this.showScreen('home');
+        this.updateStats();
+        this.updateCategoryOptions();
+        this.initializeTheme();
+        this.createToastContainer();
+    }
+
+    clearExistingData() {
+        // Only clear on first load to remove any default words/categories
+        const hasCleared = localStorage.getItem('vocabularyAppCleared');
+        if (!hasCleared) {
+            localStorage.removeItem('vocabularyWords');
+            localStorage.removeItem('vocabularyCategories');
+            localStorage.removeItem('vocabularyDifficultWords');
+            localStorage.removeItem('vocabularyFavoriteWords');
+            localStorage.removeItem('vocabularyNotes');
+            localStorage.setItem('vocabularyAppCleared', 'true');
+        }
+    }
+
+    createToastContainer() {
+        if (!document.getElementById('toast-container')) {
+            const container = document.createElement('div');
+            container.id = 'toast-container';
+            container.className = 'toast-container';
+            document.body.appendChild(container);
+        }
+    }
+
+    // Data Management
+    loadData() {
+        try {
+            // Start with empty arrays - no default data
+            this.words = [];
+            this.difficultWords = [];
+            this.favoriteWords = [];
+            
+            // Load learned words
+            const savedLearnedWords = localStorage.getItem('vocabularyLearnedWords');
+            this.learnedWords = savedLearnedWords ? new Set(JSON.parse(savedLearnedWords)) : new Set();
+            this.notes = [];
+
+            // Load saved data if it exists
+            const savedWords = localStorage.getItem('vocabularyWords');
+            if (savedWords) {
+                this.words = JSON.parse(savedWords);
+            }
+
+            const savedDifficult = localStorage.getItem('vocabularyDifficultWords');
+            if (savedDifficult) {
+                this.difficultWords = JSON.parse(savedDifficult);
+            }
+
+            const savedFavorites = localStorage.getItem('vocabularyFavoriteWords');
+            if (savedFavorites) {
+                this.favoriteWords = JSON.parse(savedFavorites);
+            }
+
+            const savedNotes = localStorage.getItem('vocabularyNotes');
+            if (savedNotes) {
+                this.notes = JSON.parse(savedNotes);
+            }
+
+            const savedDailyPractice = localStorage.getItem('vocabularyDailyPractice');
+            if (savedDailyPractice) {
+                this.dailyPractice = { ...this.dailyPractice, ...JSON.parse(savedDailyPractice) };
+            }
+
+            const savedPreferences = localStorage.getItem('vocabularyPreferences');
+            if (savedPreferences) {
+                this.userPreferences = { ...this.userPreferences, ...JSON.parse(savedPreferences) };
+            }
+        } catch (error) {
+            console.error('Error loading data:', error);
+            this.showToast('Error loading data', 'error');
+        }
+    }
+
+    saveData() {
+        try {
+            localStorage.setItem('vocabularyWords', JSON.stringify(this.words));
+            localStorage.setItem('vocabularyDifficultWords', JSON.stringify(this.difficultWords));
+            localStorage.setItem('vocabularyFavoriteWords', JSON.stringify(this.favoriteWords));
+            localStorage.setItem('vocabularyNotes', JSON.stringify(this.notes));
+            localStorage.setItem('vocabularyDailyPractice', JSON.stringify(this.dailyPractice));
+            localStorage.setItem('vocabularyPreferences', JSON.stringify(this.userPreferences));
+            localStorage.setItem('vocabularyLearnedWords', JSON.stringify([...this.learnedWords]));
+        } catch (error) {
+            console.error('Error saving data:', error);
+            this.showToast('Error saving data', 'error');
+        }
+    }
+
+    // Category Management - Start with only General category
+    loadCategories() {
+        const savedCategories = localStorage.getItem('vocabularyCategories');
+        if (savedCategories) {
+            this.categories = JSON.parse(savedCategories);
+        } else {
+            // Only one default category - General
+            this.categories = [
+                {
+                    id: 'general',
+                    name: 'General',
+                    description: 'General vocabulary words',
+                    wordCount: 0
+                }
+            ];
+            this.saveCategories();
+        }
+        this.updateCategoryWordCounts();
+    }
+
+    saveCategories() {
+        localStorage.setItem('vocabularyCategories', JSON.stringify(this.categories));
+    }
+
+    updateCategoryWordCounts() {
+        this.categories.forEach(category => {
+            category.wordCount = this.words.filter(word => word.category === category.id).length;
+        });
+        this.saveCategories();
+    }
+
+    createCategory() {
+        const nameInput = document.getElementById('new-category-name');
+        const descInput = document.getElementById('new-category-description');
+
+        if (!nameInput || !descInput) return;
+
+        const name = nameInput.value.trim();
+        const description = descInput.value.trim();
+
+        if (!name) {
+            this.showToast('Please enter a category name', 'error');
+            return;
+        }
+
+        // Check if category already exists
+        if (this.categories.find(cat => cat.name.toLowerCase() === name.toLowerCase())) {
+            this.showToast('Category already exists', 'error');
+            return;
+        }
+
+        const category = {
+            id: Date.now().toString(),
+            name: name,
+            description: description || 'Custom category',
+            wordCount: 0
+        };
+
+        this.categories.push(category);
+        this.saveCategories();
+        this.updateCategoryOptions();
+        this.displayCategories();
+
+        nameInput.value = '';
+        descInput.value = '';
+
+        this.showToast(`Category "${name}" created successfully!`, 'success');
+    }
+
+    displayCategories() {
+        const grid = document.getElementById('categories-grid');
+        if (!grid) return;
+
+        grid.innerHTML = '';
+
+        this.categories.forEach(category => {
+            const categoryCard = document.createElement('div');
+            categoryCard.className = 'category-card';
+            categoryCard.innerHTML = `
+                <h3>${category.name}</h3>
+                <p>${category.description}</p>
+                <div class="category-stats">
+                    <span>${category.wordCount} words</span>
+                </div>
+                <div class="category-actions">
+                    <button class="category-btn select" onclick="app.selectCategoryForLearning('${category.id}')">
+                        Study Words
+                    </button>
+                    <button class="category-btn edit" onclick="app.editCategory('${category.id}')">Edit</button>
+                    ${category.id !== 'general' ? `<button class="category-btn delete" onclick="app.deleteCategory('${category.id}')">Delete</button>` : ''}
+                </div>
+            `;
+            grid.appendChild(categoryCard);
+        });
+    }
+
+    selectCategoryForLearning(categoryId) {
+        const categoryWords = this.words.filter(word => word.category === categoryId);
+        if (categoryWords.length === 0) {
+            this.showToast('No words in this category yet', 'warning');
+            return;
+        }
+
+        this.selectedQuizWords = categoryWords.slice(0, Math.min(5, categoryWords.length));
+        this.showScreen('learning');
+        this.showQuizSelection();
+    }
+
+    deleteCategory(categoryId) {
+        if (categoryId === 'general') {
+            this.showToast('Cannot delete the general category', 'error');
+            return;
+        }
+
+        if (confirm('Are you sure you want to delete this category? Words in this category will be moved to General.')) {
+            // Move words to general category
+            this.words.forEach(word => {
+                if (word.category === categoryId) {
+                    word.category = 'general';
+                }
+            });
+
+            // Remove category
+            this.categories = this.categories.filter(cat => cat.id !== categoryId);
+
+            this.saveCategories();
+            this.saveData();
+            this.updateCategoryWordCounts();
+            this.displayCategories();
+            this.updateCategoryOptions();
+
+            this.showToast('Category deleted successfully', 'success');
+        }
+    }
+
+    deleteWord(wordId) {
+        if (confirm(`Are you sure you want to delete this word permanently?`)) {
+            // Remove from main words array
+            this.words = this.words.filter(word => word.id !== wordId);
+
+            // Remove from favorite and difficult words if present
+            this.favoriteWords = this.favoriteWords.filter(id => id !== wordId);
+            this.difficultWords = this.difficultWords.filter(id => id !== wordId);
+
+            this.saveData();
+
+            // Refresh current display
+            const currentScreen = document.querySelector('.screen.active')?.id;
+            if (currentScreen === 'categories-screen') {
+                this.displayCategories();
+            } else if (currentScreen === 'dictionary-screen') {
+                this.displayDictionary();
+            }
+
+            this.updateStats();
+            this.updateCategoryWordCounts();
+            this.showToast('Word deleted successfully', 'success');
+        }
+    }
+
+    updateCategoryOptions() {
+        const select = document.getElementById('new-category');
+        if (!select) return;
+
+        select.innerHTML = '<option value="">Select Category (Optional)</option>';
+
+        this.categories.forEach(category => {
+            const option = document.createElement('option');
+            option.value = category.id;
+            option.textContent = category.name;
+            select.appendChild(option);
+        });
+    }
+
+    // Event Listeners Setup
+    setupEventListeners() {
+        // Home screen navigation
+        this.addEventListenerSafely('start-learning-btn', 'click', () => this.showScreen('learning'));
+        this.addEventListenerSafely('add-word-btn', 'click', () => this.showScreen('add-word'));
+        this.addEventListenerSafely('categories-btn', 'click', () => this.showScreen('categories'));
+        this.addEventListenerSafely('difficult-words-btn', 'click', () => this.showDifficultWordsScreen());
+        this.addEventListenerSafely('favorite-words-btn', 'click', () => this.showFavoriteWordsScreen());
+        this.addEventListenerSafely('notes-btn', 'click', () => this.showScreen('notes'));
+
+        this.addEventListenerSafely('dictionary-btn', 'click', () => {
+            this.showScreen('dictionary');
+            this.setupDictionaryScreen();
+        });
+        this.addEventListenerSafely('data-management-btn', 'click', () => this.showScreen('data-management'));
+
+        // Learning screen navigation
+        this.addEventListenerSafely('back-to-home', 'click', () => this.showScreen('home'));
+
+        // Learning mode buttons
+        this.addEventListenerSafely('quiz-mode', 'click', () => this.startQuizMode());
+        this.addEventListenerSafely('learned-words-practice', 'click', () => this.startLearnedWordsPractice());
+        this.addEventListenerSafely('difficult-words-practice', 'click', () => this.startDifficultWordsPractice());
+        this.addEventListenerSafely('favorite-words-practice', 'click', () => this.startFavoriteWordsPractice());
+        this.addEventListenerSafely('repeat-practice', 'click', () => this.showRepeatPractice());
+
+        // Specialized practice modes
+        this.addEventListenerSafely('listening-practice', 'click', () => this.startListeningPractice());
+        this.addEventListenerSafely('translation-practice', 'click', () => this.startTranslationPractice());
+        this.addEventListenerSafely('reverse-translation-practice', 'click', () => this.startReverseTranslationPractice());
+        this.addEventListenerSafely('writing-practice', 'click', () => this.startWritingPractice());
+
+        // Quiz selection
+        this.addEventListenerSafely('random-words', 'click', () => this.selectRandomWords());
+        this.addEventListenerSafely('manual-select', 'click', () => this.showManualSelection());
+        this.addEventListenerSafely('start-quiz', 'click', () => this.startQuizFromSelection());
+
+        // Repeat practice
+        this.addEventListenerSafely('start-repeat-all', 'click', () => this.startRepeatAll());
+        this.addEventListenerSafely('start-repeat-number', 'click', () => this.startRepeatNumber());
+
+        // Quiz navigation
+        this.addEventListenerSafely('exit-quiz', 'click', () => this.exitQuiz());
+        this.addEventListenerSafely('next-quiz-question', 'click', () => this.nextQuizQuestion());
+        this.addEventListenerSafely('submit-text-answer', 'click', () => this.submitTextAnswer());
+        this.addEventListenerSafely('play-audio-question', 'click', () => this.playAudioQuestion());
+
+        // Quiz results
+        this.addEventListenerSafely('retake-quiz', 'click', () => this.retakeQuiz());
+        this.addEventListenerSafely('back-to-learning', 'click', () => this.backToLearning());
+        this.addEventListenerSafely('home-from-results', 'click', () => this.showScreen('home'));
+
+        // Word navigation
+        this.addEventListenerSafely('prev-word', 'click', () => this.previousWord());
+        this.addEventListenerSafely('next-word', 'click', () => this.nextWord());
+        this.addEventListenerSafely('save-progress', 'click', () => this.saveProgress());
+        this.addEventListenerSafely('play-word-audio', 'click', () => this.playWordAudio());
+
+        // Add word form
+        this.addEventListenerSafely('add-word-form', 'submit', (e) => this.addWord(e));
+        this.addEventListenerSafely('clear-form', 'click', () => this.clearForm());
+        this.addEventListenerSafely('new-image', 'input', () => this.previewImage());
+
+        // Categories
+        this.addEventListenerSafely('create-category', 'click', () => this.createCategory());
+
+        // Notes
+        this.addEventListenerSafely('add-note', 'click', () => this.addNote());
+
+        // Data management
+        this.addEventListenerSafely('export-data', 'click', () => this.exportData());
+        this.addEventListenerSafely('import-data', 'click', () => this.triggerImport());
+        this.addEventListenerSafely('import-file', 'change', (e) => this.importData(e));
+        this.addEventListenerSafely('clear-all-data', 'click', () => this.clearAllData());
+
+        // Theme management
+        this.addEventListenerSafely('theme-toggle', 'click', () => this.toggleThemeOptions());
+        
+        // Dictionary search and filters
+        this.addEventListenerSafely('dictionary-search', 'input', () => this.filterDictionary());
+        this.addEventListenerSafely('dictionary-filter', 'change', () => this.filterDictionary());
+        this.addEventListenerSafely('dictionary-sort', 'change', () => this.filterDictionary());
+
+        // Theme options
+        document.querySelectorAll('.theme-option').forEach(option => {
+            option.addEventListener('click', (e) => this.changeTheme(e.target.dataset.theme));
+        });
+
+        // Close theme options when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.theme-selector')) {
+                document.getElementById('theme-options').style.display = 'none';
+            }
+        });
+
+        // Enter key for quiz text input
+        this.addEventListenerSafely('quiz-text-input', 'keypress', (e) => {
+            if (e.key === 'Enter') {
+                this.submitTextAnswer();
+            }
+        });
+    }
+
+    addEventListenerSafely(elementId, event, handler) {
+        const element = document.getElementById(elementId);
+        if (element) {
+            element.addEventListener(event, handler);
+        }
+    }
+
+    // Screen Management
+    showScreen(screenName) {
+        // Hide all screens
+        document.querySelectorAll('.screen').forEach(screen => {
+            screen.classList.remove('active');
+        });
+
+        // Show target screen
+        const targetScreen = document.getElementById(`${screenName}-screen`);
+        if (targetScreen) {
+            targetScreen.classList.add('active');
+            this.currentScreen = screenName;
+        }
+
+        // Update screen-specific content
+        if (screenName === 'home') {
+            this.updateStats();
+        } else if (screenName === 'categories') {
+            this.displayCategories();
+        } else if (screenName === 'learning') {
+            this.showWordSelection();
+        } else if (screenName === 'notes') {
+            this.displayNotes();
+        } else if (screenName === 'data-management') {
+            this.updateDataManagementStats();
+        }
+    }
+
+    // Statistics Update
+    updateStats() {
+        const totalWords = this.words.length;
+        const learnedWordsCount = this.learnedWords.size;
+        const favoriteWordsCount = this.favoriteWords.length;
+        const difficultWordsCount = this.difficultWords.length;
+        const categoriesCount = this.categories.length;
+        const dailyStreak = this.dailyPractice.streak;
+
+        this.updateElementText('total-words', totalWords);
+        this.updateElementText('learned-words-count', learnedWordsCount);
+        this.updateElementText('favorite-words-count', favoriteWordsCount);
+        this.updateElementText('difficult-words-count', difficultWordsCount);
+        this.updateElementText('categories-count', categoriesCount);
+        this.updateElementText('daily-streak', dailyStreak);
+    }
+
+    updateElementText(elementId, text) {
+        const element = document.getElementById(elementId);
+        if (element) {
+            element.textContent = text;
+        }
+    }
+
+    // Learning Screen Management
+    showWordSelection() {
+        document.getElementById('word-selection-phase').style.display = 'block';
+        document.getElementById('quiz-phase').style.display = 'none';
+        document.getElementById('quiz-results').style.display = 'none';
+        document.getElementById('word-display').style.display = 'none';
+        document.getElementById('no-words-message').style.display = 'none';
+    }
+
+    startQuizMode() {
+        if (this.words.length < 5) {
+            this.showToast('You need at least 5 words to start a quiz. Add more words first.', 'warning');
+            return;
+        }
+        this.showQuizSelection();
+    }
+
+    showQuizSelection() {
+        document.getElementById('quiz-selection').style.display = 'block';
+        document.getElementById('repeat-selection').style.display = 'none';
+    }
+
+    showRepeatPractice() {
+        if (this.words.length === 0) {
+            this.showToast('No words available. Add some words first.', 'warning');
+            return;
+        }
+        document.getElementById('repeat-selection').style.display = 'block';
+        document.getElementById('quiz-selection').style.display = 'none';
+    }
+
+    selectRandomWords() {
+        const availableWords = this.words.slice();
+        const selectedCount = Math.min(5, availableWords.length);
+        
+        // Shuffle and select random words
+        for (let i = availableWords.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [availableWords[i], availableWords[j]] = [availableWords[j], availableWords[i]];
+        }
+        
+        this.selectedQuizWords = availableWords.slice(0, selectedCount);
+        this.startQuiz();
+    }
+
+    showManualSelection() {
+        const manualArea = document.getElementById('manual-selection-area');
+        const grid = document.getElementById('word-selection-grid');
+        
+        manualArea.style.display = 'block';
+        grid.innerHTML = '';
+
+        this.words.forEach(word => {
+            const wordItem = document.createElement('div');
+            wordItem.className = 'word-selection-item';
+            wordItem.innerHTML = `
+                <input type="checkbox" id="word-${word.id}" data-word-id="${word.id}">
+                <label for="word-${word.id}">
+                    <strong>${word.english}</strong><br>
+                    <small>${word.turkish}</small>
+                </label>
+            `;
+            
+            const checkbox = wordItem.querySelector('input');
+            checkbox.addEventListener('change', () => this.updateWordSelection());
+            
+            grid.appendChild(wordItem);
+        });
+
+        this.updateWordSelection();
+    }
+
+    updateWordSelection() {
+        const checkboxes = document.querySelectorAll('#word-selection-grid input[type="checkbox"]');
+        const selectedWords = [];
+        
+        checkboxes.forEach(checkbox => {
+            if (checkbox.checked) {
+                const wordId = checkbox.dataset.wordId;
+                const word = this.words.find(w => w.id === wordId);
+                if (word) selectedWords.push(word);
+            }
+            
+            // Update visual state
+            const item = checkbox.closest('.word-selection-item');
+            item.classList.toggle('selected', checkbox.checked);
+        });
+
+        document.getElementById('selected-count').textContent = selectedWords.length;
+        document.getElementById('start-quiz').disabled = selectedWords.length < 5;
+
+        this.selectedQuizWords = selectedWords;
+    }
+
+    startQuizFromSelection() {
+        if (this.selectedQuizWords.length < 5) {
+            this.showToast('Please select at least 5 words for the quiz.', 'warning');
+            return;
+        }
+        this.startQuiz();
+    }
+
+    startRepeatAll() {
+        if (this.words.length === 0) {
+            this.showToast('No words available to practice.', 'warning');
+            return;
+        }
+        this.selectedQuizWords = this.words.slice();
+        this.startWordDisplay();
+    }
+
+    startRepeatNumber() {
+        const countInput = document.getElementById('repeat-word-count');
+        const count = parseInt(countInput.value);
+        
+        if (!count || count <= 0) {
+            this.showToast('Please enter a valid number of words.', 'error');
+            return;
+        }
+
+        if (count > this.words.length) {
+            this.showToast(`You only have ${this.words.length} words available.`, 'warning');
+            return;
+        }
+
+        // Select random words
+        const shuffled = this.words.slice().sort(() => 0.5 - Math.random());
+        this.selectedQuizWords = shuffled.slice(0, count);
+        this.startWordDisplay();
+    }
+
+    startLearnedWordsPractice() {
+        const learnedWords = this.words.filter(word => this.learnedWords.has(word.id));
+        if (learnedWords.length === 0) {
+            this.showToast('No learned words to practice yet.', 'warning');
+            return;
+        }
+        this.selectedQuizWords = learnedWords;
+        this.startWordDisplay();
+    }
+
+    startDifficultWordsPractice() {
+        const difficultWords = this.words.filter(word => this.difficultWords.includes(word.id));
+        if (difficultWords.length === 0) {
+            this.showToast('No difficult words marked yet.', 'warning');
+            return;
+        }
+        this.selectedQuizWords = difficultWords;
+        this.startWordDisplay();
+    }
+
+    startFavoriteWordsPractice() {
+        const favoriteWords = this.words.filter(word => this.favoriteWords.includes(word.id));
+        if (favoriteWords.length === 0) {
+            this.showToast('No favorite words marked yet.', 'warning');
+            return;
+        }
+        this.selectedQuizWords = favoriteWords;
+        this.startWordDisplay();
+    }
+
+    startListeningPractice() {
+        if (this.words.length === 0) {
+            this.showToast('No words available for listening practice.', 'warning');
+            return;
+        }
+        this.selectedQuizWords = this.words.slice();
+        this.quizPhase = 'audio-only';
+        this.startQuiz();
+    }
+
+    startTranslationPractice() {
+        if (this.words.length === 0) {
+            this.showToast('No words available for translation practice.', 'warning');
+            return;
+        }
+        this.selectedQuizWords = this.words.slice();
+        this.quizPhase = 'turkish-to-english-only';
+        this.startQuiz();
+    }
+
+    startReverseTranslationPractice() {
+        if (this.words.length === 0) {
+            this.showToast('No words available for reverse translation practice.', 'warning');
+            return;
+        }
+        this.selectedQuizWords = this.words.slice();
+        this.quizPhase = 'english-to-turkish-only';
+        this.startQuiz();
+    }
+
+    startWritingPractice() {
+        if (this.words.length === 0) {
+            this.showToast('No words available for writing practice.', 'warning');
+            return;
+        }
+        this.selectedQuizWords = this.words.slice();
+        this.quizPhase = 'writing-only';
+        this.startQuiz();
+    }
+
+    // Quiz System
+    startQuiz() {
+        document.getElementById('word-selection-phase').style.display = 'none';
+        document.getElementById('quiz-phase').style.display = 'block';
+        document.getElementById('quiz-results').style.display = 'none';
+
+        // Initialize quiz state
+        this.currentQuizStep = 0;
+        this.quizCorrectAnswers = 0;
+        this.currentWordIndex = 0;
+        this.currentQuestionTypeIndex = 0;
+        this.wordAnswerHistory = {};
+
+        // Set up question types based on quiz phase
+        if (this.quizPhase === 'audio-only') {
+            this.questionTypes = ['audio'];
+            this.quizTotalQuestions = this.selectedQuizWords.length;
+        } else if (this.quizPhase === 'turkish-to-english-only') {
+            this.questionTypes = ['turkish-to-english'];
+            this.quizTotalQuestions = this.selectedQuizWords.length;
+        } else if (this.quizPhase === 'english-to-turkish-only') {
+            this.questionTypes = ['english-to-turkish'];
+            this.quizTotalQuestions = this.selectedQuizWords.length;
+        } else if (this.quizPhase === 'writing-only') {
+            this.questionTypes = ['writing'];
+            this.quizTotalQuestions = this.selectedQuizWords.length;
+        } else {
+            this.questionTypes = ['turkish-to-english', 'english-to-turkish', 'writing', 'audio'];
+            this.quizTotalQuestions = this.selectedQuizWords.length * 4;
+        }
+
+        // Create randomized question order
+        this.randomizedQuestions = [];
+        this.selectedQuizWords.forEach((word, wordIndex) => {
+            this.questionTypes.forEach((type, typeIndex) => {
+                this.randomizedQuestions.push({ wordIndex, questionType: type });
+            });
+        });
+
+        // Shuffle questions for random order
+        for (let i = this.randomizedQuestions.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [this.randomizedQuestions[i], this.randomizedQuestions[j]] = [this.randomizedQuestions[j], this.randomizedQuestions[i]];
+        }
+
+        this.currentRandomQuestionIndex = 0;
+
+        document.getElementById('total-quiz-steps').textContent = this.quizTotalQuestions;
+        this.showNextQuizQuestion();
+    }
+
+    showNextQuizQuestion() {
+        if (this.currentRandomQuestionIndex >= this.randomizedQuestions.length) {
+            this.showQuizResults();
+            return;
+        }
+
+        const currentQuestion = this.randomizedQuestions[this.currentRandomQuestionIndex];
+        this.currentQuizWord = this.selectedQuizWords[currentQuestion.wordIndex];
+        this.quizPhase = currentQuestion.questionType;
+
+        this.currentQuizStep++;
+        document.getElementById('current-quiz-step').textContent = this.currentQuizStep;
+        
+        // Update progress bar
+        const progressPercent = (this.currentQuizStep / this.quizTotalQuestions) * 100;
+        document.getElementById('quiz-progress-bar').style.width = `${progressPercent}%`;
+
+        // Hide feedback
+        document.getElementById('quiz-feedback').style.display = 'none';
+
+        // Show question based on type
+        this.displayQuizQuestion();
+    }
+
+    displayQuizQuestion() {
+        const questionContainer = document.getElementById('quiz-question-container');
+        const phaseTitle = document.getElementById('quiz-phase-title');
+        
+        // Hide all question types
+        document.getElementById('quiz-options').style.display = 'none';
+        document.getElementById('quiz-input-area').style.display = 'none';
+        document.getElementById('quiz-audio-area').style.display = 'none';
+
+        switch (this.quizPhase) {
+            case 'turkish-to-english':
+                phaseTitle.textContent = 'Turkish to English';
+                this.showMultipleChoiceQuestion(this.currentQuizWord.turkish, 'english');
+                break;
+            case 'english-to-turkish':
+                phaseTitle.textContent = 'English to Turkish';
+                this.showMultipleChoiceQuestion(this.currentQuizWord.english, 'turkish');
+                break;
+            case 'writing':
+                phaseTitle.textContent = 'Writing Practice';
+                this.showWritingQuestion();
+                break;
+            case 'audio':
+                phaseTitle.textContent = 'Listening Practice';
+                this.showAudioQuestion();
+                break;
+        }
+    }
+
+    showMultipleChoiceQuestion(question, answerType) {
+        document.getElementById('quiz-question').textContent = question;
+        document.getElementById('quiz-options').style.display = 'grid';
+
+        const optionsContainer = document.getElementById('quiz-options');
+        optionsContainer.innerHTML = '';
+
+        // Get correct answer
+        const correctAnswer = this.currentQuizWord[answerType];
+        
+        // Get other random answers
+        const otherWords = this.words.filter(w => w.id !== this.currentQuizWord.id);
+        const wrongAnswers = [];
+        
+        while (wrongAnswers.length < 3 && otherWords.length > 0) {
+            const randomIndex = Math.floor(Math.random() * otherWords.length);
+            const randomWord = otherWords.splice(randomIndex, 1)[0];
+            if (randomWord[answerType] !== correctAnswer) {
+                wrongAnswers.push(randomWord[answerType]);
+            }
+        }
+
+        // Combine and shuffle options
+        const allOptions = [correctAnswer, ...wrongAnswers];
+        for (let i = allOptions.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [allOptions[i], allOptions[j]] = [allOptions[j], allOptions[i]];
+        }
+
+        // Create option buttons
+        allOptions.forEach(option => {
+            const optionBtn = document.createElement('button');
+            optionBtn.className = 'quiz-option';
+            optionBtn.textContent = option;
+            optionBtn.addEventListener('click', () => this.selectQuizOption(optionBtn, option, correctAnswer));
+            optionsContainer.appendChild(optionBtn);
+        });
+    }
+
+    showWritingQuestion() {
+        document.getElementById('quiz-question').textContent = this.currentQuizWord.turkish;
+        document.getElementById('quiz-input-area').style.display = 'block';
+        
+        const input = document.getElementById('quiz-text-input');
+        input.value = '';
+        input.focus();
+    }
+
+    showAudioQuestion() {
+        document.getElementById('quiz-question').textContent = 'Listen to the pronunciation and choose the correct word:';
+        document.getElementById('quiz-audio-area').style.display = 'block';
+
+        // Auto-play audio
+        this.playAudioQuestion();
+
+        // Show multiple choice options for the audio
+        const optionsContainer = document.getElementById('audio-options');
+        optionsContainer.innerHTML = '';
+
+        const correctAnswer = this.currentQuizWord.english;
+        const otherWords = this.words.filter(w => w.id !== this.currentQuizWord.id);
+        const wrongAnswers = [];
+        
+        while (wrongAnswers.length < 3 && otherWords.length > 0) {
+            const randomIndex = Math.floor(Math.random() * otherWords.length);
+            const randomWord = otherWords.splice(randomIndex, 1)[0];
+            wrongAnswers.push(randomWord.english);
+        }
+
+        const allOptions = [correctAnswer, ...wrongAnswers];
+        for (let i = allOptions.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [allOptions[i], allOptions[j]] = [allOptions[j], allOptions[i]];
+        }
+
+        allOptions.forEach(option => {
+            const optionBtn = document.createElement('button');
+            optionBtn.className = 'quiz-option';
+            optionBtn.textContent = option;
+            optionBtn.addEventListener('click', () => this.selectQuizOption(optionBtn, option, correctAnswer));
+            optionsContainer.appendChild(optionBtn);
+        });
+    }
+
+    selectQuizOption(optionElement, selectedAnswer, correctAnswer) {
+        // Disable all options
+        document.querySelectorAll('.quiz-option').forEach(btn => {
+            btn.style.pointerEvents = 'none';
+        });
+
+        const isCorrect = selectedAnswer.toLowerCase().trim() === correctAnswer.toLowerCase().trim();
+        
+        // Mark selected option
+        optionElement.classList.add('selected');
+        
+        setTimeout(() => {
+            // Show correct/incorrect styling
+            if (isCorrect) {
+                optionElement.classList.add('correct');
+                this.quizCorrectAnswers++;
+            } else {
+                optionElement.classList.add('incorrect');
+                // Highlight correct answer
+                document.querySelectorAll('.quiz-option').forEach(btn => {
+                    if (btn.textContent.toLowerCase().trim() === correctAnswer.toLowerCase().trim()) {
+                        btn.classList.add('correct');
+                    }
+                });
+            }
+            
+            this.showQuizFeedback(isCorrect);
+        }, 500);
+    }
+
+    submitTextAnswer() {
+        const input = document.getElementById('quiz-text-input');
+        const userAnswer = input.value.trim();
+        const correctAnswer = this.currentQuizWord.english;
+        
+        if (!userAnswer) {
+            this.showToast('Please enter an answer', 'warning');
+            return;
+        }
+
+        const isCorrect = userAnswer.toLowerCase() === correctAnswer.toLowerCase();
+        if (isCorrect) {
+            this.quizCorrectAnswers++;
+        }
+
+        // Disable input
+        input.disabled = true;
+        document.getElementById('submit-text-answer').disabled = true;
+
+        this.showQuizFeedback(isCorrect);
+    }
+
+    playAudioQuestion() {
+        if (this.currentQuizWord) {
+            this.speakText(this.currentQuizWord.english);
+        }
+    }
+
+    showQuizFeedback(isCorrect) {
+        const feedback = document.getElementById('quiz-feedback');
+        const content = document.getElementById('feedback-content');
+        
+        feedback.className = `quiz-feedback ${isCorrect ? 'feedback-correct' : 'feedback-incorrect'}`;
+        
+        if (isCorrect) {
+            content.innerHTML = `
+                <h4>✅ Correct!</h4>
+                <p><strong>English:</strong> ${this.currentQuizWord.english}</p>
+                <p><strong>Turkish:</strong> ${this.currentQuizWord.turkish}</p>
+                ${this.currentQuizWord.definition ? `<p><strong>Definition:</strong> ${this.currentQuizWord.definition}</p>` : ''}
+            `;
+        } else {
+            content.innerHTML = `
+                <h4>❌ Incorrect</h4>
+                <p><strong>Correct Answer:</strong> ${this.currentQuizWord.english}</p>
+                <p><strong>Turkish:</strong> ${this.currentQuizWord.turkish}</p>
+                ${this.currentQuizWord.definition ? `<p><strong>Definition:</strong> ${this.currentQuizWord.definition}</p>` : ''}
+            `;
+        }
+
+        feedback.style.display = 'block';
+    }
+
+    nextQuizQuestion() {
+        // Re-enable options for next question
+        document.querySelectorAll('.quiz-option').forEach(btn => {
+            btn.style.pointerEvents = 'auto';
+            btn.className = 'quiz-option';
+        });
+
+        // Re-enable text input if needed
+        const textInput = document.getElementById('quiz-text-input');
+        const submitBtn = document.getElementById('submit-text-answer');
+        textInput.disabled = false;
+        submitBtn.disabled = false;
+        textInput.value = '';
+
+        this.currentRandomQuestionIndex++;
+        this.showNextQuizQuestion();
+    }
+
+    exitQuiz() {
+        if (confirm('Are you sure you want to exit the quiz? Your progress will be lost.')) {
+            this.showWordSelection();
+        }
+    }
+
+    showQuizResults() {
+        document.getElementById('quiz-phase').style.display = 'none';
+        document.getElementById('quiz-results').style.display = 'block';
+
+        const score = this.quizCorrectAnswers;
+        const total = this.quizTotalQuestions;
+        const percentage = Math.round((score / total) * 100);
+
+        document.getElementById('final-score').textContent = score;
+        document.getElementById('total-questions').textContent = total;
+        document.getElementById('score-percentage').textContent = `${percentage}%`;
+
+        // Update daily practice stats
+        this.updateDailyPractice();
+
+        // Show detailed breakdown
+        this.showResultsBreakdown();
+
+        this.saveData();
+    }
+
+    showResultsBreakdown() {
+        const breakdown = document.getElementById('results-breakdown');
+        const score = this.quizCorrectAnswers;
+        const total = this.quizTotalQuestions;
+        const percentage = Math.round((score / total) * 100);
+
+        let performanceMessage = '';
+        let emoji = '';
+
+        if (percentage >= 90) {
+            performanceMessage = 'Excellent work! 🎉';
+            emoji = '🏆';
+        } else if (percentage >= 80) {
+            performanceMessage = 'Great job! 👍';
+            emoji = '⭐';
+        } else if (percentage >= 70) {
+            performanceMessage = 'Good effort! 👌';
+            emoji = '📈';
+        } else if (percentage >= 60) {
+            performanceMessage = 'Keep practicing! 💪';
+            emoji = '📚';
+        } else {
+            performanceMessage = 'More practice needed 📖';
+            emoji = '💪';
+        }
+
+        breakdown.innerHTML = `
+            <div style="text-align: center; margin-bottom: 20px;">
+                <div style="font-size: 3rem; margin-bottom: 10px;">${emoji}</div>
+                <h3>${performanceMessage}</h3>
+                <p>You got ${score} out of ${total} questions correct (${percentage}%)</p>
+            </div>
+            <div style="background: #f8f9fa; padding: 15px; border-radius: 8px;">
+                <h4>Performance Tips:</h4>
+                <ul style="margin: 10px 0; padding-left: 20px;">
+                    ${percentage < 70 ? '<li>Consider reviewing the words you missed</li>' : ''}
+                    ${percentage >= 80 ? '<li>Great job! Try practicing difficult words to master them</li>' : ''}
+                    <li>Regular practice leads to better retention</li>
+                    <li>Use the audio feature to improve pronunciation</li>
+                </ul>
+            </div>
+        `;
+    }
+
+    updateDailyPractice() {
+        const today = new Date().toDateString();
+        const lastPractice = this.dailyPractice.lastPracticeDate;
+
+        if (lastPractice !== today) {
+            // New day
+            if (lastPractice === new Date(Date.now() - 86400000).toDateString()) {
+                // Consecutive day - increment streak
+                this.dailyPractice.streak++;
+            } else {
+                // Non-consecutive day - reset streak
+                this.dailyPractice.streak = 1;
+            }
+            this.dailyPractice.practiced = 1;
+            this.dailyPractice.lastPracticeDate = today;
+        } else {
+            // Same day - increment practiced count
+            this.dailyPractice.practiced++;
+        }
+    }
+
+    retakeQuiz() {
+        this.startQuiz();
+    }
+
+    backToLearning() {
+        this.showWordSelection();
+    }
+
+    // Word Display System
+    startWordDisplay() {
+        if (this.selectedQuizWords.length === 0) {
+            document.getElementById('no-words-message').style.display = 'block';
+            return;
+        }
+
+        document.getElementById('word-selection-phase').style.display = 'none';
+        document.getElementById('quiz-phase').style.display = 'none';
+        document.getElementById('quiz-results').style.display = 'none';
+        document.getElementById('word-display').style.display = 'block';
+        document.getElementById('no-words-message').style.display = 'none';
+
+        this.currentWordIndex = 0;
+        this.displayCurrentWord();
+    }
+
+    displayCurrentWord() {
+        if (this.currentWordIndex >= this.selectedQuizWords.length) {
+            this.showToast('You have completed all words!', 'success');
+            this.showWordSelection();
+            return;
+        }
+
+        const word = this.selectedQuizWords[this.currentWordIndex];
+        
+        // Update word information
+        document.getElementById('word-title').textContent = word.english;
+        document.getElementById('word-turkish').textContent = word.turkish;
+        document.getElementById('word-part-of-speech').textContent = word.partOfSpeech || 'Not specified';
+        document.getElementById('word-definition').textContent = word.definition || 'No definition provided';
+
+        // Display examples
+        const examplesContainer = document.getElementById('word-examples');
+        examplesContainer.innerHTML = '';
+        
+        if (word.examples && word.examples.length > 0) {
+            word.examples.forEach(example => {
+                const exampleDiv = document.createElement('div');
+                exampleDiv.className = 'example-sentence';
+                exampleDiv.textContent = example;
+                examplesContainer.appendChild(exampleDiv);
+            });
+        } else {
+            examplesContainer.innerHTML = '<div class="example-sentence">No examples provided</div>';
+        }
+
+        // Display image if available
+        const imageContainer = document.getElementById('word-image-container');
+        const image = document.getElementById('word-image');
+        
+        if (word.image) {
+            image.src = word.image;
+            image.alt = `Visual for ${word.english}`;
+            imageContainer.style.display = 'block';
+        } else {
+            imageContainer.style.display = 'none';
+        }
+
+        // Set checkbox states
+        document.getElementById('mark-learned').checked = this.learnedWords.has(word.id);
+        document.getElementById('mark-favorite').checked = this.favoriteWords.includes(word.id);
+        document.getElementById('mark-difficult').checked = this.difficultWords.includes(word.id);
+
+        // Update navigation buttons
+        document.getElementById('prev-word').disabled = this.currentWordIndex === 0;
+        document.getElementById('next-word').disabled = this.currentWordIndex === this.selectedQuizWords.length - 1;
+    }
+
+    previousWord() {
+        if (this.currentWordIndex > 0) {
+            this.saveCurrentWordProgress();
+            this.currentWordIndex--;
+            this.displayCurrentWord();
+        }
+    }
+
+    nextWord() {
+        if (this.currentWordIndex < this.selectedQuizWords.length - 1) {
+            this.saveCurrentWordProgress();
+            this.currentWordIndex++;
+            this.displayCurrentWord();
+        }
+    }
+
+    saveProgress() {
+        this.saveCurrentWordProgress();
+        this.showToast('Progress saved!', 'success');
+    }
+
+    saveCurrentWordProgress() {
+        const currentWord = this.selectedQuizWords[this.currentWordIndex];
+        if (!currentWord) return;
+
+        const learned = document.getElementById('mark-learned').checked;
+        const favorite = document.getElementById('mark-favorite').checked;
+        const difficult = document.getElementById('mark-difficult').checked;
+
+        // Update learned words
+        if (learned) {
+            this.learnedWords.add(currentWord.id);
+        } else {
+            this.learnedWords.delete(currentWord.id);
+        }
+
+        // Update favorite words
+        if (favorite && !this.favoriteWords.includes(currentWord.id)) {
+            this.favoriteWords.push(currentWord.id);
+        } else if (!favorite) {
+            this.favoriteWords = this.favoriteWords.filter(id => id !== currentWord.id);
+        }
+
+        // Update difficult words
+        if (difficult && !this.difficultWords.includes(currentWord.id)) {
+            this.difficultWords.push(currentWord.id);
+        } else if (!difficult) {
+            this.difficultWords = this.difficultWords.filter(id => id !== currentWord.id);
+        }
+
+        this.saveData();
+        this.updateStats();
+    }
+
+    playWordAudio() {
+        const currentWord = this.selectedQuizWords[this.currentWordIndex];
+        if (currentWord) {
+            this.speakText(currentWord.english);
+        }
+    }
+
+    // Audio System
+    speakText(text) {
+        if ('speechSynthesis' in window) {
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US';
+            utterance.rate = 0.8;
+            utterance.pitch = 1;
+            speechSynthesis.speak(utterance);
+        } else {
+            this.showToast('Speech synthesis not supported in your browser', 'warning');
+        }
+    }
+
+    // Add Word System
+    addWord(e) {
+        e.preventDefault();
+        
+        const english = document.getElementById('new-english').value.trim();
+        const turkish = document.getElementById('new-turkish').value.trim();
+        const partOfSpeech = document.getElementById('new-part-of-speech').value;
+        const definition = document.getElementById('new-definition').value.trim();
+        const examples = document.getElementById('new-examples').value.trim();
+        const category = document.getElementById('new-category').value || 'general';
+        const image = document.getElementById('new-image').value.trim();
+
+        // Validation
+        if (!english) {
+            this.showValidationError('english-error', 'English word is required');
+            return;
+        }
+
+        if (!turkish) {
+            this.showValidationError('turkish-error', 'Turkish translation is required');
+            return;
+        }
+
+        // Check for duplicates
+        const existingWord = this.words.find(word => 
+            word.english.toLowerCase() === english.toLowerCase()
+        );
+
+        if (existingWord) {
+            this.showValidationError('english-error', 'This word already exists');
+            return;
+        }
+
+        // Create word object
+        const word = {
+            id: Date.now().toString(),
+            english: english,
+            turkish: turkish,
+            partOfSpeech: partOfSpeech,
+            definition: definition,
+            examples: examples ? examples.split('\n').filter(ex => ex.trim()) : [],
+            category: category,
+            image: image,
+            dateAdded: new Date().toISOString()
+        };
+
+        // Add word
+        this.words.push(word);
+        this.saveData();
+        this.updateCategoryWordCounts();
+        this.updateStats();
+
+        this.showToast(`Word "${english}" added successfully!`, 'success');
+        this.clearForm();
+    }
+
+    showValidationError(elementId, message) {
+        const errorElement = document.getElementById(elementId);
+        if (errorElement) {
+            errorElement.textContent = message;
+            setTimeout(() => {
+                errorElement.textContent = '';
+            }, 3000);
+        }
+    }
+
+    clearForm() {
+        const form = document.getElementById('add-word-form');
+        if (form) {
+            form.reset();
+            document.getElementById('image-preview').innerHTML = '';
+        }
+    }
+
+    previewImage() {
+        const imageUrl = document.getElementById('new-image').value.trim();
+        const preview = document.getElementById('image-preview');
+        
+        if (imageUrl) {
+            preview.innerHTML = `<img src="${imageUrl}" alt="Preview" onerror="this.style.display='none'">`;
+        } else {
+            preview.innerHTML = '';
+        }
+    }
+
+    // Difficult Words Screen
+    showDifficultWordsScreen() {
+        this.showScreen('difficult-words');
+        this.displayDifficultWords();
+    }
+
+    displayDifficultWords() {
+        const container = document.getElementById('difficult-words-list');
+        const noWordsMessage = document.getElementById('no-difficult-words');
+        
+        const difficultWords = this.words.filter(word => this.difficultWords.includes(word.id));
+        
+        if (difficultWords.length === 0) {
+            container.innerHTML = '';
+            noWordsMessage.style.display = 'block';
+            return;
+        }
+
+        noWordsMessage.style.display = 'none';
+        this.displayWordsList(container, difficultWords);
+    }
+
+    // Favorite Words Screen
+    showFavoriteWordsScreen() {
+        this.showScreen('favorite-words');
+        this.displayFavoriteWords();
+    }
+
+    displayFavoriteWords() {
+        const container = document.getElementById('favorite-words-list');
+        const noWordsMessage = document.getElementById('no-favorite-words');
+        
+        const favoriteWords = this.words.filter(word => this.favoriteWords.includes(word.id));
+        
+        if (favoriteWords.length === 0) {
+            container.innerHTML = '';
+            noWordsMessage.style.display = 'block';
+            return;
+        }
+
+        noWordsMessage.style.display = 'none';
+        this.displayWordsList(container, favoriteWords);
+    }
+
+    displayWordsList(container, wordsList) {
+        container.innerHTML = '';
+        
+        wordsList.forEach(word => {
+            const wordItem = document.createElement('div');
+            wordItem.className = 'word-item';
+            
+            const categoryName = this.categories.find(cat => cat.id === word.category)?.name || 'Unknown';
+            
+            wordItem.innerHTML = `
+                <div class="word-info">
+                    <h4>${word.english}</h4>
+                    <p><strong>Turkish:</strong> ${word.turkish}</p>
+                    <p><strong>Part of Speech:</strong> ${word.partOfSpeech || 'Not specified'}</p>
+                    ${word.definition ? `<p><strong>Definition:</strong> ${word.definition}</p>` : ''}
+                    <span class="word-category">${categoryName}</span>
+                </div>
+                <div class="word-actions-inline">
+                    <button class="word-action-btn play" onclick="app.speakText('${word.english}')">🔊</button>
+                    <button class="word-action-btn edit" onclick="app.editWord('${word.id}')">✏️</button>
+                    <button class="word-action-btn delete" onclick="app.deleteWord('${word.id}')">🗑️</button>
+                </div>
+            `;
+            
+            container.appendChild(wordItem);
+        });
+    }
+
+    // Dictionary Screen
+    setupDictionaryScreen() {
+        this.displayDictionary();
+        
+        // Update stats
+        this.updateDictionaryStats();
+    }
+
+    displayDictionary() {
+        const searchTerm = document.getElementById('dictionary-search')?.value.toLowerCase() || '';
+        const filter = document.getElementById('dictionary-filter')?.value || 'all';
+        const sort = document.getElementById('dictionary-sort')?.value || 'alphabetical';
+        
+        let filteredWords = this.words.slice();
+        
+        // Apply search filter
+        if (searchTerm) {
+            filteredWords = filteredWords.filter(word => 
+                word.english.toLowerCase().includes(searchTerm) ||
+                word.turkish.toLowerCase().includes(searchTerm) ||
+                (word.definition && word.definition.toLowerCase().includes(searchTerm))
+            );
+        }
+        
+        // Apply category filter
+        if (filter === 'learned') {
+            filteredWords = filteredWords.filter(word => this.learnedWords.has(word.id));
+        } else if (filter === 'difficult') {
+            filteredWords = filteredWords.filter(word => this.difficultWords.includes(word.id));
+        } else if (filter === 'favorite') {
+            filteredWords = filteredWords.filter(word => this.favoriteWords.includes(word.id));
+        }
+        
+        // Apply sorting
+        filteredWords.sort((a, b) => {
+            switch (sort) {
+                case 'alphabetical':
+                    return a.english.localeCompare(b.english);
+                case 'reverse-alphabetical':
+                    return b.english.localeCompare(a.english);
+                case 'newest':
+                    return new Date(b.dateAdded) - new Date(a.dateAdded);
+                case 'oldest':
+                    return new Date(a.dateAdded) - new Date(b.dateAdded);
+                default:
+                    return 0;
+            }
+        });
+        
+        const container = document.getElementById('dictionary-list');
+        const noWordsMessage = document.getElementById('no-dictionary-words');
+        
+        if (filteredWords.length === 0) {
+            container.innerHTML = '';
+            noWordsMessage.style.display = 'block';
+            return;
+        }
+        
+        noWordsMessage.style.display = 'none';
+        this.displayWordsList(container, filteredWords);
+        
+        // Update showing count
+        const showingCount = document.getElementById('showing-count');
+        if (showingCount) {
+            showingCount.textContent = filteredWords.length;
+        }
+    }
+
+    filterDictionary() {
+        this.displayDictionary();
+    }
+
+    updateDictionaryStats() {
+        const totalCount = document.getElementById('total-count');
+        if (totalCount) {
+            totalCount.textContent = this.words.length;
+        }
+    }
+
+    // Notes System
+    displayNotes() {
+        const container = document.getElementById('notes-list');
+        const noNotesMessage = document.getElementById('no-notes');
+        
+        if (this.notes.length === 0) {
+            container.innerHTML = '';
+            noNotesMessage.style.display = 'block';
+            return;
+        }
+        
+        noNotesMessage.style.display = 'none';
+        container.innerHTML = '';
+        
+        this.notes.forEach(note => {
+            const noteItem = document.createElement('div');
+            noteItem.className = 'note-item';
+            
+            const date = new Date(note.dateCreated).toLocaleDateString();
+            
+            noteItem.innerHTML = `
+                <h4>${note.title}</h4>
+                <p>${note.content}</p>
+                <div class="note-meta">
+                    <span>Created: ${date}</span>
+                    <div class="note-actions">
+                        <button class="note-action-btn edit" onclick="app.editNote('${note.id}')">Edit</button>
+                        <button class="note-action-btn delete" onclick="app.deleteNote('${note.id}')">Delete</button>
+                    </div>
+                </div>
+            `;
+            
+            container.appendChild(noteItem);
+        });
+    }
+
+    addNote() {
+        const titleInput = document.getElementById('new-note-title');
+        const contentInput = document.getElementById('new-note-content');
+        
+        const title = titleInput.value.trim();
+        const content = contentInput.value.trim();
+        
+        if (!title || !content) {
+            this.showToast('Please fill in both title and content', 'error');
+            return;
+        }
+        
+        const note = {
+            id: Date.now().toString(),
+            title: title,
+            content: content,
+            dateCreated: new Date().toISOString()
+        };
+        
+        this.notes.push(note);
+        this.saveData();
+        this.displayNotes();
+        
+        titleInput.value = '';
+        contentInput.value = '';
+        
+        this.showToast('Note added successfully!', 'success');
+    }
+
+    deleteNote(noteId) {
+        if (confirm('Are you sure you want to delete this note?')) {
+            this.notes = this.notes.filter(note => note.id !== noteId);
+            this.saveData();
+            this.displayNotes();
+            this.showToast('Note deleted successfully', 'success');
+        }
+    }
+
+    // Data Management
+    updateDataManagementStats() {
+        document.getElementById('data-words-count').textContent = this.words.length;
+        document.getElementById('data-categories-count').textContent = this.categories.length;
+        document.getElementById('data-notes-count').textContent = this.notes.length;
+        
+        // Calculate storage size
+        const dataSize = JSON.stringify({
+            words: this.words,
+            categories: this.categories,
+            notes: this.notes,
+            difficultWords: this.difficultWords,
+            favoriteWords: this.favoriteWords,
+            learnedWords: [...this.learnedWords],
+            dailyPractice: this.dailyPractice,
+            preferences: this.userPreferences
+        }).length;
+        
+        const sizeKB = Math.round(dataSize / 1024);
+        document.getElementById('data-storage-size').textContent = `${sizeKB} KB`;
+    }
+
+    exportData() {
+        const data = {
+            words: this.words,
+            categories: this.categories,
+            notes: this.notes,
+            difficultWords: this.difficultWords,
+            favoriteWords: this.favoriteWords,
+            learnedWords: [...this.learnedWords],
+            dailyPractice: this.dailyPractice,
+            preferences: this.userPreferences,
+            exportDate: new Date().toISOString(),
+            appVersion: '1.0.0'
+        };
+        
+        const dataStr = JSON.stringify(data, null, 2);
+        const dataBlob = new Blob([dataStr], { type: 'application/json' });
+        
+        const url = URL.createObjectURL(dataBlob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `vocabmaster-backup-${new Date().toISOString().split('T')[0]}.json`;
+        
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        
+        URL.revokeObjectURL(url);
+        this.showToast('Data exported successfully!', 'success');
+    }
+
+    triggerImport() {
+        document.getElementById('import-file').click();
+    }
+
+    importData(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        
+        const reader = new FileReader();
+        reader.onload = (event) => {
+            try {
+                const data = JSON.parse(event.target.result);
+                
+                // Validate data structure
+                if (!data.words || !Array.isArray(data.words)) {
+                    throw new Error('Invalid data format');
+                }
+                
+                // Merge data (don't overwrite, add to existing)
+                if (data.words) {
+                    data.words.forEach(word => {
+                        // Check for duplicates
+                        const exists = this.words.find(w => w.english.toLowerCase() === word.english.toLowerCase());
+                        if (!exists) {
+                            word.id = Date.now().toString() + Math.random().toString(36).substr(2, 9);
+                            this.words.push(word);
+                        }
+                    });
+                }
+                
+                if (data.categories) {
+                    data.categories.forEach(category => {
+                        const exists = this.categories.find(c => c.name.toLowerCase() === category.name.toLowerCase());
+                        if (!exists) {
+                            category.id = Date.now().toString() + Math.random().toString(36).substr(2, 9);
+                            this.categories.push(category);
+                        }
+                    });
+                }
+                
+                if (data.notes) {
+                    data.notes.forEach(note => {
+                        note.id = Date.now().toString() + Math.random().toString(36).substr(2, 9);
+                        this.notes.push(note);
+                    });
+                }
+                
+                // Save and update
+                this.saveData();
+                this.saveCategories();
+                this.updateStats();
+                this.updateCategoryWordCounts();
+                this.updateCategoryOptions();
+                this.updateDataManagementStats();
+                
+                this.showToast(`Import successful! Added ${data.words ? data.words.length : 0} words.`, 'success');
+                
+            } catch (error) {
+                console.error('Import error:', error);
+                this.showToast('Failed to import data. Please check the file format.', 'error');
+            }
+        };
+        
+        reader.readAsText(file);
+        e.target.value = ''; // Reset file input
+    }
+
+    clearAllData() {
+        const confirmText = 'DELETE ALL DATA';
+        const userInput = prompt(`This will permanently delete ALL your data. Type "${confirmText}" to confirm:`);
+        
+        if (userInput === confirmText) {
+            // Clear all data
+            this.words = [];
+            this.categories = [
+                {
+                    id: 'general',
+                    name: 'General',
+                    description: 'General vocabulary words',
+                    wordCount: 0
+                }
+            ];
+            this.notes = [];
+            this.difficultWords = [];
+            this.favoriteWords = [];
+            this.learnedWords = new Set();
+            this.dailyPractice = {
+                practiced: 0,
+                goal: 10,
+                streak: 0,
+                lastPracticeDate: null
+            };
+            
+            // Clear localStorage
+            localStorage.removeItem('vocabularyWords');
+            localStorage.removeItem('vocabularyCategories');
+            localStorage.removeItem('vocabularyNotes');
+            localStorage.removeItem('vocabularyDifficultWords');
+            localStorage.removeItem('vocabularyFavoriteWords');
+            localStorage.removeItem('vocabularyLearnedWords');
+            localStorage.removeItem('vocabularyDailyPractice');
+            
+            this.saveData();
+            this.saveCategories();
+            this.updateStats();
+            this.updateCategoryOptions();
+            this.updateDataManagementStats();
+            
+            this.showToast('All data has been cleared.', 'success');
+        } else {
+            this.showToast('Data clearing cancelled.', 'info');
+        }
+    }
+
+    // Theme Management
+    initializeTheme() {
+        const savedTheme = this.userPreferences.theme;
+        this.applyTheme(savedTheme);
+        
+        // Update active theme option
+        document.querySelectorAll('.theme-option').forEach(option => {
+            option.classList.toggle('active', option.dataset.theme === savedTheme);
+        });
+    }
+
+    toggleThemeOptions() {
+        const options = document.getElementById('theme-options');
+        options.style.display = options.style.display === 'none' ? 'block' : 'none';
+    }
+
+    changeTheme(theme) {
+        this.userPreferences.theme = theme;
+        this.applyTheme(theme);
+        this.saveData();
+        
+        // Update active theme option
+        document.querySelectorAll('.theme-option').forEach(option => {
+            option.classList.toggle('active', option.dataset.theme === theme);
+        });
+        
+        // Hide theme options
+        document.getElementById('theme-options').style.display = 'none';
+        
+        this.showToast(`Theme changed to ${theme}`, 'success');
+    }
+
+    applyTheme(theme) {
+        document.body.setAttribute('data-theme', theme);
+    }
+
+    // Toast Notifications
+    showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.textContent = message;
+        
+        container.appendChild(toast);
+        
+        // Auto remove after 3 seconds
+        setTimeout(() => {
+            if (container.contains(toast)) {
+                container.removeChild(toast);
+            }
+        }, 3000);
+    }
+
+    // Utility Methods
+    editWord(wordId) {
+        this.showToast('Edit functionality coming soon!', 'info');
+    }
+
+    editCategory(categoryId) {
+        this.showToast('Edit category functionality coming soon!', 'info');
+    }
+
+    editNote(noteId) {
+        this.showToast('Edit note functionality coming soon!', 'info');
+    }
+}
+
+// Initialize the application
+const app = new VocabularyApp();
