@@ -35,6 +35,26 @@ class VocabularyApp {
         this.wordAnswerHistory = {}; // Track answers for each word
         this.randomizedQuestions = []; // Randomized order of questions
 
+        // Social features data (client-side only)
+        this.socialData = {
+            profile: {
+                username: 'Vocabulary Learner',
+                avatar: '👤',
+                level: 1,
+                xp: 0,
+                rank: 0
+            },
+            friends: [],
+            achievements: [],
+            challenges: [],
+            stats: {
+                totalPracticeTime: 0,
+                quizAccuracy: 0,
+                wordsLearned: 0,
+                currentStreak: 0
+            }
+        };
+
         this.init();
     }
 
@@ -54,6 +74,8 @@ class VocabularyApp {
         this.setupDynamicThemes();
         this.initializeVoiceRecognition();
         this.initializeAdvancedEffects();
+        this.loadSocialData();
+        this.initializeAchievements();
     }
 
     clearExistingData() {
@@ -326,6 +348,7 @@ class VocabularyApp {
         this.addEventListenerSafely('favorite-words-btn', 'click', () => this.showFavoriteWordsScreen());
 
         this.addEventListenerSafely('notes-btn', 'click', () => this.showScreen('notes'));
+        this.addEventListenerSafely('social-btn', 'click', () => this.showScreen('social'));
 
         this.addEventListenerSafely('dictionary-btn', 'click', () => {
             this.showScreen('dictionary');
@@ -459,6 +482,47 @@ class VocabularyApp {
                 this.submitTextAnswer();
             }
         });
+
+        // Social features event listeners
+        this.addEventListenerSafely('profile-tab', 'click', () => this.showSocialTab('profile'));
+        this.addEventListenerSafely('leaderboard-tab', 'click', () => this.showSocialTab('leaderboard'));
+        this.addEventListenerSafely('friends-tab', 'click', () => this.showSocialTab('friends'));
+        this.addEventListenerSafely('achievements-tab', 'click', () => this.showSocialTab('achievements'));
+        this.addEventListenerSafely('share-tab', 'click', () => this.showSocialTab('share'));
+
+        // Profile management
+        this.addEventListenerSafely('edit-profile-btn', 'click', () => this.showEditProfileModal());
+        this.addEventListenerSafely('save-profile-changes', 'click', () => this.saveProfileChanges());
+        this.addEventListenerSafely('cancel-profile-edit', 'click', () => this.closeEditProfileModal());
+        this.addEventListenerSafely('close-profile-modal', 'click', () => this.closeEditProfileModal());
+
+        // Avatar selection
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('avatar-option')) {
+                this.selectAvatar(e.target.dataset.avatar);
+            }
+        });
+
+        // Friends management
+        this.addEventListenerSafely('add-friend-btn', 'click', () => this.showAddFriendModal());
+        this.addEventListenerSafely('send-friend-request', 'click', () => this.sendFriendRequest());
+        this.addEventListenerSafely('cancel-add-friend', 'click', () => this.closeAddFriendModal());
+        this.addEventListenerSafely('close-add-friend-modal', 'click', () => this.closeAddFriendModal());
+
+        // Leaderboard filters
+        this.addEventListenerSafely('weekly-leaderboard', 'click', () => this.filterLeaderboard('weekly'));
+        this.addEventListenerSafely('monthly-leaderboard', 'click', () => this.filterLeaderboard('monthly'));
+        this.addEventListenerSafely('all-time-leaderboard', 'click', () => this.filterLeaderboard('allTime'));
+
+        // Progress sharing
+        this.addEventListenerSafely('generate-progress-image', 'click', () => this.generateProgressReport());
+        this.addEventListenerSafely('share-achievement', 'click', () => this.shareAchievement());
+        this.addEventListenerSafely('create-challenge', 'click', () => this.showCreateChallengeModal());
+
+        // Challenge creation
+        this.addEventListenerSafely('create-challenge-btn', 'click', () => this.createChallenge());
+        this.addEventListenerSafely('cancel-challenge', 'click', () => this.closeChallengeModal());
+        this.addEventListenerSafely('close-challenge-modal', 'click', () => this.closeChallengeModal());
     }
 
     addEventListenerSafely(elementId, event, handler) {
@@ -491,6 +555,8 @@ class VocabularyApp {
             this.showWordSelection();
         } else if (screenName === 'notes') {
             this.displayNotes();
+        } else if (screenName === 'social') {
+            this.setupSocialScreen();
         } else if (screenName === 'data-management') {
             this.updateDataManagementStats();
         }
@@ -3477,6 +3543,452 @@ class VocabularyApp {
         }
         const randomIndex = Math.floor(Math.random() * this.words.length);
         return this.words[randomIndex];
+    }
+
+    // Social Features Implementation
+    loadSocialData() {
+        try {
+            const savedSocialData = localStorage.getItem('vocabularySocialData');
+            if (savedSocialData) {
+                this.socialData = { ...this.socialData, ...JSON.parse(savedSocialData) };
+            }
+        } catch (error) {
+            console.error('Error loading social data:', error);
+        }
+    }
+
+    saveSocialData() {
+        try {
+            localStorage.setItem('vocabularySocialData', JSON.stringify(this.socialData));
+        } catch (error) {
+            console.error('Error saving social data:', error);
+        }
+    }
+
+    initializeAchievements() {
+        const defaultAchievements = [
+            {
+                id: 'first_word',
+                title: 'First Steps',
+                description: 'Add your first word to the vocabulary',
+                icon: '🎯',
+                unlocked: false,
+                progress: 0,
+                target: 1
+            },
+            {
+                id: 'word_collector',
+                title: 'Word Collector', 
+                description: 'Add 50 words to your vocabulary',
+                icon: '📚',
+                unlocked: false,
+                progress: 0,
+                target: 50
+            },
+            {
+                id: 'quiz_master',
+                title: 'Quiz Master',
+                description: 'Complete 10 quizzes',
+                icon: '🏆',
+                unlocked: false,
+                progress: 0,
+                target: 10
+            },
+            {
+                id: 'streak_warrior',
+                title: 'Streak Warrior',
+                description: 'Maintain a 7-day learning streak',
+                icon: '🔥',
+                unlocked: false,
+                progress: 0,
+                target: 7
+            },
+            {
+                id: 'perfectionist',
+                title: 'Perfectionist',
+                description: 'Get 100% accuracy in a quiz',
+                icon: '💯',
+                unlocked: false,
+                progress: 0,
+                target: 100
+            }
+        ];
+
+        if (!this.socialData.achievements.length) {
+            this.socialData.achievements = defaultAchievements;
+        }
+    }
+
+    setupSocialScreen() {
+        this.updateSocialProfile();
+        this.displayAchievements();
+        this.showSocialSection('profile');
+        this.generateLeaderboardData();
+    }
+
+    showSocialSection(sectionName) {
+        // Hide all sections
+        document.querySelectorAll('.social-section').forEach(section => {
+            section.classList.remove('active');
+        });
+
+        // Remove active class from all tabs
+        document.querySelectorAll('.social-tab').forEach(tab => {
+            tab.classList.remove('active');
+        });
+
+        // Show selected section and activate tab
+        const targetSection = document.getElementById(`${sectionName}-section`);
+        const targetTab = document.getElementById(`${sectionName}-tab`);
+
+        if (targetSection) targetSection.classList.add('active');
+        if (targetTab) targetTab.classList.add('active');
+
+        // Update content based on section
+        if (sectionName === 'leaderboard') {
+            this.showLeaderboard('weekly');
+        } else if (sectionName === 'friends') {
+            this.displayFriends();
+        } else if (sectionName === 'achievements') {
+            this.displayAchievements();
+        } else if (sectionName === 'share') {
+            this.updateShareOptions();
+        }
+    }
+
+    updateSocialProfile() {
+        this.updateElementText('profile-username', this.socialData.profile.username);
+        this.updateElementText('profile-avatar-text', this.socialData.profile.avatar);
+        this.updateElementText('profile-level', `Level ${this.socialData.profile.level} ${this.getLevelTitle()}`);
+        this.updateElementText('profile-xp', `${this.socialData.profile.xp} XP`);
+        this.updateElementText('profile-rank', `Rank: #${this.socialData.profile.rank || '--'}`);
+
+        this.updateElementText('profile-words-learned', this.learnedWords.size);
+        this.updateElementText('profile-accuracy', `${this.socialData.stats.quizAccuracy}%`);
+        this.updateElementText('profile-streak', `${this.dailyPractice.streak} days`);
+        this.updateElementText('profile-practice-time', `${this.socialData.stats.totalPracticeTime} min`);
+    }
+
+    getLevelTitle() {
+        const level = this.socialData.profile.level;
+        if (level < 5) return 'Beginner';
+        if (level < 15) return 'Intermediate';
+        if (level < 30) return 'Advanced';
+        return 'Expert';
+    }
+
+    displayAchievements() {
+        const achievementsGrid = document.getElementById('achievements-grid');
+        if (!achievementsGrid) return;
+
+        achievementsGrid.innerHTML = '';
+
+        this.socialData.achievements.forEach(achievement => {
+            const achievementCard = document.createElement('div');
+            achievementCard.className = `achievement-card ${achievement.unlocked ? 'unlocked' : 'locked'}`;
+            
+            const progressPercent = Math.min((achievement.progress / achievement.target) * 100, 100);
+            
+            achievementCard.innerHTML = `
+                <span class="achievement-icon">${achievement.icon}</span>
+                <h4 class="achievement-title">${achievement.title}</h4>
+                <p class="achievement-description">${achievement.description}</p>
+                <div class="achievement-progress">
+                    <div class="achievement-progress-bar" style="width: ${progressPercent}%"></div>
+                </div>
+                <span class="achievement-status">${achievement.progress}/${achievement.target}</span>
+            `;
+            
+            achievementsGrid.appendChild(achievementCard);
+        });
+    }
+
+    generateLeaderboardData() {
+        const sampleUsers = [
+            { name: 'Alex Johnson', avatar: '🧑‍🎓', score: 2450, badge: 'Champion' },
+            { name: 'Maria Garcia', avatar: '👩‍🏫', score: 2380, badge: 'Expert' },
+            { name: 'David Kim', avatar: '🧑‍💼', score: 2250, badge: 'Pro' },
+            { name: this.socialData.profile.username, avatar: this.socialData.profile.avatar, score: this.socialData.profile.xp, badge: 'Rising Star' },
+            { name: 'Sarah Wilson', avatar: '🦸', score: 1950, badge: 'Learner' },
+            { name: 'Michael Chen', avatar: '🤖', score: 1820, badge: 'Student' }
+        ];
+
+        const sortedUsers = sampleUsers.sort((a, b) => b.score - a.score);
+        
+        this.leaderboardData = {
+            weekly: sortedUsers.slice(),
+            monthly: sortedUsers.slice(),
+            allTime: sortedUsers.slice()
+        };
+    }
+
+    showLeaderboard(period) {
+        document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+        const activeBtn = document.getElementById(`${period}-leaderboard`);
+        if (activeBtn) activeBtn.classList.add('active');
+
+        const leaderboardList = document.getElementById('leaderboard-list');
+        if (!leaderboardList) return;
+
+        leaderboardList.innerHTML = '';
+        const data = this.leaderboardData?.[period] || [];
+        
+        data.forEach((user, index) => {
+            const entry = document.createElement('div');
+            entry.className = 'leaderboard-entry';
+            
+            let rankClass = '';
+            if (index === 0) rankClass = 'gold';
+            else if (index === 1) rankClass = 'silver';
+            else if (index === 2) rankClass = 'bronze';
+            
+            entry.innerHTML = `
+                <span class="leaderboard-rank ${rankClass}">#${index + 1}</span>
+                <div class="leaderboard-avatar">${user.avatar}</div>
+                <div class="leaderboard-info">
+                    <div class="leaderboard-name">${user.name}</div>
+                    <div class="leaderboard-score">${user.score} XP</div>
+                </div>
+                <span class="leaderboard-badge">${user.badge}</span>
+            `;
+            
+            leaderboardList.appendChild(entry);
+        });
+    }
+
+    displayFriends() {
+        const friendsList = document.getElementById('friends-list');
+        if (!friendsList) return;
+
+        if (this.socialData.friends.length === 0) {
+            friendsList.innerHTML = `
+                <div class="no-friends">
+                    <p>No friends yet! Add friends to compare progress and compete.</p>
+                </div>
+            `;
+        } else {
+            friendsList.innerHTML = '';
+            this.socialData.friends.forEach(friend => {
+                const friendItem = document.createElement('div');
+                friendItem.className = 'friend-item';
+                friendItem.innerHTML = `
+                    <div class="friend-avatar">${friend.avatar}</div>
+                    <div class="friend-info">
+                        <div class="friend-name">${friend.username}</div>
+                        <div class="friend-status">Level ${friend.level} • ${friend.xp} XP</div>
+                    </div>
+                    <div class="friend-actions">
+                        <button class="action-btn" onclick="app.challengeFriend('${friend.id}')">⚔️ Challenge</button>
+                        <button class="action-btn" onclick="app.removeFriend('${friend.id}')">❌ Remove</button>
+                    </div>
+                `;
+                friendsList.appendChild(friendItem);
+            });
+        }
+    }
+
+    updateShareOptions() {
+        const achievementSelector = document.getElementById('achievement-selector');
+        if (achievementSelector) {
+            achievementSelector.innerHTML = '<option value="">Select an achievement...</option>';
+            this.socialData.achievements.filter(a => a.unlocked).forEach(achievement => {
+                const option = document.createElement('option');
+                option.value = achievement.id;
+                option.textContent = `${achievement.icon} ${achievement.title}`;
+                achievementSelector.appendChild(option);
+            });
+        }
+    }
+
+    checkAchievement(achievementId) {
+        const achievement = this.socialData.achievements.find(a => a.id === achievementId);
+        if (!achievement || achievement.unlocked) return;
+
+        let progress = 0;
+        switch (achievementId) {
+            case 'first_word':
+                progress = this.words.length > 0 ? 1 : 0;
+                break;
+            case 'word_collector':
+                progress = this.words.length;
+                break;
+            case 'streak_warrior':
+                progress = this.dailyPractice.streak;
+                break;
+        }
+
+        achievement.progress = progress;
+        
+        if (progress >= achievement.target && !achievement.unlocked) {
+            achievement.unlocked = true;
+            this.socialData.profile.xp += 100;
+            this.saveSocialData();
+            this.showToast(`Achievement Unlocked: ${achievement.title}!`, 'success');
+        }
+    }
+
+    // Complete social feature methods
+    showSocialTab(tabName) {
+        this.showSocialSection(tabName);
+    }
+
+    showEditProfileModal() {
+        const modal = document.getElementById('edit-profile-modal');
+        const usernameInput = document.getElementById('profile-username-input');
+        
+        if (modal && usernameInput) {
+            usernameInput.value = this.socialData.profile.username;
+            modal.style.display = 'block';
+            
+            // Highlight current avatar
+            document.querySelectorAll('.avatar-option').forEach(option => {
+                option.classList.remove('selected');
+                if (option.dataset.avatar === this.socialData.profile.avatar) {
+                    option.classList.add('selected');
+                }
+            });
+        }
+    }
+
+    selectAvatar(avatar) {
+        document.querySelectorAll('.avatar-option').forEach(option => {
+            option.classList.remove('selected');
+        });
+        event.target.classList.add('selected');
+        this.selectedAvatar = avatar;
+    }
+
+    saveProfileChanges() {
+        const usernameInput = document.getElementById('profile-username-input');
+        if (usernameInput && usernameInput.value.trim()) {
+            this.socialData.profile.username = usernameInput.value.trim();
+            if (this.selectedAvatar) {
+                this.socialData.profile.avatar = this.selectedAvatar;
+            }
+            this.saveSocialData();
+            this.updateSocialProfile();
+            this.hideModal('edit-profile-modal');
+            this.showToast('Profile updated successfully!', 'success');
+        }
+    }
+
+    closeEditProfileModal() {
+        this.hideModal('edit-profile-modal');
+    }
+
+    hideModal(modalId) {
+        const modal = document.getElementById(modalId);
+        if (modal) {
+            modal.style.display = 'none';
+        }
+    }
+
+    showAddFriendModal() {
+        const modal = document.getElementById('add-friend-modal');
+        if (modal) {
+            modal.style.display = 'block';
+        }
+    }
+
+    sendFriendRequest() {
+        const usernameInput = document.getElementById('friend-username');
+        const codeInput = document.getElementById('friend-code');
+        
+        const username = usernameInput?.value.trim();
+        const code = codeInput?.value.trim();
+        
+        if (username || code) {
+            // Simulate friend request (client-side only)
+            const newFriend = {
+                id: Date.now().toString(),
+                username: username || `User_${code}`,
+                avatar: ['🧑‍🎓', '👩‍🏫', '🧑‍💼', '🦸', '🤖', '🦉'][Math.floor(Math.random() * 6)],
+                level: Math.floor(Math.random() * 20) + 1,
+                xp: Math.floor(Math.random() * 2000) + 500
+            };
+            
+            if (!this.socialData.friends) this.socialData.friends = [];
+            this.socialData.friends.push(newFriend);
+            this.saveSocialData();
+            this.displayFriends();
+            this.hideModal('add-friend-modal');
+            this.showToast('Friend added successfully!', 'success');
+            
+            // Clear inputs
+            if (usernameInput) usernameInput.value = '';
+            if (codeInput) codeInput.value = '';
+        }
+    }
+
+    closeAddFriendModal() {
+        this.hideModal('add-friend-modal');
+    }
+
+    filterLeaderboard(period) {
+        this.showLeaderboard(period);
+    }
+
+    generateProgressReport() {
+        this.generateProgressImage();
+    }
+
+    shareAchievement() {
+        const selector = document.getElementById('achievement-selector');
+        if (selector && selector.value) {
+            const achievement = this.socialData.achievements.find(a => a.id === selector.value);
+            if (achievement) {
+                const message = `🏆 I just unlocked "${achievement.title}" in VocabMaster! ${achievement.icon}
+
+${achievement.description}
+
+Join me in learning vocabulary! 📚✨`;
+
+                navigator.clipboard.writeText(message).then(() => {
+                    this.showToast('Achievement share text copied!', 'success');
+                }).catch(() => {
+                    this.showToast('Generated share text (copy manually)', 'info');
+                    console.log(message);
+                });
+            }
+        }
+    }
+
+    showCreateChallengeModal() {
+        this.showChallengeModal();
+    }
+
+    createChallenge() {
+        const nameInput = document.getElementById('challenge-name');
+        const typeSelect = document.getElementById('challenge-type');
+        const targetInput = document.getElementById('challenge-target');
+        const durationInput = document.getElementById('challenge-duration');
+
+        if (nameInput?.value.trim() && typeSelect?.value && targetInput?.value && durationInput?.value) {
+            const challenge = {
+                id: Date.now().toString(),
+                name: nameInput.value.trim(),
+                type: typeSelect.value,
+                target: parseInt(targetInput.value),
+                duration: parseInt(durationInput.value),
+                createdAt: new Date().toISOString(),
+                participants: [this.socialData.profile.username]
+            };
+
+            if (!this.socialData.challenges) this.socialData.challenges = [];
+            this.socialData.challenges.push(challenge);
+            this.saveSocialData();
+            this.hideModal('challenge-modal');
+            this.showToast('Challenge created successfully!', 'success');
+
+            // Clear form
+            nameInput.value = '';
+            targetInput.value = '';
+            durationInput.value = '7';
+        }
+    }
+
+    closeChallengeModal() {
+        this.hideModal('challenge-modal');
     }
 }
 
