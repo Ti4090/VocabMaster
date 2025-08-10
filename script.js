@@ -15,7 +15,7 @@ class VocabularyApp {
             lastPracticeDate: null
         };
         this.userPreferences = {
-            theme: 'default',
+            theme: 'white',
             dailyGoal: 10
         };
 

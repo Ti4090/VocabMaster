@@ -1743,12 +1743,27 @@ body {
     }
 }
 
-/* Theme System */
+/* Theme System - Default White Theme */
 :root {
+    --primary-color: #e2e8f0;
+    --primary-color-rgb: 226, 232, 240;
+    --secondary-color: #f1f5f9;
+    --background-color: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+    --text-color: #000000;
+    --card-background: rgba(255,255,255,0.95);
+    --border-color: #cbd5e1;
+    --input-background: white;
+    --button-primary: linear-gradient(45deg, #e2e8f0, #cbd5e1);
+    --button-secondary: linear-gradient(45deg, #f1f5f9, #e2e8f0);
+}
+
+/* Original Colorful Theme (now called "default") */
+[data-theme="default"] {
     --primary-color: #667eea;
+    --primary-color-rgb: 102, 126, 234;
     --secondary-color: #764ba2;
     --background-color: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-    --text-color: #2c3e50;
+    --text-color: #000000;
     --card-background: rgba(255,255,255,0.9);
     --border-color: #e0e0e0;
     --input-background: white;
@@ -1756,13 +1771,18 @@ body {
     --button-secondary: linear-gradient(45deg, #2196F3, #1976D2);
 }
 
-/* White Theme */
+/* Pure White Theme */
 [data-theme="white"] {
+    --primary-color: #f8f9fa;
+    --primary-color-rgb: 248, 249, 250;
+    --secondary-color: #ffffff;
     --background-color: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
-    --text-color: #2c3e50;
-    --card-background: rgba(255,255,255,0.95);
+    --text-color: #000000;
+    --card-background: rgba(255,255,255,0.98);
     --border-color: #dee2e6;
     --input-background: #ffffff;
+    --button-primary: linear-gradient(45deg, #f8f9fa, #e9ecef);
+    --button-secondary: linear-gradient(45deg, #ffffff, #f8f9fa);
 }
 
 /* Black Theme */
