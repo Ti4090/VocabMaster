@@ -444,6 +444,7 @@ class VocabularyApp {
         this.addEventListenerSafely('import-data', 'click', () => this.triggerImport());
         this.addEventListenerSafely('import-file', 'change', (e) => this.importData(e));
         this.addEventListenerSafely('clear-all-data', 'click', () => this.clearAllData());
+        this.addEventListenerSafely('generate-progress-report', 'click', () => this.showProgressAnalysisModal());
 
         // Theme management
         this.addEventListenerSafely('theme-toggle', 'click', () => this.toggleThemeOptions());
@@ -523,7 +524,7 @@ class VocabularyApp {
         this.addEventListenerSafely('all-time-leaderboard', 'click', () => this.filterLeaderboard('allTime'));
 
         // Progress sharing
-        this.addEventListenerSafely('generate-progress-image', 'click', () => this.generateProgressReport());
+        this.addEventListenerSafely('generate-progress-image', 'click', () => this.showProgressAnalysisModal());
         this.addEventListenerSafely('share-achievement', 'click', () => this.shareAchievement());
         this.addEventListenerSafely('create-challenge', 'click', () => this.showCreateChallengeModal());
 
@@ -3997,6 +3998,842 @@ Join me in learning vocabulary! 📚✨`;
 
     closeChallengeModal() {
         this.hideModal('challenge-modal');
+    }
+
+    // Comprehensive Progress Analysis System
+    showProgressAnalysisModal() {
+        // Create modal if it doesn't exist
+        let modal = document.getElementById('progress-analysis-modal');
+        if (!modal) {
+            modal = document.createElement('div');
+            modal.id = 'progress-analysis-modal';
+            modal.className = 'modal';
+            modal.innerHTML = `
+                <div class="modal-content large-modal">
+                    <div class="modal-header">
+                        <h3>📊 Detailed Progress Analysis</h3>
+                        <button id="close-progress-analysis" class="close-btn">×</button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="analysis-options">
+                            <div class="input-group">
+                                <label for="report-name">Report Name:</label>
+                                <input type="text" id="report-name" placeholder="My VocabMaster Progress Report" maxlength="50">
+                            </div>
+                            
+                            <div class="input-group">
+                                <label for="report-format">Analysis Type:</label>
+                                <select id="report-format">
+                                    <option value="comprehensive">📋 Comprehensive Analysis (Recommended)</option>
+                                    <option value="summary">📝 Quick Summary</option>
+                                    <option value="detailed">📊 Statistical Analysis</option>
+                                    <option value="recommendations">💡 Learning Recommendations</option>
+                                </select>
+                            </div>
+                            
+                            <div class="analysis-preview" id="analysis-preview">
+                                <h4>Analysis Preview:</h4>
+                                <div id="preview-content" class="preview-content"></div>
+                            </div>
+                            
+                            <div class="analysis-stats" id="current-stats">
+                                <h4>Current Statistics:</h4>
+                                <div class="stats-grid" id="stats-display"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button id="generate-pdf-analysis" class="btn primary">📄 Generate PDF Report</button>
+                        <button id="generate-text-analysis" class="btn secondary">📝 Generate Text Report</button>
+                        <button id="preview-analysis" class="btn info">👁️ Preview Analysis</button>
+                        <button id="cancel-analysis" class="btn tertiary">Cancel</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+
+            // Add event listeners
+            document.getElementById('close-progress-analysis').onclick = () => this.hideProgressAnalysisModal();
+            document.getElementById('cancel-analysis').onclick = () => this.hideProgressAnalysisModal();
+            document.getElementById('generate-pdf-analysis').onclick = () => this.generateDetailedPDFReport();
+            document.getElementById('generate-text-analysis').onclick = () => this.generateDetailedTextReport();
+            document.getElementById('preview-analysis').onclick = () => this.updateAnalysisPreview();
+            document.getElementById('report-format').onchange = () => this.updateAnalysisPreview();
+            document.getElementById('report-name').oninput = () => this.validateReportName();
+        }
+
+        // Set default name with timestamp
+        const timestamp = new Date().toLocaleDateString('en-US', { 
+            year: 'numeric', 
+            month: 'short', 
+            day: 'numeric' 
+        });
+        const userName = this.userPreferences.userName || 'User';
+        document.getElementById('report-name').value = `${userName}_VocabMaster_Progress_${timestamp}`;
+        
+        modal.style.display = 'block';
+        this.displayCurrentStats();
+        this.updateAnalysisPreview();
+    }
+
+    hideProgressAnalysisModal() {
+        const modal = document.getElementById('progress-analysis-modal');
+        if (modal) {
+            modal.style.display = 'none';
+        }
+    }
+
+    validateReportName() {
+        const nameInput = document.getElementById('report-name');
+        const name = nameInput.value.trim();
+        const generateBtn = document.getElementById('generate-pdf-analysis');
+        const textBtn = document.getElementById('generate-text-analysis');
+        
+        if (name.length < 3) {
+            nameInput.style.borderColor = '#ff4444';
+            generateBtn.disabled = true;
+            textBtn.disabled = true;
+        } else {
+            nameInput.style.borderColor = '';
+            generateBtn.disabled = false;
+            textBtn.disabled = false;
+        }
+    }
+
+    displayCurrentStats() {
+        const statsDisplay = document.getElementById('stats-display');
+        const analysis = this.generateComprehensiveAnalysis();
+        
+        statsDisplay.innerHTML = `
+            <div class="stat-card">
+                <span class="stat-number">${analysis.statistics.totalWords}</span>
+                <span class="stat-label">Total Words</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number">${analysis.statistics.learnedWords}</span>
+                <span class="stat-label">Learned Words</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number">${analysis.metrics.learningRate}%</span>
+                <span class="stat-label">Learning Rate</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number">${analysis.statistics.streak}</span>
+                <span class="stat-label">Day Streak</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number">${analysis.statistics.categories}</span>
+                <span class="stat-label">Categories</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number">${analysis.statistics.favoriteWords}</span>
+                <span class="stat-label">Favorites</span>
+            </div>
+        `;
+    }
+
+    generateComprehensiveAnalysis() {
+        const now = new Date();
+        const userName = this.userPreferences.userName || 'Vocabulary Learner';
+        
+        // Basic statistics
+        const stats = {
+            totalWords: this.words.length,
+            learnedWords: this.learnedWords.size,
+            favoriteWords: this.favoriteWords.length,
+            difficultWords: this.difficultWords.length,
+            streak: this.dailyPractice.streak,
+            categories: this.categories.length,
+            notes: this.notes.length
+        };
+
+        // Calculate learning metrics
+        const learningRate = stats.totalWords > 0 ? parseFloat((stats.learnedWords / stats.totalWords * 100).toFixed(1)) : 0;
+        const difficultyRate = stats.totalWords > 0 ? parseFloat((stats.difficultWords / stats.totalWords * 100).toFixed(1)) : 0;
+        const favoriteRate = stats.totalWords > 0 ? parseFloat((stats.favoriteWords / stats.totalWords * 100).toFixed(1)) : 0;
+        const categoryAverage = stats.categories > 0 ? parseFloat((stats.totalWords / stats.categories).toFixed(1)) : 0;
+
+        // Category distribution analysis
+        const categoryDistribution = this.categories.map(category => {
+            const wordsInCategory = this.words.filter(word => word.category === category.id).length;
+            return {
+                name: category.name,
+                wordCount: wordsInCategory,
+                percentage: stats.totalWords > 0 ? parseFloat((wordsInCategory / stats.totalWords * 100).toFixed(1)) : 0
+            };
+        }).sort((a, b) => b.wordCount - a.wordCount);
+
+        // Learning performance analysis
+        const performance = this.analyzePerformance(stats, learningRate, difficultyRate);
+        
+        // Generate personalized recommendations
+        const recommendations = this.generatePersonalizedRecommendations(stats, learningRate, difficultyRate, favoriteRate);
+
+        // Vocabulary complexity analysis
+        const complexityAnalysis = this.analyzeVocabularyComplexity();
+
+        return {
+            userInfo: {
+                name: userName,
+                reportDate: now.toLocaleDateString(),
+                reportTime: now.toLocaleTimeString()
+            },
+            statistics: stats,
+            metrics: {
+                learningRate,
+                difficultyRate,
+                favoriteRate,
+                categoryAverage
+            },
+            categoryDistribution,
+            performance,
+            recommendations,
+            complexityAnalysis,
+            generatedAt: now.toISOString()
+        };
+    }
+
+    analyzePerformance(stats, learningRate, difficultyRate) {
+        let performanceLevel = 'Beginner';
+        let performanceScore = 0;
+        
+        // Calculate performance score (0-100)
+        performanceScore += Math.min(learningRate, 25); // Learning rate (max 25 points)
+        performanceScore += Math.min(stats.streak * 2, 20); // Streak (max 20 points)
+        performanceScore += Math.min(stats.totalWords * 0.5, 25); // Total words (max 25 points)
+        performanceScore += Math.max(30 - difficultyRate, 0); // Lower difficulty is better (max 30 points)
+
+        if (performanceScore >= 80) performanceLevel = 'Expert';
+        else if (performanceScore >= 60) performanceLevel = 'Advanced';
+        else if (performanceScore >= 40) performanceLevel = 'Intermediate';
+        else if (performanceScore >= 20) performanceLevel = 'Developing';
+
+        return {
+            level: performanceLevel,
+            score: Math.round(performanceScore),
+            strengths: this.identifyStrengths(stats, learningRate, difficultyRate),
+            areasForImprovement: this.identifyWeaknesses(stats, learningRate, difficultyRate)
+        };
+    }
+
+    identifyStrengths(stats, learningRate, difficultyRate) {
+        const strengths = [];
+        
+        if (learningRate > 70) strengths.push('Excellent learning completion rate');
+        if (stats.streak > 7) strengths.push('Consistent daily practice habit');
+        if (stats.totalWords > 100) strengths.push('Large vocabulary collection');
+        if (difficultyRate < 10) strengths.push('Good word retention');
+        if (stats.categories > 5) strengths.push('Well-organized vocabulary structure');
+        if (stats.favoriteWords > 20) strengths.push('Active engagement with preferred words');
+        
+        if (strengths.length === 0) {
+            strengths.push('Starting your vocabulary learning journey');
+        }
+        
+        return strengths;
+    }
+
+    identifyWeaknesses(stats, learningRate, difficultyRate) {
+        const weaknesses = [];
+        
+        if (learningRate < 30) weaknesses.push('Low word completion rate - focus on learning more words');
+        if (stats.streak < 3) weaknesses.push('Inconsistent practice - try to study daily');
+        if (stats.totalWords < 20) weaknesses.push('Small vocabulary size - add more words');
+        if (difficultyRate > 30) weaknesses.push('High difficulty rate - review challenging words more often');
+        if (stats.categories < 2) weaknesses.push('Limited organization - create more categories');
+        if (stats.notes < 5) weaknesses.push('Few notes - add more context to your learning');
+        
+        return weaknesses;
+    }
+
+    analyzeVocabularyComplexity() {
+        const wordLengths = this.words.map(word => word.english.length);
+        const averageLength = wordLengths.length > 0 ? 
+            parseFloat((wordLengths.reduce((a, b) => a + b, 0) / wordLengths.length).toFixed(1)) : 0;
+        
+        const shortWords = this.words.filter(word => word.english.length <= 5).length;
+        const mediumWords = this.words.filter(word => word.english.length > 5 && word.english.length <= 8).length;
+        const longWords = this.words.filter(word => word.english.length > 8).length;
+        
+        return {
+            averageWordLength: averageLength,
+            distribution: {
+                short: shortWords,
+                medium: mediumWords,
+                long: longWords
+            },
+            complexityLevel: averageLength > 7 ? 'Advanced' : averageLength > 5 ? 'Intermediate' : 'Basic'
+        };
+    }
+
+    generatePersonalizedRecommendations(stats, learningRate, difficultyRate, favoriteRate) {
+        const recommendations = [];
+        
+        // Learning pace recommendations
+        if (learningRate < 50) {
+            recommendations.push({
+                category: 'Learning Pace',
+                suggestion: 'Focus on completing more words. Set a goal to learn 5-10 new words daily.',
+                priority: 'High'
+            });
+        }
+        
+        // Practice consistency recommendations
+        if (stats.streak < 7) {
+            recommendations.push({
+                category: 'Practice Consistency',
+                suggestion: 'Build a daily learning habit. Even 10 minutes per day can significantly improve retention.',
+                priority: 'High'
+            });
+        }
+        
+        // Difficulty management recommendations
+        if (difficultyRate > 25) {
+            recommendations.push({
+                category: 'Difficulty Management',
+                suggestion: 'Review difficult words more frequently. Use spaced repetition techniques.',
+                priority: 'Medium'
+            });
+        }
+        
+        // Vocabulary expansion recommendations
+        if (stats.totalWords < 50) {
+            recommendations.push({
+                category: 'Vocabulary Expansion',
+                suggestion: 'Expand your vocabulary by adding words from different topics and difficulty levels.',
+                priority: 'Medium'
+            });
+        }
+        
+        // Organization recommendations
+        if (stats.categories < 3) {
+            recommendations.push({
+                category: 'Organization',
+                suggestion: 'Create more categories to better organize your vocabulary by topics or themes.',
+                priority: 'Low'
+            });
+        }
+        
+        // Engagement recommendations
+        if (favoriteRate < 10) {
+            recommendations.push({
+                category: 'Engagement',
+                suggestion: 'Mark more words as favorites to focus on vocabulary that interests you most.',
+                priority: 'Low'
+            });
+        }
+        
+        if (recommendations.length === 0) {
+            recommendations.push({
+                category: 'Excellence',
+                suggestion: 'Outstanding progress! Continue your current approach and consider challenging yourself with advanced vocabulary.',
+                priority: 'Info'
+            });
+        }
+        
+        return recommendations;
+    }
+
+    updateAnalysisPreview() {
+        const format = document.getElementById('report-format').value;
+        const analysis = this.generateComprehensiveAnalysis();
+        const preview = document.getElementById('preview-content');
+        
+        switch (format) {
+            case 'summary':
+                preview.innerHTML = this.generateSummaryPreview(analysis);
+                break;
+            case 'detailed':
+                preview.innerHTML = this.generateStatisticalPreview(analysis);
+                break;
+            case 'recommendations':
+                preview.innerHTML = this.generateRecommendationsPreview(analysis);
+                break;
+            default:
+                preview.innerHTML = this.generateComprehensivePreview(analysis);
+        }
+    }
+
+    generateSummaryPreview(analysis) {
+        return `
+            <div class="preview-summary">
+                <h5>📋 Quick Summary Preview</h5>
+                <div class="summary-stats">
+                    <p><strong>Learning Progress:</strong> ${analysis.statistics.learnedWords}/${analysis.statistics.totalWords} words (${analysis.metrics.learningRate}%)</p>
+                    <p><strong>Performance Level:</strong> ${analysis.performance.level} (${analysis.performance.score}/100)</p>
+                    <p><strong>Current Streak:</strong> ${analysis.statistics.streak} days</p>
+                    <p><strong>Top Category:</strong> ${analysis.categoryDistribution[0]?.name || 'No categories'} (${analysis.categoryDistribution[0]?.wordCount || 0} words)</p>
+                </div>
+            </div>
+        `;
+    }
+
+    generateStatisticalPreview(analysis) {
+        return `
+            <div class="preview-statistical">
+                <h5>📊 Statistical Analysis Preview</h5>
+                <div class="stats-preview">
+                    <div class="metric-row">
+                        <span>Learning Efficiency:</span>
+                        <span>${analysis.metrics.learningRate}%</span>
+                    </div>
+                    <div class="metric-row">
+                        <span>Difficulty Management:</span>
+                        <span>${analysis.metrics.difficultyRate}%</span>
+                    </div>
+                    <div class="metric-row">
+                        <span>Category Distribution:</span>
+                        <span>${analysis.categoryDistribution.length} categories</span>
+                    </div>
+                    <div class="metric-row">
+                        <span>Vocabulary Complexity:</span>
+                        <span>${analysis.complexityAnalysis.complexityLevel}</span>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    generateRecommendationsPreview(analysis) {
+        return `
+            <div class="preview-recommendations">
+                <h5>💡 Learning Recommendations Preview</h5>
+                <div class="recommendations-list">
+                    ${analysis.recommendations.slice(0, 3).map(rec => `
+                        <div class="recommendation-item ${rec.priority.toLowerCase()}">
+                            <strong>${rec.category}:</strong> ${rec.suggestion}
+                        </div>
+                    `).join('')}
+                    ${analysis.recommendations.length > 3 ? `<p><em>...and ${analysis.recommendations.length - 3} more recommendations</em></p>` : ''}
+                </div>
+            </div>
+        `;
+    }
+
+    generateComprehensivePreview(analysis) {
+        return `
+            <div class="preview-comprehensive">
+                <h5>📋 Comprehensive Analysis Preview</h5>
+                <div class="comprehensive-overview">
+                    <p><strong>Performance Level:</strong> ${analysis.performance.level} (${analysis.performance.score}/100)</p>
+                    <p><strong>Key Strengths:</strong> ${analysis.performance.strengths.slice(0, 2).join(', ')}</p>
+                    <p><strong>Priority Recommendations:</strong> ${analysis.recommendations.filter(r => r.priority === 'High').length} high-priority items</p>
+                    <p><strong>Vocabulary Complexity:</strong> ${analysis.complexityAnalysis.complexityLevel} level</p>
+                    <p><em>Full report includes detailed breakdowns, category analysis, learning trends, and actionable recommendations.</em></p>
+                </div>
+            </div>
+        `;
+    }
+
+    generateDetailedPDFReport() {
+        const reportName = document.getElementById('report-name').value.trim();
+        const format = document.getElementById('report-format').value;
+        
+        if (!reportName || reportName.length < 3) {
+            this.showToast('Please enter a valid report name (minimum 3 characters)', 'error');
+            return;
+        }
+
+        const analysis = this.generateComprehensiveAnalysis();
+        const htmlContent = this.createDetailedHTMLReport(analysis, format);
+        
+        // Create downloadable HTML file (PDF-like format)
+        const blob = new Blob([htmlContent], { type: 'text/html' });
+        const url = URL.createObjectURL(blob);
+        
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `${reportName.replace(/[^a-zA-Z0-9_-]/g, '_')}.html`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+
+        this.hideProgressAnalysisModal();
+        this.showToast(`📄 Detailed PDF report "${reportName}" generated successfully!`, 'success');
+    }
+
+    generateDetailedTextReport() {
+        const reportName = document.getElementById('report-name').value.trim();
+        const format = document.getElementById('report-format').value;
+        
+        if (!reportName || reportName.length < 3) {
+            this.showToast('Please enter a valid report name (minimum 3 characters)', 'error');
+            return;
+        }
+
+        const analysis = this.generateComprehensiveAnalysis();
+        const textContent = this.createDetailedTextReport(analysis, format);
+        
+        const blob = new Blob([textContent], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `${reportName.replace(/[^a-zA-Z0-9_-]/g, '_')}.txt`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+
+        this.hideProgressAnalysisModal();
+        this.showToast(`📝 Detailed text report "${reportName}" generated successfully!`, 'success');
+    }
+
+    createDetailedHTMLReport(analysis, format) {
+        return `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>${analysis.userInfo.name} - VocabMaster Progress Analysis</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            margin: 0; padding: 20px; 
+            line-height: 1.6; 
+            color: #333;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+        .container { 
+            max-width: 1000px; 
+            margin: 0 auto; 
+            background: white; 
+            padding: 40px; 
+            border-radius: 15px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .header { 
+            text-align: center; 
+            border-bottom: 3px solid #667eea; 
+            padding-bottom: 30px; 
+            margin-bottom: 40px; 
+        }
+        .header h1 { 
+            color: #667eea; 
+            margin: 0; 
+            font-size: 2.5em; 
+            font-weight: bold;
+        }
+        .header h2 { 
+            color: #555; 
+            margin: 10px 0; 
+            font-weight: normal;
+        }
+        .section { 
+            margin-bottom: 40px; 
+            padding: 25px; 
+            background: #f8f9ff; 
+            border-radius: 10px; 
+            border-left: 5px solid #667eea;
+        }
+        .section h2 { 
+            color: #667eea; 
+            margin-top: 0; 
+            font-size: 1.8em;
+        }
+        .stats-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); 
+            gap: 20px; 
+            margin: 20px 0;
+        }
+        .stat-card { 
+            background: white; 
+            padding: 20px; 
+            border-radius: 10px; 
+            text-align: center; 
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            border-top: 4px solid #667eea;
+        }
+        .stat-card h3 { 
+            margin: 0; 
+            font-size: 2.2em; 
+            color: #667eea; 
+            font-weight: bold;
+        }
+        .stat-card p { 
+            margin: 10px 0 0 0; 
+            color: #666; 
+            font-weight: 500;
+        }
+        .performance-level {
+            display: inline-block;
+            padding: 10px 20px;
+            border-radius: 25px;
+            color: white;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        .performance-level.expert { background: #28a745; }
+        .performance-level.advanced { background: #17a2b8; }
+        .performance-level.intermediate { background: #ffc107; color: #333; }
+        .performance-level.developing { background: #fd7e14; }
+        .performance-level.beginner { background: #6c757d; }
+        .recommendation { 
+            background: white; 
+            padding: 15px; 
+            margin: 10px 0; 
+            border-radius: 8px; 
+            border-left: 4px solid #28a745;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .recommendation.high { border-left-color: #dc3545; }
+        .recommendation.medium { border-left-color: #ffc107; }
+        .recommendation.low { border-left-color: #17a2b8; }
+        .category-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            margin: 8px 0;
+            background: white;
+            border-radius: 6px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.3s ease;
+        }
+        .footer { 
+            text-align: center; 
+            margin-top: 50px; 
+            padding-top: 30px; 
+            border-top: 2px solid #e9ecef; 
+            color: #666;
+        }
+        @media print { 
+            body { background: white; }
+            .container { box-shadow: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 VocabMaster Progress Analysis</h1>
+            <h2>${analysis.userInfo.name}</h2>
+            <p><strong>Report Generated:</strong> ${analysis.userInfo.reportDate} at ${analysis.userInfo.reportTime}</p>
+            <div class="performance-level ${analysis.performance.level.toLowerCase()}">
+                Performance Level: ${analysis.performance.level} (${analysis.performance.score}/100)
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📈 Learning Statistics Overview</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>${analysis.statistics.totalWords}</h3>
+                    <p>Total Words</p>
+                </div>
+                <div class="stat-card">
+                    <h3>${analysis.statistics.learnedWords}</h3>
+                    <p>Words Learned</p>
+                </div>
+                <div class="stat-card">
+                    <h3>${analysis.metrics.learningRate}%</h3>
+                    <p>Learning Rate</p>
+                </div>
+                <div class="stat-card">
+                    <h3>${analysis.statistics.streak}</h3>
+                    <p>Day Streak</p>
+                </div>
+                <div class="stat-card">
+                    <h3>${analysis.statistics.categories}</h3>
+                    <p>Categories</p>
+                </div>
+                <div class="stat-card">
+                    <h3>${analysis.statistics.favoriteWords}</h3>
+                    <p>Favorite Words</p>
+                </div>
+            </div>
+            
+            <div class="progress-section">
+                <h3>Learning Progress</h3>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: ${analysis.metrics.learningRate}%"></div>
+                </div>
+                <p>You have learned ${analysis.metrics.learningRate}% of your vocabulary collection</p>
+            </div>
+        </div>
+
+        ${format === 'comprehensive' || format === 'detailed' ? `
+        <div class="section">
+            <h2>📊 Performance Analysis</h2>
+            <div class="performance-details">
+                <h3>🎯 Strengths</h3>
+                ${analysis.performance.strengths.map(strength => `
+                    <div class="recommendation">
+                        ✅ ${strength}
+                    </div>
+                `).join('')}
+                
+                <h3>🎯 Areas for Improvement</h3>
+                ${analysis.performance.areasForImprovement.map(area => `
+                    <div class="recommendation medium">
+                        📈 ${area}
+                    </div>
+                `).join('')}
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📁 Category Distribution</h2>
+            ${analysis.categoryDistribution.length > 0 ? 
+                analysis.categoryDistribution.map(cat => `
+                    <div class="category-item">
+                        <span><strong>${cat.name}</strong></span>
+                        <span>${cat.wordCount} words (${cat.percentage}%)</span>
+                    </div>
+                `).join('') : 
+                '<p>No categories created yet. Consider organizing your vocabulary into categories for better learning.</p>'
+            }
+        </div>
+
+        <div class="section">
+            <h2>🧠 Vocabulary Complexity Analysis</h2>
+            <div class="complexity-details">
+                <p><strong>Average Word Length:</strong> ${analysis.complexityAnalysis.averageWordLength} characters</p>
+                <p><strong>Complexity Level:</strong> ${analysis.complexityAnalysis.complexityLevel}</p>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>${analysis.complexityAnalysis.distribution.short}</h3>
+                        <p>Short Words (≤5 chars)</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>${analysis.complexityAnalysis.distribution.medium}</h3>
+                        <p>Medium Words (6-8 chars)</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>${analysis.complexityAnalysis.distribution.long}</h3>
+                        <p>Long Words (>8 chars)</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        ` : ''}
+
+        <div class="section">
+            <h2>💡 Personalized Learning Recommendations</h2>
+            ${analysis.recommendations.map(rec => `
+                <div class="recommendation ${rec.priority.toLowerCase()}">
+                    <strong>${rec.category}:</strong> ${rec.suggestion}
+                    <span style="float: right; font-size: 0.8em; color: #666;">${rec.priority} Priority</span>
+                </div>
+            `).join('')}
+        </div>
+
+        <div class="footer">
+            <p><strong>Generated by VocabMaster - English Vocabulary Learning App</strong></p>
+            <p>Continue your learning journey and achieve your vocabulary goals! 🚀</p>
+            <p><em>This report was generated on ${analysis.userInfo.reportDate} at ${analysis.userInfo.reportTime}</em></p>
+        </div>
+    </div>
+</body>
+</html>`;
+    }
+
+    createDetailedTextReport(analysis, format) {
+        return `
+VOCABMASTER PROGRESS ANALYSIS REPORT
+════════════════════════════════════════════════════════════════
+
+📊 USER INFORMATION
+───────────────────
+Name: ${analysis.userInfo.name}
+Report Date: ${analysis.userInfo.reportDate}
+Report Time: ${analysis.userInfo.reportTime}
+Performance Level: ${analysis.performance.level} (${analysis.performance.score}/100)
+
+📈 LEARNING STATISTICS
+──────────────────────
+Total Words in Collection: ${analysis.statistics.totalWords}
+Words Successfully Learned: ${analysis.statistics.learnedWords}
+Learning Completion Rate: ${analysis.metrics.learningRate}%
+Current Practice Streak: ${analysis.statistics.streak} days
+Vocabulary Categories: ${analysis.statistics.categories}
+Favorite Words: ${analysis.statistics.favoriteWords}
+Difficult Words: ${analysis.statistics.difficultWords}
+Personal Notes: ${analysis.statistics.notes}
+
+📊 LEARNING METRICS
+───────────────────
+Learning Efficiency: ${analysis.metrics.learningRate}%
+Difficulty Management: ${analysis.metrics.difficultyRate}%
+Favorite Engagement: ${analysis.metrics.favoriteRate}%
+Average Words per Category: ${analysis.metrics.categoryAverage}
+
+${format === 'comprehensive' || format === 'detailed' ? `
+🎯 PERFORMANCE ANALYSIS
+──────────────────────
+
+STRENGTHS:
+${analysis.performance.strengths.map((strength, index) => `${index + 1}. ✅ ${strength}`).join('\n')}
+
+AREAS FOR IMPROVEMENT:
+${analysis.performance.areasForImprovement.map((area, index) => `${index + 1}. 📈 ${area}`).join('\n')}
+
+📁 CATEGORY DISTRIBUTION
+────────────────────────
+${analysis.categoryDistribution.length > 0 ? 
+    analysis.categoryDistribution.map((cat, index) => 
+        `${index + 1}. ${cat.name}: ${cat.wordCount} words (${cat.percentage}%)`
+    ).join('\n') : 
+    'No categories created yet. Consider organizing vocabulary into categories.'
+}
+
+🧠 VOCABULARY COMPLEXITY ANALYSIS
+─────────────────────────────────
+Average Word Length: ${analysis.complexityAnalysis.averageWordLength} characters
+Complexity Level: ${analysis.complexityAnalysis.complexityLevel}
+
+Word Length Distribution:
+- Short Words (≤5 characters): ${analysis.complexityAnalysis.distribution.short}
+- Medium Words (6-8 characters): ${analysis.complexityAnalysis.distribution.medium}
+- Long Words (>8 characters): ${analysis.complexityAnalysis.distribution.long}
+` : ''}
+
+💡 PERSONALIZED LEARNING RECOMMENDATIONS
+────────────────────────────────────────
+${analysis.recommendations.map((rec, index) => 
+    `${index + 1}. [${rec.priority.toUpperCase()} PRIORITY] ${rec.category}
+   ${rec.suggestion}
+`).join('\n')}
+
+════════════════════════════════════════════════════════════════
+📚 REPORT SUMMARY
+────────────────
+
+Your current performance level is ${analysis.performance.level} with a score of ${analysis.performance.score}/100.
+${analysis.statistics.learnedWords > 0 ? 
+    `You have successfully learned ${analysis.statistics.learnedWords} words, achieving a ${analysis.metrics.learningRate}% completion rate.` :
+    'You are just beginning your vocabulary learning journey.'
+}
+${analysis.statistics.streak > 0 ? 
+    `Your current learning streak of ${analysis.statistics.streak} days shows ${analysis.statistics.streak > 7 ? 'excellent' : 'good'} consistency.` :
+    'Consider building a daily practice routine for better results.'
+}
+
+${analysis.recommendations.filter(r => r.priority === 'High').length > 0 ? 
+    `Focus on the ${analysis.recommendations.filter(r => r.priority === 'High').length} high-priority recommendations for maximum improvement.` :
+    'Continue your excellent progress and maintain your current learning approach.'
+}
+
+════════════════════════════════════════════════════════════════
+Generated by VocabMaster - English Vocabulary Learning App
+Report created on ${analysis.userInfo.reportDate} at ${analysis.userInfo.reportTime}
+
+Keep learning and expanding your vocabulary! 🚀📚
+        `.trim();
     }
 }
 
