@@ -23,6 +23,9 @@ Recent User Requests (January 2025):
 - Added Turkish definition field to word creation form for bilingual support (January 10, 2025)
 - Fixed theme selector display with improved visual theme preview system (January 10, 2025)
 - Enhanced black theme styling to ensure proper visibility across all components (January 10, 2025)
+- Added complete Rose Pink theme with proper styling (January 10, 2025)
+- Fixed all theme definitions to ensure consistent article/component visibility across all 8 themes (January 10, 2025)
+- Comprehensive theme overhaul: white, black, green, orange, red, blue, pink, and default themes now fully support all UI components (January 10, 2025)
 
 ## System Architecture
 
