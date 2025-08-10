@@ -4120,6 +4120,31 @@ input[type="text"], input[type="search"], textarea, select {
     color: #000000 !important;
 }
 
+/* Black theme data management text colors */
+[data-theme="black"] .data-section h3,
+[data-theme="black"] .data-section p,
+[data-theme="black"] .data-stats h3,
+[data-theme="black"] .stat-label {
+    color: #FFFFFF !important;
+}
+
+[data-theme="black"] .stat-number {
+    color: #FFFFFF !important;
+    font-weight: 700 !important;
+}
+
+[data-theme="black"] .warning {
+    color: #FFCCCC !important;
+}
+
+/* Ensure all text in containers is white in black theme */
+[data-theme="black"] .container h3,
+[data-theme="black"] .container p:not(.warning),
+[data-theme="black"] .stat-card .stat-label,
+[data-theme="black"] .stat-card .stat-number {
+    color: #FFFFFF !important;
+}
+
 .app-title {
     background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
     -webkit-background-clip: text;
