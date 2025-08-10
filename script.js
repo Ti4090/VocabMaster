@@ -1682,6 +1682,8 @@ class VocabularyApp {
     }
 
     saveWordWithImage(english, turkish, partOfSpeech, level, isPhrasalVerb, definition, synonyms, antonyms, examples, category, imageUrl) {
+        const turkishDefinition = document.getElementById('new-turkish-definition').value.trim();
+        
         // Create word object
         const word = {
             id: Date.now().toString(),
@@ -1691,6 +1693,7 @@ class VocabularyApp {
             level: level,
             isPhrasalVerb: isPhrasalVerb,
             definition: definition,
+            turkishDefinition: turkishDefinition,
             synonyms: synonyms ? synonyms.split(',').map(s => s.trim()).filter(s => s) : [],
             antonyms: antonyms ? antonyms.split(',').map(s => s.trim()).filter(s => s) : [],
             examples: examples ? examples.split('\n').filter(ex => ex.trim()) : [],
@@ -1724,6 +1727,11 @@ class VocabularyApp {
         if (form) {
             form.reset();
             document.getElementById('image-preview').innerHTML = '';
+            // Clear Turkish definition field
+            const turkishDefField = document.getElementById('new-turkish-definition');
+            if (turkishDefField) {
+                turkishDefField.value = '';
+            }
         }
     }
 

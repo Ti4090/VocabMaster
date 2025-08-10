@@ -20,6 +20,9 @@ Recent User Requests (January 2025):
 - Removal of voice recognition and personalize quiz features (January 10, 2025)
 - Addition of comprehensive quiz functionality to favorite words practice (January 10, 2025)
 - Implementation of detailed progress analysis system with PDF-like report generation (January 10, 2025)
+- Added Turkish definition field to word creation form for bilingual support (January 10, 2025)
+- Fixed theme selector display with improved visual theme preview system (January 10, 2025)
+- Enhanced black theme styling to ensure proper visibility across all components (January 10, 2025)
 
 ## System Architecture
 

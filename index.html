@@ -41,14 +41,39 @@
     <div class="theme-selector">
         <button id="theme-toggle" class="theme-toggle">🎨</button>
         <div id="theme-options" class="theme-options" style="display: none;">
-            <button class="theme-option" data-theme="white">White</button>
-            <button class="theme-option" data-theme="default">Colorful</button>
-            <button class="theme-option" data-theme="black">Black</button>
-            <button class="theme-option" data-theme="green">Green</button>
-            <button class="theme-option" data-theme="orange">Orange</button>
-            <button class="theme-option" data-theme="red">Red</button>
-            <button class="theme-option" data-theme="blue">Blue</button>
-            <button class="theme-option" data-theme="pink">Pink</button>
+            <div class="theme-options-header">
+                <h5>Choose Theme</h5>
+            </div>
+            <div class="theme-grid">
+                <button class="theme-option" data-theme="white">
+                    <span class="theme-color white-preview"></span>
+                    <span class="theme-name">Clean White</span>
+                </button>
+                <button class="theme-option" data-theme="default">
+                    <span class="theme-color default-preview"></span>
+                    <span class="theme-name">Colorful</span>
+                </button>
+                <button class="theme-option" data-theme="black">
+                    <span class="theme-color black-preview"></span>
+                    <span class="theme-name">Elegant Black</span>
+                </button>
+                <button class="theme-option" data-theme="green">
+                    <span class="theme-color green-preview"></span>
+                    <span class="theme-name">Nature Green</span>
+                </button>
+                <button class="theme-option" data-theme="orange">
+                    <span class="theme-color orange-preview"></span>
+                    <span class="theme-name">Sunset Orange</span>
+                </button>
+                <button class="theme-option" data-theme="red">
+                    <span class="theme-color red-preview"></span>
+                    <span class="theme-name">Passion Red</span>
+                </button>
+                <button class="theme-option" data-theme="blue">
+                    <span class="theme-color blue-preview"></span>
+                    <span class="theme-name">Ocean Blue</span>
+                </button>
+            </div>
             <div class="theme-customization">
                 <h5>Personalize Your Experience</h5>
                 <input type="text" id="user-name" placeholder="Enter your name" maxlength="20">
@@ -468,8 +493,13 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="new-definition">Definition</label>
-                    <textarea id="new-definition" rows="3" placeholder="Brief definition of the word"></textarea>
+                    <label for="new-definition">English Definition</label>
+                    <textarea id="new-definition" rows="3" placeholder="Brief definition of the word in English"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="new-turkish-definition">Turkish Definition</label>
+                    <textarea id="new-turkish-definition" rows="3" placeholder="Kelimenin Türkçe tanımı"></textarea>
                 </div>
 
                 <div class="form-group">
