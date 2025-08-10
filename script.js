@@ -1093,7 +1093,46 @@ class VocabularyApp {
         document.getElementById('word-title').textContent = word.english;
         document.getElementById('word-turkish').textContent = word.turkish;
         document.getElementById('word-part-of-speech').textContent = word.partOfSpeech || 'Not specified';
+        
+        // Show/hide level
+        const levelContainer = document.getElementById('word-level-container');
+        const levelElement = document.getElementById('word-level');
+        if (word.level) {
+            levelElement.textContent = word.level;
+            levelContainer.style.display = 'block';
+        } else {
+            levelContainer.style.display = 'none';
+        }
+
+        // Show/hide phrasal verb indicator
+        const phrasalContainer = document.getElementById('word-phrasal-container');
+        if (word.isPhrasalVerb) {
+            phrasalContainer.style.display = 'block';
+        } else {
+            phrasalContainer.style.display = 'none';
+        }
+
         document.getElementById('word-definition').textContent = word.definition || 'No definition provided';
+
+        // Show/hide synonyms
+        const synonymsContainer = document.getElementById('word-synonyms-container');
+        const synonymsElement = document.getElementById('word-synonyms');
+        if (word.synonyms && word.synonyms.length > 0) {
+            synonymsElement.textContent = word.synonyms.join(', ');
+            synonymsContainer.style.display = 'block';
+        } else {
+            synonymsContainer.style.display = 'none';
+        }
+
+        // Show/hide antonyms
+        const antonymsContainer = document.getElementById('word-antonyms-container');
+        const antonymsElement = document.getElementById('word-antonyms');
+        if (word.antonyms && word.antonyms.length > 0) {
+            antonymsElement.textContent = word.antonyms.join(', ');
+            antonymsContainer.style.display = 'block';
+        } else {
+            antonymsContainer.style.display = 'none';
+        }
 
         // Display examples
         const examplesContainer = document.getElementById('word-examples');
@@ -1213,10 +1252,14 @@ class VocabularyApp {
         const english = document.getElementById('new-english').value.trim();
         const turkish = document.getElementById('new-turkish').value.trim();
         const partOfSpeech = document.getElementById('new-part-of-speech').value;
+        const level = document.getElementById('new-level').value;
+        const isPhrasalVerb = document.getElementById('new-phrasal-verb').checked;
         const definition = document.getElementById('new-definition').value.trim();
+        const synonyms = document.getElementById('new-synonyms').value.trim();
+        const antonyms = document.getElementById('new-antonyms').value.trim();
         const examples = document.getElementById('new-examples').value.trim();
         const category = document.getElementById('new-category').value || 'general';
-        const image = document.getElementById('new-image').value.trim();
+        const imageFile = document.getElementById('new-image').files[0];
 
         // Validation
         if (!english) {
@@ -1239,16 +1282,35 @@ class VocabularyApp {
             return;
         }
 
+        // Handle image upload
+        let imageUrl = '';
+        if (imageFile) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                imageUrl = e.target.result;
+                this.saveWordWithImage(english, turkish, partOfSpeech, level, isPhrasalVerb, definition, synonyms, antonyms, examples, category, imageUrl);
+            };
+            reader.readAsDataURL(imageFile);
+        } else {
+            this.saveWordWithImage(english, turkish, partOfSpeech, level, isPhrasalVerb, definition, synonyms, antonyms, examples, category, imageUrl);
+        }
+    }
+
+    saveWordWithImage(english, turkish, partOfSpeech, level, isPhrasalVerb, definition, synonyms, antonyms, examples, category, imageUrl) {
         // Create word object
         const word = {
             id: Date.now().toString(),
             english: english,
             turkish: turkish,
             partOfSpeech: partOfSpeech,
+            level: level,
+            isPhrasalVerb: isPhrasalVerb,
             definition: definition,
+            synonyms: synonyms ? synonyms.split(',').map(s => s.trim()).filter(s => s) : [],
+            antonyms: antonyms ? antonyms.split(',').map(s => s.trim()).filter(s => s) : [],
             examples: examples ? examples.split('\n').filter(ex => ex.trim()) : [],
             category: category,
-            image: image,
+            image: imageUrl,
             dateAdded: new Date().toISOString()
         };
 
@@ -1281,11 +1343,15 @@ class VocabularyApp {
     }
 
     previewImage() {
-        const imageUrl = document.getElementById('new-image').value.trim();
+        const fileInput = document.getElementById('new-image');
         const preview = document.getElementById('image-preview');
         
-        if (imageUrl) {
-            preview.innerHTML = `<img src="${imageUrl}" alt="Preview" onerror="this.style.display='none'">`;
+        if (fileInput.files && fileInput.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                preview.innerHTML = `<img src="${e.target.result}" alt="Preview" style="max-width: 200px; max-height: 200px; border-radius: 8px;">`;
+            };
+            reader.readAsDataURL(fileInput.files[0]);
         } else {
             preview.innerHTML = '';
         }
@@ -1735,6 +1801,197 @@ class VocabularyApp {
                 container.removeChild(toast);
             }
         }, 3000);
+    }
+
+    // Enhanced Quiz Functions
+    startQuizMode() {
+        if (this.words.length < 5) {
+            this.showToast('You need at least 5 words to start quiz mode', 'warning');
+            return;
+        }
+        this.showQuizSelection();
+    }
+
+    showQuizSelection() {
+        document.getElementById('word-selection-phase').style.display = 'block';
+        document.getElementById('quiz-phase').style.display = 'none';
+        document.getElementById('quiz-results').style.display = 'none';
+        document.getElementById('word-display').style.display = 'none';
+        document.getElementById('quiz-selection').style.display = 'block';
+        document.getElementById('repeat-selection').style.display = 'none';
+    }
+
+    selectRandomWords() {
+        const availableWords = [...this.words];
+        this.selectedQuizWords = [];
+        
+        for (let i = 0; i < Math.min(5, availableWords.length); i++) {
+            const randomIndex = Math.floor(Math.random() * availableWords.length);
+            this.selectedQuizWords.push(availableWords.splice(randomIndex, 1)[0]);
+        }
+
+        this.showToast(`Selected ${this.selectedQuizWords.length} random words`, 'success');
+        this.startQuiz();
+    }
+
+    showManualSelection() {
+        document.getElementById('manual-selection-area').style.display = 'block';
+        this.displayWordSelection();
+    }
+
+    displayWordSelection() {
+        const grid = document.getElementById('word-selection-grid');
+        grid.innerHTML = '';
+        this.selectedQuizWords = [];
+
+        this.words.forEach(word => {
+            const wordItem = document.createElement('div');
+            wordItem.className = 'word-selection-item';
+            wordItem.innerHTML = `
+                <input type="checkbox" id="word-${word.id}" onchange="app.toggleWordSelection('${word.id}')">
+                <label for="word-${word.id}">
+                    <strong>${word.english}</strong>
+                    <span>${word.turkish}</span>
+                </label>
+            `;
+            grid.appendChild(wordItem);
+        });
+
+        this.updateSelectionCount();
+    }
+
+    toggleWordSelection(wordId) {
+        const checkbox = document.getElementById(`word-${wordId}`);
+        const wordItem = checkbox.closest('.word-selection-item');
+        
+        if (checkbox.checked) {
+            if (this.selectedQuizWords.length >= 10) {
+                checkbox.checked = false;
+                this.showToast('Maximum 10 words can be selected', 'warning');
+                return;
+            }
+            const word = this.words.find(w => w.id === wordId);
+            this.selectedQuizWords.push(word);
+            wordItem.classList.add('selected');
+        } else {
+            this.selectedQuizWords = this.selectedQuizWords.filter(w => w.id !== wordId);
+            wordItem.classList.remove('selected');
+        }
+
+        this.updateSelectionCount();
+    }
+
+    updateSelectionCount() {
+        const countElement = document.getElementById('selected-count');
+        const startButton = document.getElementById('start-quiz');
+        
+        countElement.textContent = this.selectedQuizWords.length;
+        startButton.disabled = this.selectedQuizWords.length < 1;
+    }
+
+    startQuizFromSelection() {
+        if (this.selectedQuizWords.length === 0) {
+            this.showToast('Please select at least one word', 'warning');
+            return;
+        }
+        this.startQuiz();
+    }
+
+    // Specialized Practice Modes
+    startLearnedWordsPractice() {
+        const learnedWords = this.words.filter(word => this.learnedWords.has(word.id));
+        if (learnedWords.length === 0) {
+            this.showToast('No learned words found. Mark some words as learned first!', 'warning');
+            return;
+        }
+        this.selectedQuizWords = learnedWords.slice(0, 10);
+        this.startWordDisplay();
+    }
+
+    startDifficultWordsPractice() {
+        const difficultWords = this.words.filter(word => this.difficultWords.includes(word.id));
+        if (difficultWords.length === 0) {
+            this.showToast('No difficult words found. Mark some words as difficult first!', 'warning');
+            return;
+        }
+        this.selectedQuizWords = difficultWords.slice(0, 10);
+        this.startQuiz();
+    }
+
+    startFavoriteWordsPractice() {
+        const favoriteWords = this.words.filter(word => this.favoriteWords.includes(word.id));
+        if (favoriteWords.length === 0) {
+            this.showToast('No favorite words found. Mark some words as favorites first!', 'warning');
+            return;
+        }
+        this.selectedQuizWords = favoriteWords.slice(0, 10);
+        this.startWordDisplay();
+    }
+
+    showRepeatPractice() {
+        document.getElementById('repeat-selection').style.display = 'block';
+        document.getElementById('quiz-selection').style.display = 'none';
+    }
+
+    startRepeatAll() {
+        this.selectedQuizWords = [...this.words];
+        this.startWordDisplay();
+    }
+
+    startRepeatNumber() {
+        const count = parseInt(document.getElementById('repeat-word-count').value);
+        if (!count || count < 1) {
+            this.showToast('Please enter a valid number', 'warning');
+            return;
+        }
+        
+        const shuffled = [...this.words].sort(() => Math.random() - 0.5);
+        this.selectedQuizWords = shuffled.slice(0, Math.min(count, this.words.length));
+        this.startWordDisplay();
+    }
+
+    startListeningPractice() {
+        if (this.words.length === 0) {
+            this.showToast('No words available for listening practice', 'warning');
+            return;
+        }
+        this.selectedQuizWords = [...this.words].sort(() => Math.random() - 0.5).slice(0, 10);
+        this.currentQuizStep = 0;
+        this.quizPhase = 'audio';
+        this.startQuiz();
+    }
+
+    startTranslationPractice() {
+        if (this.words.length === 0) {
+            this.showToast('No words available for translation practice', 'warning');
+            return;
+        }
+        this.selectedQuizWords = [...this.words].sort(() => Math.random() - 0.5).slice(0, 10);
+        this.currentQuizStep = 0;
+        this.quizPhase = 'turkish-to-english';
+        this.startQuiz();
+    }
+
+    startReverseTranslationPractice() {
+        if (this.words.length === 0) {
+            this.showToast('No words available for reverse translation practice', 'warning');
+            return;
+        }
+        this.selectedQuizWords = [...this.words].sort(() => Math.random() - 0.5).slice(0, 10);
+        this.currentQuizStep = 0;
+        this.quizPhase = 'english-to-turkish';
+        this.startQuiz();
+    }
+
+    startWritingPractice() {
+        if (this.words.length === 0) {
+            this.showToast('No words available for writing practice', 'warning');
+            return;
+        }
+        this.selectedQuizWords = [...this.words].sort(() => Math.random() - 0.5).slice(0, 10);
+        this.currentQuizStep = 0;
+        this.quizPhase = 'writing';
+        this.startQuiz();
     }
 
     // Utility Methods

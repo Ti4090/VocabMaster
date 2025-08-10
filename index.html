@@ -299,9 +299,25 @@
                         <strong>Part of Speech:</strong>
                         <p id="word-part-of-speech"></p>
                     </div>
+                    <div id="word-level-container">
+                        <strong>Level:</strong>
+                        <p id="word-level"></p>
+                    </div>
+                    <div id="word-phrasal-container" style="display: none;">
+                        <strong>Phrasal Verb:</strong>
+                        <p id="word-phrasal">Yes</p>
+                    </div>
                     <div>
                         <strong>Definition:</strong>
                         <p id="word-definition"></p>
+                    </div>
+                    <div id="word-synonyms-container" style="display: none;">
+                        <strong>Synonyms:</strong>
+                        <p id="word-synonyms"></p>
+                    </div>
+                    <div id="word-antonyms-container" style="display: none;">
+                        <strong>Antonyms:</strong>
+                        <p id="word-antonyms"></p>
                     </div>
                     <div>
                         <strong>Examples:</strong>
@@ -383,8 +399,39 @@
                 </div>
 
                 <div class="form-group">
+                    <label for="new-level">Level</label>
+                    <select id="new-level">
+                        <option value="">Select Level</option>
+                        <option value="A1">A1 - Beginner</option>
+                        <option value="A2">A2 - Elementary</option>
+                        <option value="B1">B1 - Intermediate</option>
+                        <option value="B2">B2 - Upper Intermediate</option>
+                        <option value="C1">C1 - Advanced</option>
+                        <option value="C2">C2 - Proficiency</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="checkbox-container">
+                        <input type="checkbox" id="new-phrasal-verb">
+                        <span class="checkmark-box"></span>
+                        This is a phrasal verb
+                    </label>
+                </div>
+
+                <div class="form-group">
                     <label for="new-definition">Definition</label>
                     <textarea id="new-definition" rows="3" placeholder="Brief definition of the word"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="new-synonyms">Synonyms (comma separated)</label>
+                    <input type="text" id="new-synonyms" placeholder="similar, alike, equivalent">
+                </div>
+
+                <div class="form-group">
+                    <label for="new-antonyms">Antonyms (comma separated)</label>
+                    <input type="text" id="new-antonyms" placeholder="different, opposite, contrary">
                 </div>
 
                 <div class="form-group">
@@ -400,8 +447,8 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="new-image">Image URL (Optional)</label>
-                    <input type="url" id="new-image" placeholder="https://example.com/image.jpg">
+                    <label for="new-image">Upload Image</label>
+                    <input type="file" id="new-image" accept="image/*">
                     <div id="image-preview"></div>
                 </div>
 
