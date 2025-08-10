@@ -2001,36 +2001,12 @@ class VocabularyApp {
     }
 
     // Enhanced Quiz Functions
-    startQuizMode() {
-        if (this.words.length < 5) {
-            this.showToast('You need at least 5 words to start quiz mode', 'warning');
-            return;
-        }
-        this.showQuizSelection();
-    }
 
-    showQuizSelection() {
-        document.getElementById('word-selection-phase').style.display = 'block';
-        document.getElementById('quiz-phase').style.display = 'none';
-        document.getElementById('quiz-results').style.display = 'none';
-        document.getElementById('word-display').style.display = 'none';
-        document.getElementById('quiz-selection').style.display = 'block';
-        document.getElementById('repeat-selection').style.display = 'none';
-    }
 
-    selectRandomWords() {
-        const availableWords = [...this.words];
-        this.selectedQuizWords = [];
-        
-        for (let i = 0; i < Math.min(5, availableWords.length); i++) {
-            const randomIndex = Math.floor(Math.random() * availableWords.length);
-            this.selectedQuizWords.push(availableWords.splice(randomIndex, 1)[0]);
-        }
 
-        this.showToast(`Selected ${this.selectedQuizWords.length} random words`, 'success');
-        this.startQuiz();
-    }
 
+
+    // Manual word selection for comprehensive quiz
     showManualSelection() {
         document.getElementById('manual-selection-area').style.display = 'block';
         this.displayWordSelection();
@@ -2086,13 +2062,7 @@ class VocabularyApp {
         startButton.disabled = this.selectedQuizWords.length < 1;
     }
 
-    startQuizFromSelection() {
-        if (this.selectedQuizWords.length === 0) {
-            this.showToast('Please select at least one word', 'warning');
-            return;
-        }
-        this.startQuiz();
-    }
+
 
     // Specialized Practice Modes
     startLearnedWordsPractice() {
