@@ -3676,7 +3676,7 @@ input:focus, select:focus, textarea:focus {
 }
 
 .container:hover {
-    transform: translateY(-2px);
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.15);
 }
 
 /* Simplified button effects */
@@ -3699,7 +3699,6 @@ input:focus, select:focus, textarea:focus {
     }
     
     .word-item:hover, .category-card:hover, .mode-btn:hover {
-        transform: none;
         box-shadow: 0 4px 12px rgba(0,0,0,0.1);
     }
     
@@ -3750,7 +3749,6 @@ input:focus, select:focus, textarea:focus {
 }
 
 .main-btn:hover, .action-btn:hover {
-    transform: translateY(-2px);
     box-shadow: 0 6px 20px rgba(0,0,0,0.3);
 }
 
@@ -3776,12 +3774,12 @@ input:focus, select:focus, textarea:focus {
     right: 0;
     height: 3px;
     background: var(--primary-color);
-    transform: scaleX(0);
-    transition: transform 0.2s ease;
+    opacity: 0;
+    transition: opacity 0.2s ease;
 }
 
 .word-item:hover::before, .category-card:hover::before {
-    transform: scaleX(1);
+    opacity: 1;
 }
 
 /* Enhanced container design */
@@ -3812,7 +3810,6 @@ input[type="text"], input[type="search"], textarea, select {
 input[type="text"]:focus, input[type="search"]:focus, textarea:focus, select:focus {
     border-color: var(--primary-color);
     box-shadow: 0 0 0 3px rgba(var(--primary-color-rgb), 0.1);
-    transform: translateY(-2px);
 }
 
 /* Improved typography */
@@ -3877,8 +3874,7 @@ p, span, div, label, button, input, textarea, select {
 .quiz-option:hover {
     background: rgba(var(--primary-color-rgb), 0.1);
     border-color: var(--primary-color);
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
 }
 
 .quiz-option.correct {
@@ -3991,4 +3987,49 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 
 @keyframes spin {
     to { transform: rotate(360deg); }
+}
+
+/* REMOVE ALL MOUSE SHAKING EFFECTS */
+/* Override all transform hover effects that cause shaking */
+.word-item:hover, 
+.category-card:hover, 
+.mode-btn:hover,
+.main-btn:hover,
+.action-btn:hover,
+.quiz-option:hover,
+.word-selection-item:hover,
+.container:hover,
+input:focus,
+textarea:focus,
+select:focus {
+    transform: none !important;
+}
+
+/* Keep only safe hover effects without movement */
+.word-item:hover, .category-card:hover, .mode-btn:hover {
+    box-shadow: 0 6px 20px rgba(0,0,0,0.15) !important;
+    border-color: var(--primary-color) !important;
+}
+
+.main-btn:hover, .action-btn:hover {
+    box-shadow: 0 6px 20px rgba(0,0,0,0.3) !important;
+}
+
+.quiz-option:hover {
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15) !important;
+    background: rgba(var(--primary-color-rgb), 0.1) !important;
+}
+
+.container:hover {
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.15) !important;
+}
+
+/* Remove all scale transforms */
+* {
+    animation: none !important;
+}
+
+/* Safe minimal transitions only */
+.word-item, .category-card, .mode-btn, .main-btn, .action-btn, .quiz-option {
+    transition: box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease !important;
 }
