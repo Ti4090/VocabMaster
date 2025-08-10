@@ -356,8 +356,16 @@ class VocabularyApp {
         });
         this.addEventListenerSafely('data-management-btn', 'click', () => this.showScreen('data-management'));
 
-        // Learning screen navigation
+        // Learning screen navigation and universal back-to-home buttons
         this.addEventListenerSafely('back-to-home', 'click', () => this.showScreen('home'));
+        
+        // Set up event listeners for all back-to-home buttons using delegation
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('back-btn') && e.target.textContent.includes('← Back to Home')) {
+                e.preventDefault();
+                this.showScreen('home');
+            }
+        });
 
         // Learning mode buttons
         this.addEventListenerSafely('quiz-mode', 'click', () => this.startQuizMode());
@@ -3993,5 +4001,9 @@ Join me in learning vocabulary! 📚✨`;
 }
 
 // Initialize the application
-const app = new VocabularyApp();
+let app;
+document.addEventListener('DOMContentLoaded', () => {
+    app = new VocabularyApp();
+    window.app = app; // Make app globally available for inline onclick handlers
+});
 
