@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Professional English vocabulary learning app with Turkish translations, pronunciation practice, and progress tracking">
+    <meta name="keywords" content="English vocabulary, Turkish translation, language learning, pronunciation, vocabulary builder">
+    <meta name="author" content="Vocabulary Learning App">
+    <meta name="robots" content="index, follow">
+
+    <!-- Open Graph Meta Tags -->
+    <meta property="og:title" content="English Vocabulary Learning App">
+    <meta property="og:description" content="Learn English vocabulary with Turkish translations and pronunciation practice">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="logo.svg">
+
+    <!-- Twitter Card Meta Tags -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="English Vocabulary Learning App">
+    <meta name="twitter:description" content="Learn English vocabulary with Turkish translations and pronunciation practice">
+
+    <title>VocabMaster - English Vocabulary Learning App</title>
+
+    <!-- Icons and Favicon -->
+    <link rel="icon" type="image/svg+xml" href="logo.svg">
+    <link rel="alternate icon" href="logo.svg">
+    <link rel="apple-touch-icon" href="logo.svg">
+
+    <!-- Theme Color -->
+    <meta name="theme-color" content="#667eea">
+    <meta name="msapplication-TileColor" content="#667eea">
+
+    <!-- Preload critical resources -->
+    <link rel="preload" href="style.css" as="style">
+    <link rel="preload" href="script.js" as="script">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Theme Selector -->
+    <div class="theme-selector">
+        <button id="theme-toggle" class="theme-toggle">🎨</button>
+        <div id="theme-options" class="theme-options" style="display: none;">
+            <button class="theme-option" data-theme="default">Default</button>
+            <button class="theme-option" data-theme="white">White</button>
+            <button class="theme-option" data-theme="black">Black</button>
+            <button class="theme-option" data-theme="green">Green</button>
+            <button class="theme-option" data-theme="orange">Orange</button>
+            <button class="theme-option" data-theme="red">Red</button>
+            <button class="theme-option" data-theme="blue">Blue</button>
+            <button class="theme-option" data-theme="pink">Pink</button>
+        </div>
+    </div>
+    <!-- Home Screen -->
+    <section id="home-screen" class="screen active">
+        <div class="container">
+            <header class="app-header">
+                <div class="logo-container">
+                    <img src="logo.svg" alt="VocabMaster Logo" class="app-logo">
+                    <h1 class="app-title">VocabMaster</h1>
+                </div>
+                <p class="app-description">Professional English vocabulary learning with Turkish translations, pronunciation practice, and intelligent progress tracking.</p>
+                <div class="app-stats" id="app-stats">
+                    <div class="stat-item">
+                        <span class="stat-number" id="total-words">0</span>
+                        <span class="stat-label">Total Words</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" id="learned-words-count">0</span>
+                        <span class="stat-label">Learned</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" id="favorite-words-count">0</span>
+                        <span class="stat-label">Favorites</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" id="difficult-words-count">0</span>
+                        <span class="stat-label">Difficult</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" id="categories-count">0</span>
+                        <span class="stat-label">Categories</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" id="daily-streak">0</span>
+                        <span class="stat-label">Daily Streak</span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="main-buttons">
+                <button id="start-learning-btn" class="main-btn primary">
+                    <span class="btn-icon">📚</span>
+                    Learn Words
+                </button>
+                <button id="categories-btn" class="main-btn secondary">
+                    <span class="btn-icon">📁</span>
+                    Categories
+                </button>
+                <button id="difficult-words-btn" class="main-btn danger">
+                    <span class="btn-icon">⚠️</span>
+                    Difficult Words
+                </button>
+                <button id="favorite-words-btn" class="main-btn warning">
+                    <span class="btn-icon">⭐</span>
+                    Favorite Words
+                </button>
+                <button id="notes-btn" class="main-btn info">
+                    <span class="btn-icon">📝</span>
+                    Notes
+                </button>
+
+                <button id="add-word-btn" class="main-btn secondary">
+                    <span class="btn-icon">➕</span>
+                    Add New Word
+                </button>
+                <button id="dictionary-btn" class="main-btn info">
+                    <span class="btn-icon">📖</span>
+                    All Words (Dictionary)
+                </button>
+                <button id="data-management-btn" class="main-btn tertiary">
+                    <span class="btn-icon">💾</span>
+                    Data Management
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Word Learning Screen -->
+    <section id="learning-screen" class="screen">
+        <div class="container">
+            <header class="screen-header">
+                <button id="back-to-home" class="back-btn">← Back to Home</button>
+                <h2>Learn Words</h2>
+            </header>
+
+            <!-- Word Selection Phase -->
+            <div id="word-selection-phase" class="word-selection">
+                <h3>Choose Learning Mode</h3>
+                <p>Select how you want to practice your vocabulary</p>
+
+                <div class="learning-mode-grid">
+                    <button id="quiz-mode" class="mode-btn primary">
+                        <span class="mode-icon">🎯</span>
+                        <span class="mode-title">Quiz Mode</span>
+                        <span class="mode-desc">5+ word sets with 4 question types</span>
+                    </button>
+                    <button id="learned-words-practice" class="mode-btn success">
+                        <span class="mode-icon">🔄</span>
+                        <span class="mode-title">Review Learned</span>
+                        <span class="mode-desc">Practice learned words</span>
+                    </button>
+                    <button id="difficult-words-practice" class="mode-btn danger">
+                        <span class="mode-icon">⚠️</span>
+                        <span class="mode-title">Difficult Words</span>
+                        <span class="mode-desc">Focus on challenging words</span>
+                    </button>
+                    <button id="favorite-words-practice" class="mode-btn warning">
+                        <span class="mode-icon">⭐</span>
+                        <span class="mode-title">Favorite Words</span>
+                        <span class="mode-desc">Practice favorite words</span>
+                    </button>
+                    <button id="repeat-practice" class="mode-btn info">
+                        <span class="mode-icon">🔁</span>
+                        <span class="mode-title">Repeat Practice</span>
+                        <span class="mode-desc">Practice any number of words</span>
+                    </button>
+                </div>
+                
+                <div class="specialized-modes">
+                    <h4>Specialized Practice Modes</h4>
+                    <div class="learning-mode-grid specialized">
+                        <button id="listening-practice" class="mode-btn audio">
+                            <span class="mode-icon">🎧</span>
+                            <span class="mode-title">Listening Practice</span>
+                            <span class="mode-desc">Focus on pronunciation & listening</span>
+                        </button>
+                        <button id="translation-practice" class="mode-btn translate">
+                            <span class="mode-icon">🔄</span>
+                            <span class="mode-title">Translation Practice</span>
+                            <span class="mode-desc">Turkish to English only</span>
+                        </button>
+                        <button id="reverse-translation-practice" class="mode-btn reverse">
+                            <span class="mode-icon">↩️</span>
+                            <span class="mode-title">Reverse Translation</span>
+                            <span class="mode-desc">English to Turkish only</span>
+                        </button>
+                        <button id="writing-practice" class="mode-btn write">
+                            <span class="mode-icon">✍️</span>
+                            <span class="mode-title">Writing Practice</span>
+                            <span class="mode-desc">Type words from memory</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="repeat-selection" style="display: none;">
+                    <h4>Repeat Practice</h4>
+                    <p>Choose how many words you want to practice (leave empty for all words)</p>
+                    <div class="repeat-controls">
+                        <input type="number" id="repeat-word-count" placeholder="Number of words (optional)" min="1" class="repeat-input">
+                        <div class="repeat-buttons">
+                            <button id="start-repeat-all" class="main-btn primary">Practice All Words</button>
+                            <button id="start-repeat-number" class="main-btn secondary">Practice Selected Number</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="quiz-selection" style="display: none;">
+                    <h4>Select Words for Quiz</h4>
+                    <div class="selection-controls">
+                        <button id="random-words" class="main-btn primary">📱 Random Selection</button>
+                        <button id="manual-select" class="main-btn secondary">👆 Choose Specific Words</button>
+                    </div>
+
+                    <div id="manual-selection-area" style="display: none;">
+                        <div class="word-selection-grid" id="word-selection-grid"></div>
+                        <div class="selection-summary">
+                            <span id="selected-count">0</span> words selected
+                            <button id="start-quiz" class="main-btn primary" disabled>Start Quiz</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quiz Phase -->
+            <div id="quiz-phase" class="quiz-container" style="display: none;">
+                <div class="quiz-header">
+                    <div class="quiz-navigation">
+                        <button id="exit-quiz" class="back-btn danger">← Exit Quiz</button>
+                        <div class="quiz-progress">
+                            <span id="current-quiz-step">1</span> / <span id="total-quiz-steps">15</span>
+                            <div class="progress-bar">
+                                <div id="quiz-progress-bar" class="progress-fill"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="quiz-content">
+                    <div class="quiz-question-area">
+                        <h3 id="quiz-phase-title">Turkish to English</h3>
+                        <div id="quiz-word-display" class="quiz-word">Word will appear here</div>
+                        <button id="play-pronunciation-quiz" class="play-btn" style="display: none;">🔊 Play</button>
+                    </div>
+
+                    <div class="quiz-options-container">
+                        <div id="quiz-options-grid" class="quiz-options-grid">
+                            <!-- Options will be inserted here -->
+                        </div>
+                    </div>
+
+                    <div class="quiz-input-area" id="quiz-input-area" style="display: none;">
+                        <input type="text" id="quiz-text-input" placeholder="Type the word here..." autocomplete="off">
+                        <button id="submit-typed-answer" class="main-btn primary">Submit</button>
+                    </div>
+
+                    <div class="quiz-feedback" id="quiz-feedback"></div>
+
+                    <button id="next-quiz-question" class="main-btn primary" style="display: none;">Next Question</button>
+                </div>
+            </div>
+
+            <!-- Completion Phase -->
+            <div id="completion-phase" class="completion-container" style="display: none;">
+                <h3>Quiz Completed!</h3>
+                <div class="completion-stats">
+                    <div class="stat-item">
+                        <span class="stat-number" id="correct-answers">0</span>
+                        <span class="stat-label">Correct Answers</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" id="quiz-accuracy">0%</span>
+                        <span class="stat-label">Accuracy</span>
+                    </div>
+                </div>
+
+                <div class="learned-words-section">
+                    <h4>Did you learn these words?</h4>
+                    <p>Mark words you feel confident about. They won't appear in future quizzes.</p>
+                    <div id="learned-words-list" class="learned-words-grid">
+                        <!-- Words will be displayed here as buttons -->
+                    </div>
+                </div>
+
+                <div class="completion-actions">
+                    <button id="practice-again" class="main-btn secondary">🔄 Practice Again</button>
+                    <button id="back-to-home-completion" class="main-btn primary">🏠 Back to Home</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Categories Screen -->
+    <section id="categories-screen" class="screen">
+        <div class="container">
+            <header class="screen-header">
+                <button id="back-to-home-categories" class="back-btn">← Back to Home</button>
+                <h2>Word Categories</h2>
+            </header>
+
+            <div class="categories-container">
+                <div class="create-category-section">
+                    <h3>Create New Category</h3>
+                    <div class="create-category-form">
+                        <input type="text" id="new-category-name" placeholder="Category name (e.g., Business English)" class="category-input">
+                        <input type="text" id="new-category-description" placeholder="Description (e.g., Professional vocabulary for workplace)" class="category-input">
+                        <button id="create-category-btn" class="main-btn primary">Create Category</button>
+                    </div>
+                </div>
+
+                <div class="categories-grid" id="categories-grid">
+                    <!-- Ready-made categories will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Word Management Screen -->
+    <section id="manage-words-screen" class="screen">
+        <div class="container">
+            <header class="screen-header">
+                <button id="back-to-home-manage" class="back-btn">← Back to Home</button>
+                <h2>Manage Your Words</h2>
+            </header>
+
+            <div class="word-management-container">
+                <div class="management-controls">
+                    <div class="search-filter-section">
+                        <input type="text" id="manage-search" placeholder="Search your words..." class="search-input">
+                        <select id="manage-level-filter" class="level-filter">
+                            <option value="">All Levels</option>
+                            <option value="A1">A1 - Beginner</option>
+                            <option value="A2">A2 - Elementary</option>
+                            <option value="B1">B1 - Intermediate</option>
+                            <option value="B2">B2 - Upper-Intermediate</option>
+                            <option value="C1">C1 - Advanced</option>
+                        </select>
+                    </div>
+
+                    <div class="bulk-actions">
+                        <button id="select-all-words" class="action-btn">Select All</button>
+                        <button id="delete-selected" class="action-btn danger">Delete Selected</button>
+                        <button id="export-selected" class="action-btn info">Export Selected</button>
+                    </div>
+                </div>
+
+                <div class="words-grid" id="words-management-grid">
+                    <!-- Words will be populated here -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Practice Mode Screen -->
+    <section id="practice-mode-screen" class="screen">
+        <div class="container">
+            <header class="screen-header">
+                <button id="back-to-home-practice" class="back-btn">← Back to Home</button>
+                <h2>Practice Mode</h2>
+            </header>
+
+            <div class="practice-dashboard">
+                <div class="practice-stats">
+                    <div class="practice-stat">
+                        <span class="stat-number" id="practice-score">0</span>
+                        <span class="stat-label">Score</span>
+                    </div>
+                    <div class="practice-stat">
+                        <span class="stat-number" id="practice-streak">0</span>
+                        <span class="stat-label">Streak</span>
+                    </div>
+                    <div class="practice-stat">
+                        <span class="stat-number" id="practice-level">1</span>
+                        <span class="stat-label">Level</span>
+                    </div>
+                </div>
+
+                <div class="practice-modes">
+                    <button id="flashcard-mode" class="practice-mode-btn">
+                        <span class="mode-icon">🃏</span>
+                        <h3>Flashcards</h3>
+                        <p>Quick recall practice</p>
+                    </button>
+                    <button id="spelling-mode" class="practice-mode-btn">
+                        <span class="mode-icon">✍️</span>
+                        <h3>Spelling Test</h3>
+                        <p>Type the correct word</p>
+                    </button>
+                    <button id="multiple-choice-mode" class="practice-mode-btn">
+                        <span class="mode-icon">❓</span>
+                        <h3>Multiple Choice</h3>
+                        <p>Choose the right answer</p>
+                    </button>
+                    <button id="listening-mode" class="practice-mode-btn">
+                        <span class="mode-icon">🎧</span>
+                        <h3>Listening</h3>
+                        <p>Hear and identify words</p>
+                    </button>
+                </div>
+
+                <div class="practice-content" id="practice-content" style="display: none;">
+                    <div class="practice-nav">
+                        <button id="back-to-practice-modes" class="back-btn secondary">← Back to Practice Modes</button>
+                        <span id="current-practice-mode">Practice Mode</span>
+                    </div>
+                    <div class="practice-question" id="practice-question"></div>
+                    <div class="practice-input" id="practice-input"></div>
+                    <div class="practice-feedback" id="practice-feedback"></div>
+                    <div class="practice-controls">
+                        <button id="practice-hint" class="hint-btn">💡 Hint</button>
+                        <button id="practice-skip" class="skip-btn">⏭️ Skip</button>
+                        <button id="practice-submit" class="submit-btn">Submit</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dictionary Screen -->
+    <section id="dictionary-screen" class="screen">
+        <div class="container">
+            <header class="screen-header">
+                <button id="back-to-home-dictionary" class="back-btn">← Back to Home</button>
+                <h2>All Words Dictionary</h2>
+            </header>
+
+            <div class="dictionary-controls">
+                <div class="search-filter-section">
+                    <input type="text" id="dictionary-search" placeholder="Search words..." class="search-input">
+                    <select id="dictionary-level-filter" class="filter-select">
+                        <option value="">All Levels</option>
+                        <option value="A1">A1 - Beginner</option>
+                        <option value="A2">A2 - Elementary</option>
+                        <option value="B1">B1 - Intermediate</option>
+                        <option value="B2">B2 - Upper Intermediate</option>
+                        <option value="C1">C1 - Advanced</option>
+                    </select>
+                    <select id="dictionary-category-filter" class="filter-select">
+                        <option value="">All Categories</option>
+                    </select>
+                </div>
+
+                <div class="dictionary-stats">
+                    <span id="dictionary-total">0 words total</span>
+                    <span id="dictionary-showing">Showing 0 words</span>
+                </div>
+            </div>
+
+            <div class="dictionary-grid" id="dictionary-grid">
+                <!-- Dictionary words will be displayed here -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Add New Word Screen -->
+    <section id="add-word-screen" class="screen">
+        <div class="container">
+            <header class="screen-header">
+                <button id="cancel-add-word" class="back-btn">← Cancel</button>
+                <h2>Add New Word</h2>
+            </header>
+
+            <form id="add-word-form" class="word-form">
+                <div class="form-group required">
+                    <label for="new-word">English Word</label>
+                    <input type="text" id="new-word" required autocomplete="off" spellcheck="true">
+                    <span class="error-message" id="word-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="new-pronunciation">Pronunciation <span class="tooltip" data-tooltip="Use IPA notation or phonetic spelling">?</span></label>
+                    <input type="text" id="new-pronunciation" placeholder="e.g., /həˈloʊ/ or huh-LOH" autocomplete="off">
+                </div>
+
+                <div class="form-group">
+                    <label for="new-part-of-speech">Part of Speech (Optional)</label>
+                    <select id="new-part-of-speech">
+                        <option value="">Select Part of Speech</option>
+                        <option value="noun">Noun</option>
+                        <option value="verb">Verb</option>
+                        <option value="adjective">Adjective</option>
+                        <option value="adverb">Adverb</option>
+                        <option value="pronoun">Pronoun</option>
+                        <option value="preposition">Preposition</option>
+                        <option value="conjunction">Conjunction</option>
+                        <option value="interjection">Interjection</option>
+                        <option value="article">Article</option>
+                        <option value="determiner">Determiner</option>
+                    </select>
+                    <span class="error-message" id="part-of-speech-error"></span>
+                </div>
+
+                <div class="form-group required">
+                    <label for="new-meaning">Turkish Meaning</label>
+                    <input type="text" id="new-meaning" required autocomplete="off" spellcheck="true">
+                    <span class="error-message" id="meaning-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="new-turkish-definition">Turkish Definition</label>
+                    <textarea id="new-turkish-definition" rows="3" placeholder="Kelimenin Türkçe tanımını yazın..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="new-definition">English Definition</label>
+                    <textarea id="new-definition" rows="3" placeholder="Define the word in English..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="new-phrasal-verb">Phrasal Verb Examples</label>
+                    <textarea id="new-phrasal-verb" rows="3" placeholder="e.g., look up, look after, look into..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="new-synonyms">Synonyms</label>
+                    <input type="text" id="new-synonyms" placeholder="word1, word2, word3">
+                </div>
+
+                <div class="form-group">
+                    <label for="new-antonyms">Antonyms</label>
+                    <input type="text" id="new-antonyms" placeholder="word1, word2, word3">
+                </div>
+
+                <div class="form-group">
+                    <label for="new-examples">Example Sentences</label>
+                    <textarea id="new-examples" rows="4" placeholder="Enter example sentences, each on a new line..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="new-level">Word Level (Optional) <span class="tooltip" data-tooltip="CEFR levels: A1=Beginner, C1=Advanced">?</span></label>
+                    <select id="new-level">
+                        <option value="A1">A1 - Beginner</option>
+                        <option value="A2">A2 - Elementary</option>
+                        <option value="B1">B1 - Intermediate</option>
+                        <option value="B2">B2 - Upper Intermediate</option>
+                        <option value="C1">C1 - Advanced</option>
+                    </select>
+                    <span class="error-message" id="level-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="new-image">Upload Image (Optional)</label>
+                    <input type="file" id="new-image" accept="image/*">
+                    <div id="image-preview"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="new-category">Category/Folder (Optional) <span class="tooltip" data-tooltip="Select or create a category for this word">?</span></label>
+                    <select id="new-category">
+                        <option value="">Select Category (Optional)</option>
+                    </select>
+                    <span class="error-message" id="category-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="mark-as-learned"> Mark as already learned
+                    </label>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" id="cancel-form" class="cancel-btn">Cancel</button>
+                    <button type="submit" class="submit-btn">Add Word</button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- Difficult Words Screen -->
+    <section id="difficult-words-screen" class="screen">
+        <div class="container">
+            <header class="screen-header">
+                <button id="back-to-home-difficult" class="back-btn">← Back to Home</button>
+                <h2>Difficult Words</h2>
+            </header>
+
+            <div class="difficult-words-container">
+                <div class="practice-section" style="margin-bottom: 30px;">
+                    <button class="main-btn" onclick="app.startDifficultWordsQuiz()">📝 Take Difficult Words Quiz</button>
+                </div>
+
+                <div class="difficulty-stats">
+                    <div class="stat-item">
+                        <span class="stat-number" id="difficult-count">0</span>
+                        <span class="stat-label">Difficult Words</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" id="avg-mistakes">0</span>
+                        <span class="stat-label">Avg Mistakes</span>
+                    </div>
+                </div>
+
+                <div class="practice-actions">
+                    <button onclick="app.practiceDifficultWords()" class="main-btn primary">
+                        🎯 Practice These Words
+                    </button>
+                </div>
+
+                <div class="difficult-words-list" id="difficult-words-list"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Favorite Words Screen -->
+    <section id="favorite-words-screen" class="screen">
+        <div class="container">
+            <header class="screen-header">
+                <button id="back-to-home-favorites" class="back-btn">← Back to Home</button>
+                <h2>Favorite Words</h2>
+            </header>
+
+            <div class="favorite-words-container">
+                <div class="practice-section" style="margin-bottom: 30px;">
+                    <button class="main-btn" onclick="app.startFavoriteWordsQuiz()">📝 Take Favorite Words Quiz</button>
+                </div>
+
+                <div class="practice-actions">
+                    <button onclick="app.startFavoriteWordsPractice()" class="main-btn primary">
+                        ⭐ Practice Favorites
+                    </button>
+                </div>
+
+                <div class="favorite-words-list" id="favorite-words-list"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Daily Practice Screen -->
+    <section id="daily-practice-screen" class="screen">
+        <div class="container">
+            <header class="screen-header">
+                <button id="back-to-home-daily" class="back-btn">← Back to Home</button>
+                <h2>Daily Practice</h2>
+            </header>
+
+            <div class="daily-practice-container">
+                <div class="practice-section" style="margin-bottom: 30px;">
+                    <button class="main-btn" onclick="app.startDailyPracticeQuiz()">📝 Take Daily Practice Quiz</button>
+                </div>
+
+                <div class="daily-stats">
+                    <div class="stat-item">
+                        <span class="stat-number" id="daily-practiced">0</span>
+                        <span class="stat-label">Today's Practice</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" id="daily-streak-display">0</span>
+                        <span class="stat-label">Day Streak</span>
+                    </div>
+                </div>
+
+                <button id="practice-daily" class="main-btn primary" onclick="app.startDailyPractice()">🎯 Start Daily Practice</button>
+                <button id="practice-difficult" class="main-btn secondary" onclick="app.startDifficultWordsPractice()" style="display: none;">🎯 Practice Difficult Words</button>
+                <button id="practice-favorites" class="main-btn secondary" onclick="app.startFavoriteWordsPractice()" style="display: none;">⭐ Practice Favorites</button>
+            </div>
+        </div>
+    </section>
+
+
+
+
+
+
+
+    <!-- Notes Screen -->
+    <section id="notes-screen" class="screen">
+        <div class="container">
+            <header class="screen-header">
+                <button id="back-to-home-notes" class="back-btn">← Back to Home</button>
+                <h2>Notes</h2>
+            </header>
+
+            <div class="notes-container">
+                <div class="notes-header">
+                    <h3>Personal Study Notes</h3>
+                    <p>Keep track of unfamiliar words from movies, series, books, or conversations</p>
+                </div>
+
+                <div class="add-note-section">
+                    <textarea id="new-note" placeholder="Add a new note..." rows="3"></textarea>
+                    <button id="add-note-btn" class="main-btn primary">Add Note</button>
+                </div>
+
+                <div class="notes-list" id="notes-list">
+                    <!-- Notes will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+
+    <!-- Data Management Screen -->
+    <section id="data-management-screen" class="screen">
+        <div class="container">
+            <header class="screen-header">
+                <button id="back-to-home-data" class="back-btn">← Back to Home</button>
+                <h2>Data Management</h2>
+            </header>
+
+            <div class="data-management-container">
+                <div class="data-stats">
+                    <div class="stat-item">
+                        <span class="stat-number" id="total-words-data">0</span>
+                        <span class="stat-label">Total Words</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" id="storage-used">0 KB</span>
+                        <span class="stat-label">Storage Used</span>
+                    </div>
+                </div>
+
+                <div class="backup-section">
+                    <h3>Backup & Export</h3>
+                    <div class="backup-buttons">
+                        <button id="export-json" class="main-btn secondary">📄 Export JSON</button>
+                        <button id="export-txt" class="main-btn secondary">📝 Export TXT</button>
+                        <button id="import-data" class="main-btn info">📥 Import Data</button>
+                        <input type="file" id="import-file" accept=".json" style="display: none;">
+                    </div>
+                </div>
+
+                <div class="data-actions">
+                    <h3>Data Actions</h3>
+                    <button id="export-all-data" class="main-btn info">Export All Data</button>
+                    <button id="import-data-btn" class="main-btn secondary">Import Data</button>
+                    <input type="file" id="import-data-input" accept=".json" style="display: none;">
+                    <button id="clear-progress" class="main-btn warning">Clear Learning Progress</button>
+                    <button id="clear-all-data" class="main-btn danger">Clear All Data</button>
+                    <button id="reset-app" class="main-btn danger">Reset All Data</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+
+    <!-- Footer -->
+    <footer class="app-footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <p>&copy; 2025 VocabMaster. All rights reserved.</p>
+                <p>Contact: <a href="mailto:legendHMT@hotmail.com">legendHMT@hotmail.com</a></p>
+            </div>
+            <div class="footer-section">
+                <p>Developer of this site: <a href="https://www.instagram.com/the_nivoraxen/" target="_blank">@the_nivoraxen</a></p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Saved Words Side Panel -->
+    <div id="saved-words-panel" class="side-panel">
+        <div class="panel-header">
+            <h3>Saved Words</h3>
+            <button id="close-panel" class="close-btn">×</button>
+        </div>
+
+        <div class="panel-controls">
+            <div class="search-group">
+                <input type="text" id="search-words" placeholder="Search words...">
+            </div>
+            <div class="filter-group">
+                <select id="filter-level">
+                    <option value="">All Levels</option>
+                    <option value="A1">A1</option>
+                    <option value="A2">A2</option>
+                    <option value="B1">B1</option>
+                    <option value="B2">B2</option>
+                    <option value="C1">C1</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="panel-actions">
+            <button id="download-txt" class="action-btn">📄 Download TXT</button>
+            <button id="backup-json" class="action-btn">💾 Backup JSON</button>
+            <input type="file" id="restore-json" accept=".json" style="display: none;">
+            <button id="restore-btn" class="action-btn">📂 Restore</button>
+        </div>
+
+        <div id="saved-words-list" class="words-list">
+            <div id="no-saved-words" class="no-words">
+                <p>No saved words yet. Start learning and save your first word!</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Overlay for side panel -->
+    <div id="panel-overlay" class="overlay"></div>
+
+    <!-- Toast notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Edit Word Modal -->
+    <div id="edit-word-modal" class="edit-modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Edit Word</h3>
+                <button class="close-btn" onclick="app.closeEditWordModal()">&times;</button>
+            </div>
+            <form id="edit-word-form" class="word-form">
+                <div class="form-group">
+                    <label for="edit-word">English Word</label>
+                    <input type="text" id="edit-word" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-pronunciation">Pronunciation</label>
+                    <input type="text" id="edit-pronunciation">
+                </div>
+                <div class="form-group">
+                    <label for="edit-meaning">Turkish Meaning</label>
+                    <input type="text" id="edit-meaning" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-definition">English Definition</label>
+                    <textarea id="edit-definition" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="edit-level">Level</label>
+                    <select id="edit-level">
+                        <option value="A1">A1 - Beginner</option>
+                        <option value="A2">A2 - Elementary</option>
+                        <option value="B1">B1 - Intermediate</option>
+                        <option value="B2">B2 - Upper Intermediate</option>
+                        <option value="C1">C1 - Advanced</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="edit-category">Category</label>
+                    <select id="edit-category"></select>
+                </div>
+                <div class="form-group">
+                    <label for="edit-part-of-speech">Part of Speech</label>
+                    <select id="edit-part-of-speech">
+                        <option value="">Select Part of Speech</option>
+                        <option value="noun">Noun</option>
+                        <option value="verb">Verb</option>
+                        <option value="adjective">Adjective</option>
+                        <option value="adverb">Adverb</option>
+                        <option value="pronoun">Pronoun</option>
+                        <option value="preposition">Preposition</option>
+                        <option value="conjunction">Conjunction</option>
+                        <option value="interjection">Interjection</option>
+                        <option value="article">Article</option>
+                        <option value="determiner">Determiner</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="edit-turkish-definition">Turkish Definition</label>
+                    <textarea id="edit-turkish-definition" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="edit-phrasal-verb">Phrasal Verb Examples</label>
+                    <textarea id="edit-phrasal-verb" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="edit-synonyms">Synonyms</label>
+                    <input type="text" id="edit-synonyms">
+                </div>
+                <div class="form-group">
+                    <label for="edit-antonyms">Antonyms</label>
+                    <input type="text" id="edit-antonyms">
+                </div>
+                <div class="form-group">
+                    <label for="edit-examples">Example Sentences</label>
+                    <textarea id="edit-examples" rows="4"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="edit-image">Upload New Image (Optional)</label>
+                    <input type="file" id="edit-image" accept="image/*">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="cancel-btn" onclick="app.closeEditWordModal()">Cancel</button>
+                    <button type="submit" class="submit-btn">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Category Modal -->
+    <div id="edit-category-modal" class="edit-modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Edit Category</h3>
+                <button class="close-btn" onclick="app.closeEditCategoryModal()">&times;</button>
+            </div>
+            <form id="edit-category-form">
+                <div class="form-group">
+                    <label for="edit-category-name">Category Name</label>
+                    <input type="text" id="edit-category-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-category-description">Description</label>
+                    <input type="text" id="edit-category-description">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="cancel-btn" onclick="app.closeEditCategoryModal()">Cancel</button>
+                    <button type="submit" class="submit-btn">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
