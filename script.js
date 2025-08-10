@@ -4157,9 +4157,12 @@ class VocabularyApp {
 
     // PDF Generation Functions
     generateSummaryPDF() {
-        const includeWords = document.getElementById('include-words').checked;
-        const includeCategories = document.getElementById('include-categories').checked;
-        const includeProgress = document.getElementById('include-progress').checked;
+        console.log('generateSummaryPDF called');
+        const includeWords = document.getElementById('include-words')?.checked || true;
+        const includeCategories = document.getElementById('include-categories')?.checked || true;
+        const includeProgress = document.getElementById('include-progress')?.checked || true;
+
+        console.log('Checkbox values:', { includeWords, includeCategories, includeProgress });
 
         const reportData = this.generateReportData('summary', {
             includeWords,
@@ -4167,6 +4170,7 @@ class VocabularyApp {
             includeProgress
         });
 
+        console.log('Report data generated:', reportData);
         this.createAndDownloadPDF(reportData, 'Learning_Summary_Report');
     }
 
@@ -4394,14 +4398,18 @@ class VocabularyApp {
     }
 
     createAndDownloadPDF(reportData, filename) {
+        console.log('createAndDownloadPDF called with:', { reportData, filename });
+        
         // Create HTML content for the PDF
         const htmlContent = this.generateHTMLReport(reportData);
+        console.log('HTML content generated');
         
         // Save report to history
         this.saveReportToHistory(reportData, filename);
         
         // Create downloadable HTML file (since we're client-side only)
         this.downloadHTMLReport(htmlContent, filename);
+        console.log('Download initiated');
         
         this.showToast('Report generated and downloaded successfully!', 'success');
         this.updatePDFReportsHistory();
@@ -4740,15 +4748,22 @@ class VocabularyApp {
     }
 
     downloadHTMLReport(htmlContent, filename) {
-        const blob = new Blob([htmlContent], { type: 'text/html' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = `${filename}_${new Date().toISOString().split('T')[0]}.html`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
+        console.log('downloadHTMLReport called with filename:', filename);
+        try {
+            const blob = new Blob([htmlContent], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `${filename}_${new Date().toISOString().split('T')[0]}.html`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            console.log('Download completed successfully');
+        } catch (error) {
+            console.error('Error in downloadHTMLReport:', error);
+            this.showToast('Error generating PDF report', 'error');
+        }
     }
 
     downloadSavedReport(reportId) {
