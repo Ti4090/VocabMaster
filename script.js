@@ -810,6 +810,7 @@ class VocabularyApp {
                 this.showWritingQuestion();
                 break;
             case 'audio':
+            case 'audio-only':
                 phaseTitle.textContent = 'Listening Practice';
                 this.showAudioQuestion();
                 break;
@@ -865,24 +866,24 @@ class VocabularyApp {
     }
 
     showAudioQuestion() {
-        document.getElementById('quiz-question').textContent = 'Listen to the pronunciation and choose the correct word:';
+        document.getElementById('quiz-question').textContent = 'Listen to the pronunciation and choose the correct Turkish translation:';
         document.getElementById('quiz-audio-area').style.display = 'block';
 
         // Auto-play audio
         this.playAudioQuestion();
 
-        // Show multiple choice options for the audio
+        // Show multiple choice options for the audio - Turkish answers
         const optionsContainer = document.getElementById('audio-options');
         optionsContainer.innerHTML = '';
 
-        const correctAnswer = this.currentQuizWord.english;
+        const correctAnswer = this.currentQuizWord.turkish;
         const otherWords = this.words.filter(w => w.id !== this.currentQuizWord.id);
         const wrongAnswers = [];
         
         while (wrongAnswers.length < 3 && otherWords.length > 0) {
             const randomIndex = Math.floor(Math.random() * otherWords.length);
             const randomWord = otherWords.splice(randomIndex, 1)[0];
-            wrongAnswers.push(randomWord.english);
+            wrongAnswers.push(randomWord.turkish);
         }
 
         const allOptions = [correctAnswer, ...wrongAnswers];
@@ -2117,49 +2118,7 @@ class VocabularyApp {
         this.startWordDisplay();
     }
 
-    startListeningPractice() {
-        if (this.words.length === 0) {
-            this.showToast('No words available for listening practice', 'warning');
-            return;
-        }
-        this.selectedQuizWords = [...this.words].sort(() => Math.random() - 0.5).slice(0, 10);
-        this.currentQuizStep = 0;
-        this.quizPhase = 'audio';
-        this.startQuiz();
-    }
 
-    startTranslationPractice() {
-        if (this.words.length === 0) {
-            this.showToast('No words available for translation practice', 'warning');
-            return;
-        }
-        this.selectedQuizWords = [...this.words].sort(() => Math.random() - 0.5).slice(0, 10);
-        this.currentQuizStep = 0;
-        this.quizPhase = 'turkish-to-english';
-        this.startQuiz();
-    }
-
-    startReverseTranslationPractice() {
-        if (this.words.length === 0) {
-            this.showToast('No words available for reverse translation practice', 'warning');
-            return;
-        }
-        this.selectedQuizWords = [...this.words].sort(() => Math.random() - 0.5).slice(0, 10);
-        this.currentQuizStep = 0;
-        this.quizPhase = 'english-to-turkish';
-        this.startQuiz();
-    }
-
-    startWritingPractice() {
-        if (this.words.length === 0) {
-            this.showToast('No words available for writing practice', 'warning');
-            return;
-        }
-        this.selectedQuizWords = [...this.words].sort(() => Math.random() - 0.5).slice(0, 10);
-        this.currentQuizStep = 0;
-        this.quizPhase = 'writing';
-        this.startQuiz();
-    }
 
     // Personalization Function
     savePersonalization() {
