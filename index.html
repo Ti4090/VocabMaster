@@ -224,6 +224,25 @@
                     </div>
 
                     <div id="manual-selection-area" style="display: none;">
+                        <div class="word-selection-controls">
+                            <div class="selection-filters">
+                                <select id="word-filter-category" class="filter-select">
+                                    <option value="all">All Categories</option>
+                                </select>
+                                <select id="word-filter-difficulty" class="filter-select">
+                                    <option value="all">All Difficulties</option>
+                                    <option value="beginner">Beginner</option>
+                                    <option value="intermediate">Intermediate</option>
+                                    <option value="advanced">Advanced</option>
+                                </select>
+                                <input type="text" id="word-search" placeholder="Search words..." class="search-input">
+                            </div>
+                            <div class="selection-actions">
+                                <button id="select-all-words" class="action-btn">Select All</button>
+                                <button id="clear-selection" class="action-btn">Clear Selection</button>
+                                <button id="select-favorites" class="action-btn">Select Favorites</button>
+                            </div>
+                        </div>
                         <div class="word-selection-grid" id="word-selection-grid"></div>
                         <div class="selection-summary">
                             <span id="selected-count">0</span> words selected

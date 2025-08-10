@@ -51,6 +51,7 @@ class VocabularyApp {
         this.createToastContainer();
         this.loadPersonalization();
         this.loadQuizSettings();
+        this.setupDynamicThemes();
     }
 
     clearExistingData() {
@@ -351,6 +352,14 @@ class VocabularyApp {
         this.addEventListenerSafely('random-words', 'click', () => this.selectRandomWords());
         this.addEventListenerSafely('manual-select', 'click', () => this.showManualSelection());
         this.addEventListenerSafely('start-quiz', 'click', () => this.startQuizFromSelection());
+        
+        // Enhanced word selection controls
+        this.addEventListenerSafely('select-all-words', 'click', () => this.selectAllWords());
+        this.addEventListenerSafely('clear-selection', 'click', () => this.clearWordSelection());
+        this.addEventListenerSafely('select-favorites', 'click', () => this.selectFavoriteWords());
+        this.addEventListenerSafely('word-filter-category', 'change', () => this.filterWordSelection());
+        this.addEventListenerSafely('word-filter-difficulty', 'change', () => this.filterWordSelection());
+        this.addEventListenerSafely('word-search', 'input', () => this.filterWordSelection());
 
         // Repeat practice
         this.addEventListenerSafely('start-repeat-all', 'click', () => this.startRepeatAll());
@@ -2320,6 +2329,174 @@ class VocabularyApp {
             document.getElementById('quiz-show-definitions').checked = this.quizSettings.showDefinitions;
             document.getElementById('quiz-difficulty-filter').value = this.quizSettings.difficultyFilter;
         }
+    }
+
+    // Enhanced Word Selection Functions
+    selectAllWords() {
+        const visibleWords = this.getFilteredWordsForSelection();
+        this.selectedQuizWords = [...visibleWords];
+        this.updateWordSelectionDisplay();
+        this.updateSelectionSummary();
+        this.showToast(`Selected all ${visibleWords.length} words`, 'success');
+    }
+
+    clearWordSelection() {
+        this.selectedQuizWords = [];
+        this.updateWordSelectionDisplay();
+        this.updateSelectionSummary();
+        this.showToast('Selection cleared', 'info');
+    }
+
+    selectFavoriteWords() {
+        const favoriteWords = this.words.filter(word => this.favoriteWords.includes(word.id));
+        this.selectedQuizWords = [...favoriteWords];
+        this.updateWordSelectionDisplay();
+        this.updateSelectionSummary();
+        this.showToast(`Selected ${favoriteWords.length} favorite words`, 'success');
+    }
+
+    filterWordSelection() {
+        this.displayWordSelection();
+    }
+
+    getFilteredWordsForSelection() {
+        const categoryFilter = document.getElementById('word-filter-category')?.value || 'all';
+        const difficultyFilter = document.getElementById('word-filter-difficulty')?.value || 'all';
+        const searchTerm = document.getElementById('word-search')?.value.toLowerCase() || '';
+
+        return this.words.filter(word => {
+            const matchesCategory = categoryFilter === 'all' || word.category === categoryFilter;
+            const matchesDifficulty = difficultyFilter === 'all' || word.level === difficultyFilter;
+            const matchesSearch = !searchTerm || 
+                word.english.toLowerCase().includes(searchTerm) ||
+                word.turkish.toLowerCase().includes(searchTerm);
+            
+            return matchesCategory && matchesDifficulty && matchesSearch;
+        });
+    }
+
+    updateWordSelectionDisplay() {
+        const grid = document.getElementById('word-selection-grid');
+        if (!grid) return;
+
+        // Update visual state of all word items
+        const wordItems = grid.querySelectorAll('.word-selection-item');
+        wordItems.forEach(item => {
+            const wordId = item.dataset.wordId;
+            const isSelected = this.selectedQuizWords.some(w => w.id === wordId);
+            item.classList.toggle('selected', isSelected);
+        });
+    }
+
+    displayWordSelection() {
+        const grid = document.getElementById('word-selection-grid');
+        if (!grid) return;
+
+        const filteredWords = this.getFilteredWordsForSelection();
+        
+        // Populate category filter
+        const categoryFilter = document.getElementById('word-filter-category');
+        if (categoryFilter) {
+            const categories = [...new Set(this.words.map(w => w.category))];
+            categoryFilter.innerHTML = '<option value="all">All Categories</option>';
+            categories.forEach(cat => {
+                const option = document.createElement('option');
+                option.value = cat;
+                option.textContent = cat.charAt(0).toUpperCase() + cat.slice(1);
+                categoryFilter.appendChild(option);
+            });
+        }
+
+        grid.innerHTML = '';
+        
+        if (filteredWords.length === 0) {
+            grid.innerHTML = '<div class="no-words"><p>No words match your filters</p></div>';
+            return;
+        }
+
+        filteredWords.forEach(word => {
+            const isSelected = this.selectedQuizWords.some(w => w.id === word.id);
+            const isFavorite = this.favoriteWords.includes(word.id);
+            
+            const wordDiv = document.createElement('div');
+            wordDiv.className = `word-selection-item ${isSelected ? 'selected' : ''}`;
+            wordDiv.dataset.wordId = word.id;
+            
+            wordDiv.innerHTML = `
+                <div class="word-info">
+                    <strong>${word.english} ${isFavorite ? '❤️' : ''}</strong>
+                    <span>${word.turkish}</span>
+                    <small>${word.level ? word.level : ''} ${word.category ? '• ' + word.category : ''}</small>
+                </div>
+            `;
+            
+            wordDiv.addEventListener('click', () => this.toggleWordSelection(word));
+            grid.appendChild(wordDiv);
+        });
+    }
+
+    toggleWordSelection(word) {
+        const index = this.selectedQuizWords.findIndex(w => w.id === word.id);
+        if (index > -1) {
+            this.selectedQuizWords.splice(index, 1);
+        } else {
+            this.selectedQuizWords.push(word);
+        }
+        
+        this.updateWordSelectionDisplay();
+        this.updateSelectionSummary();
+    }
+
+    updateSelectionSummary() {
+        const countElement = document.getElementById('selected-count');
+        const startButton = document.getElementById('start-quiz');
+        
+        if (countElement) {
+            countElement.textContent = this.selectedQuizWords.length;
+        }
+        
+        if (startButton) {
+            startButton.disabled = this.selectedQuizWords.length === 0;
+        }
+    }
+
+    // Enhanced Theme System with Dynamic Effects
+    setupDynamicThemes() {
+        // Add mouse movement tracking for dynamic effects
+        document.addEventListener('mousemove', (e) => this.handleMouseMove(e));
+        
+        // Add window resize handler for responsive gradients
+        window.addEventListener('resize', () => this.updateDynamicEffects());
+    }
+
+    handleMouseMove(e) {
+        const x = (e.clientX / window.innerWidth) * 100;
+        const y = (e.clientY / window.innerHeight) * 100;
+        
+        // Update CSS custom properties for mouse-based effects
+        document.documentElement.style.setProperty('--mouse-x', `${x}%`);
+        document.documentElement.style.setProperty('--mouse-y', `${y}%`);
+        
+        // Apply dynamic shadow based on mouse position
+        const containers = document.querySelectorAll('.container');
+        containers.forEach(container => {
+            const rect = container.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            
+            const deltaX = (e.clientX - centerX) / 20;
+            const deltaY = (e.clientY - centerY) / 20;
+            
+            container.style.transform = `translate(${deltaX}px, ${deltaY}px)`;
+        });
+    }
+
+    updateDynamicEffects() {
+        // Recalculate and update any size-dependent effects
+        const cards = document.querySelectorAll('.word-item, .mode-btn, .category-card');
+        cards.forEach(card => {
+            card.style.transition = 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
+        });
     }
 
     // Utility Methods
