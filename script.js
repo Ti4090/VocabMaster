@@ -50,6 +50,7 @@ class VocabularyApp {
         this.initializeTheme();
         this.createToastContainer();
         this.loadPersonalization();
+        this.loadQuizSettings();
     }
 
     clearExistingData() {
@@ -320,7 +321,7 @@ class VocabularyApp {
         this.addEventListenerSafely('categories-btn', 'click', () => this.showScreen('categories'));
         this.addEventListenerSafely('difficult-words-btn', 'click', () => this.showDifficultWordsScreen());
         this.addEventListenerSafely('favorite-words-btn', 'click', () => this.showFavoriteWordsScreen());
-        this.addEventListenerSafely('practice-favorites', 'click', () => this.startFavoriteWordsPractice());
+
         this.addEventListenerSafely('notes-btn', 'click', () => this.showScreen('notes'));
 
         this.addEventListenerSafely('dictionary-btn', 'click', () => {
@@ -334,6 +335,7 @@ class VocabularyApp {
 
         // Learning mode buttons
         this.addEventListenerSafely('quiz-mode', 'click', () => this.startQuizMode());
+        this.addEventListenerSafely('personalize-quiz', 'click', () => this.showQuizPersonalization());
         this.addEventListenerSafely('learned-words-practice', 'click', () => this.startLearnedWordsPractice());
         this.addEventListenerSafely('difficult-words-practice', 'click', () => this.startDifficultWordsPractice());
         this.addEventListenerSafely('favorite-words-practice', 'click', () => this.startFavoriteWordsPractice());
@@ -391,6 +393,15 @@ class VocabularyApp {
         // Theme management
         this.addEventListenerSafely('theme-toggle', 'click', () => this.toggleThemeOptions());
         this.addEventListenerSafely('save-personalization', 'click', () => this.savePersonalization());
+        
+        // Modal event listeners
+        this.addEventListenerSafely('close-edit-modal', 'click', () => this.closeEditModal());
+        this.addEventListenerSafely('cancel-edit', 'click', () => this.closeEditModal());
+        this.addEventListenerSafely('edit-word-form', 'submit', (e) => this.saveWordEdit(e));
+        
+        // Quiz personalization
+        this.addEventListenerSafely('apply-quiz-settings', 'click', () => this.applyQuizSettings());
+        this.addEventListenerSafely('close-quiz-settings', 'click', () => this.hideQuizPersonalization());
         
         // Dictionary search and filters
         this.addEventListenerSafely('dictionary-search', 'input', () => this.filterDictionary());
@@ -1542,10 +1553,15 @@ class VocabularyApp {
             wordItem.className = 'word-item';
             
             const categoryName = this.categories.find(cat => cat.id === word.category)?.name || 'Unknown';
+            const isFavorite = this.favoriteWords.includes(word.id);
+            const heartIcon = isFavorite ? '❤️' : '🤍';
             
             wordItem.innerHTML = `
                 <div class="word-info">
-                    <h4>${word.english}</h4>
+                    <div class="word-header-with-heart">
+                        <h4>${word.english}</h4>
+                        <button class="favorite-heart-btn" onclick="app.toggleWordFavoriteInDictionary('${word.id}')" title="${isFavorite ? 'Remove from favorites' : 'Add to favorites'}">${heartIcon}</button>
+                    </div>
                     <p><strong>Turkish:</strong> ${word.turkish}</p>
                     <p><strong>Part of Speech:</strong> ${word.partOfSpeech || 'Not specified'}</p>
                     ${word.definition ? `<p><strong>Definition:</strong> ${word.definition}</p>` : ''}
@@ -1553,13 +1569,37 @@ class VocabularyApp {
                 </div>
                 <div class="word-actions-inline">
                     <button class="word-action-btn play" onclick="app.speakText('${word.english}')">🔊</button>
-                    <button class="word-action-btn edit" onclick="app.editWord('${word.id}')">✏️</button>
+                    <button class="word-action-btn edit" onclick="app.editWordModal('${word.id}')">✏️</button>
+                    <button class="word-action-btn quiz" onclick="app.startSingleWordQuiz('${word.id}')">🎯</button>
                     <button class="word-action-btn delete" onclick="app.deleteWord('${word.id}')">🗑️</button>
                 </div>
             `;
             
             container.appendChild(wordItem);
         });
+    }
+
+    toggleWordFavoriteInDictionary(wordId) {
+        const index = this.favoriteWords.indexOf(wordId);
+        if (index > -1) {
+            this.favoriteWords.splice(index, 1);
+            this.showToast('Removed from favorites', 'info');
+        } else {
+            this.favoriteWords.push(wordId);
+            this.showToast('Added to favorites!', 'success');
+        }
+        this.saveData();
+        this.updateStats();
+        this.filterDictionary(); // Refresh the display
+    }
+
+    startSingleWordQuiz(wordId) {
+        const word = this.words.find(w => w.id === wordId);
+        if (!word) return;
+        
+        this.selectedQuizWords = [word];
+        this.showScreen('learning');
+        this.startQuiz();
     }
 
     // Dictionary Screen
@@ -2184,9 +2224,107 @@ class VocabularyApp {
         }
     }
 
+    // Word Editing Modal
+    editWordModal(wordId) {
+        const word = this.words.find(w => w.id === wordId);
+        if (!word) return;
+
+        // Populate form
+        document.getElementById('edit-english').value = word.english;
+        document.getElementById('edit-turkish').value = word.turkish;
+        document.getElementById('edit-part-of-speech').value = word.partOfSpeech || '';
+        document.getElementById('edit-level').value = word.level || '';
+        document.getElementById('edit-definition').value = word.definition || '';
+        document.getElementById('edit-category').value = word.category || 'general';
+        
+        // Show modal
+        const modal = document.getElementById('edit-word-modal');
+        modal.classList.add('show');
+        modal.dataset.wordId = wordId;
+    }
+
+    closeEditModal() {
+        const modal = document.getElementById('edit-word-modal');
+        modal.classList.remove('show');
+        delete modal.dataset.wordId;
+    }
+
+    saveWordEdit(e) {
+        e.preventDefault();
+        const modal = document.getElementById('edit-word-modal');
+        const wordId = modal.dataset.wordId;
+        const word = this.words.find(w => w.id === wordId);
+        
+        if (!word) return;
+
+        // Update word data
+        word.english = document.getElementById('edit-english').value.trim();
+        word.turkish = document.getElementById('edit-turkish').value.trim();
+        word.partOfSpeech = document.getElementById('edit-part-of-speech').value;
+        word.level = document.getElementById('edit-level').value;
+        word.definition = document.getElementById('edit-definition').value.trim();
+        word.category = document.getElementById('edit-category').value;
+
+        this.saveData();
+        this.showToast('Word updated successfully!', 'success');
+        this.closeEditModal();
+        
+        // Refresh current view
+        if (this.currentScreen === 'dictionary') {
+            this.filterDictionary();
+        } else if (this.currentScreen === 'favorite-words') {
+            this.displayFavoriteWords();
+        } else if (this.currentScreen === 'difficult-words') {
+            this.displayDifficultWords();
+        }
+    }
+
+    // Enhanced Quiz Personalization
+    showQuizPersonalization() {
+        const panel = document.getElementById('quiz-personalization');
+        const isVisible = panel.style.display !== 'none';
+        panel.style.display = isVisible ? 'none' : 'block';
+    }
+
+    applyQuizSettings() {
+        this.quizSettings = {
+            repeatCount: parseInt(document.getElementById('quiz-repeat-count').value) || 1,
+            autoPronounce: document.getElementById('quiz-pronounce-auto').checked,
+            showDefinitions: document.getElementById('quiz-show-definitions').checked,
+            difficultyFilter: document.getElementById('quiz-difficulty-filter').value
+        };
+        
+        // Save settings
+        localStorage.setItem('vocabmaster_quiz_settings', JSON.stringify(this.quizSettings));
+        this.showToast('Quiz settings applied!', 'success');
+        this.hideQuizPersonalization();
+    }
+
+    hideQuizPersonalization() {
+        document.getElementById('quiz-personalization').style.display = 'none';
+    }
+
+    loadQuizSettings() {
+        const saved = localStorage.getItem('vocabmaster_quiz_settings');
+        this.quizSettings = saved ? JSON.parse(saved) : {
+            repeatCount: 1,
+            autoPronounce: true,
+            showDefinitions: true,
+            difficultyFilter: 'all'
+        };
+        
+        // Apply to form if elements exist
+        if (document.getElementById('quiz-repeat-count')) {
+            document.getElementById('quiz-repeat-count').value = this.quizSettings.repeatCount;
+            document.getElementById('quiz-pronounce-auto').checked = this.quizSettings.autoPronounce;
+            document.getElementById('quiz-show-definitions').checked = this.quizSettings.showDefinitions;
+            document.getElementById('quiz-difficulty-filter').value = this.quizSettings.difficultyFilter;
+        }
+    }
+
     // Utility Methods
     editWord(wordId) {
-        this.showToast('Edit functionality coming soon!', 'info');
+        this.editWordModal(wordId);
     }
 
     editCategory(categoryId) {

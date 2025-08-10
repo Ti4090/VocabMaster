@@ -127,10 +127,7 @@
                     <span class="btn-icon">💾</span>
                     Data Management
                 </button>
-                <button id="practice-favorites" class="main-btn warning">
-                    <span class="btn-icon">⭐</span>
-                    Practice Favorites
-                </button>
+
             </div>
         </div>
     </section>
@@ -153,6 +150,11 @@
                         <span class="mode-icon">🎯</span>
                         <span class="mode-title">Quiz Mode</span>
                         <span class="mode-desc">5+ word sets with 4 question types</span>
+                    </button>
+                    <button id="personalize-quiz" class="mode-btn special">
+                        <span class="mode-icon">⚙️</span>
+                        <span class="mode-title">Personalize Quiz</span>
+                        <span class="mode-desc">Customize your quiz experience</span>
                     </button>
                     <button id="learned-words-practice" class="mode-btn success">
                         <span class="mode-icon">🔄</span>
@@ -669,6 +671,95 @@
             </div>
         </div>
     </section>
+
+    <!-- Edit Word Modal -->
+    <div id="edit-word-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Edit Word</h3>
+                <button class="modal-close" id="close-edit-modal">&times;</button>
+            </div>
+            <form id="edit-word-form">
+                <div class="form-group">
+                    <label for="edit-english">English Word *</label>
+                    <input type="text" id="edit-english" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-turkish">Turkish Translation *</label>
+                    <input type="text" id="edit-turkish" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-part-of-speech">Part of Speech</label>
+                    <select id="edit-part-of-speech">
+                        <option value="">Select...</option>
+                        <option value="noun">Noun</option>
+                        <option value="verb">Verb</option>
+                        <option value="adjective">Adjective</option>
+                        <option value="adverb">Adverb</option>
+                        <option value="preposition">Preposition</option>
+                        <option value="pronoun">Pronoun</option>
+                        <option value="conjunction">Conjunction</option>
+                        <option value="interjection">Interjection</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="edit-level">Difficulty Level</label>
+                    <select id="edit-level">
+                        <option value="">Select...</option>
+                        <option value="beginner">Beginner</option>
+                        <option value="intermediate">Intermediate</option>
+                        <option value="advanced">Advanced</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="edit-definition">Definition</label>
+                    <textarea id="edit-definition" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="edit-category">Category</label>
+                    <select id="edit-category">
+                        <option value="general">General</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="main-btn secondary" id="cancel-edit">Cancel</button>
+                    <button type="submit" class="main-btn primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Quiz Personalization Panel -->
+    <div id="quiz-personalization" class="quiz-personalization" style="display: none;">
+        <h4>🎯 Personalize Your Quiz Experience</h4>
+        <div class="form-group">
+            <label for="quiz-repeat-count">How many times to repeat each word?</label>
+            <input type="number" id="quiz-repeat-count" min="1" max="10" value="1" placeholder="Number of repetitions">
+        </div>
+        <div class="form-group">
+            <label>
+                <input type="checkbox" id="quiz-pronounce-auto" checked>
+                Automatically pronounce words after questions
+            </label>
+        </div>
+        <div class="form-group">
+            <label>
+                <input type="checkbox" id="quiz-show-definitions" checked>
+                Show word definitions during quiz
+            </label>
+        </div>
+        <div class="form-group">
+            <label for="quiz-difficulty-filter">Filter by difficulty level:</label>
+            <select id="quiz-difficulty-filter">
+                <option value="all">All Levels</option>
+                <option value="beginner">Beginner Only</option>
+                <option value="intermediate">Intermediate Only</option>
+                <option value="advanced">Advanced Only</option>
+            </select>
+        </div>
+        <button id="apply-quiz-settings" class="main-btn primary">Apply Settings & Start Quiz</button>
+        <button id="close-quiz-settings" class="main-btn secondary">Close</button>
+    </div>
 
     <script src="script.js"></script>
 </body>
