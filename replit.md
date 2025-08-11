@@ -30,6 +30,8 @@ Recent User Requests (January 2025):
 - PDF generation functionality fully implemented and tested working (January 11, 2025)
 - Black theme completely overhauled to ensure proper black background with white text visibility throughout all sections (January 11, 2025)
 - Fixed text visibility issues in data management, categories, notes, and all words sections for black theme (January 11, 2025)
+- Fixed green theme to use actual natural green colors instead of teal/aqua palette (January 11, 2025)
+- Updated default theme to be more professional and subtle like a normal website, removing overly colorful elements (January 11, 2025)
 
 ## System Architecture
 
