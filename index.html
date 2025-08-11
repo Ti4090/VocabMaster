@@ -575,9 +575,9 @@
                 <h2>⚠️ Difficult Words</h2>
             </header>
 
-            <!-- Quiz Customization Panel -->
+            <!-- Enhanced Quiz Customization Panel -->
             <div class="quiz-customization" id="difficult-quiz-customization" style="display: none;">
-                <h3>📋 Quiz Settings</h3>
+                <h3>🎯 Personalized Quiz Settings</h3>
                 <div class="quiz-settings">
                     <div class="setting-group">
                         <label>Number of Words:</label>
@@ -593,14 +593,30 @@
                         <label>Quiz Type:</label>
                         <select id="difficult-quiz-type">
                             <option value="mixed">Mixed Quiz (All Types)</option>
-                            <option value="turkish-to-english-only">Turkish to English</option>
-                            <option value="english-to-turkish-only">English to Turkish</option>
-                            <option value="writing-only">Writing Practice</option>
-                            <option value="audio-only">Audio Practice</option>
+                            <option value="turkish-to-english-only">Turkish to English Only</option>
+                            <option value="english-to-turkish-only">English to Turkish Only</option>
+                            <option value="writing-only">Writing Practice Only</option>
+                            <option value="audio-only">Listening Practice Only</option>
                         </select>
                     </div>
+                    <div class="setting-group">
+                        <label>Word Selection:</label>
+                        <select id="difficult-word-selection">
+                            <option value="random" selected>Random Selection</option>
+                            <option value="alphabetical">Alphabetical Order</option>
+                            <option value="difficulty">By Difficulty Level</option>
+                            <option value="recent">Recently Added First</option>
+                        </select>
+                    </div>
+                    <div class="setting-group">
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="difficult-repeat-incorrect">
+                            <span class="checkmark-box"></span>
+                            Repeat incorrect answers at end
+                        </label>
+                    </div>
                 </div>
-                <button id="start-difficult-quiz" class="main-btn primary">🎯 Start Quiz</button>
+                <button id="start-difficult-quiz" class="main-btn primary">🎯 Start Personalized Quiz</button>
             </div>
 
             <div class="words-list" id="difficult-words-list">
@@ -623,9 +639,9 @@
                 <h2>⭐ Favorite Words</h2>
             </header>
 
-            <!-- Quiz Customization Panel -->
+            <!-- Enhanced Quiz Customization Panel -->
             <div class="quiz-customization" id="favorite-quiz-customization" style="display: none;">
-                <h3>📋 Quiz Settings</h3>
+                <h3>⭐ Personalized Favorite Words Quiz</h3>
                 <div class="quiz-settings">
                     <div class="setting-group">
                         <label>Number of Words:</label>
@@ -641,14 +657,30 @@
                         <label>Quiz Type:</label>
                         <select id="favorite-quiz-type">
                             <option value="mixed">Mixed Quiz (All Types)</option>
-                            <option value="turkish-to-english-only">Turkish to English</option>
-                            <option value="english-to-turkish-only">English to Turkish</option>
-                            <option value="writing-only">Writing Practice</option>
-                            <option value="audio-only">Audio Practice</option>
+                            <option value="turkish-to-english-only">Turkish to English Only</option>
+                            <option value="english-to-turkish-only">English to Turkish Only</option>
+                            <option value="writing-only">Writing Practice Only</option>
+                            <option value="audio-only">Listening Practice Only</option>
                         </select>
                     </div>
+                    <div class="setting-group">
+                        <label>Word Selection:</label>
+                        <select id="favorite-word-selection">
+                            <option value="random" selected>Random Selection</option>
+                            <option value="alphabetical">Alphabetical Order</option>
+                            <option value="difficulty">By Difficulty Level</option>
+                            <option value="recent">Recently Added First</option>
+                        </select>
+                    </div>
+                    <div class="setting-group">
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="favorite-repeat-incorrect">
+                            <span class="checkmark-box"></span>
+                            Repeat incorrect answers at end
+                        </label>
+                    </div>
                 </div>
-                <button id="start-favorite-quiz" class="main-btn primary">⭐ Start Quiz</button>
+                <button id="start-favorite-quiz" class="main-btn primary">⭐ Start Personalized Quiz</button>
             </div>
 
             <div class="words-list" id="favorite-words-list">

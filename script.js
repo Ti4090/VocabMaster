@@ -461,9 +461,9 @@ class VocabularyApp {
         this.addEventListenerSafely('dictionary-filter', 'change', () => this.filterDictionary());
         this.addEventListenerSafely('dictionary-sort', 'change', () => this.filterDictionary());
         
-        // Quiz customization buttons
-        this.addEventListenerSafely('start-favorite-quiz', 'click', () => this.startFavoriteQuiz());
-        this.addEventListenerSafely('start-difficult-quiz', 'click', () => this.startDifficultQuiz());
+        // Enhanced quiz customization buttons
+        this.addEventListenerSafely('start-favorite-quiz', 'click', () => this.startFavoriteQuizFromCustomization());
+        this.addEventListenerSafely('start-difficult-quiz', 'click', () => this.startDifficultQuizFromCustomization());
 
         // Theme options - use event delegation for better reliability
         document.addEventListener('click', (e) => {
@@ -867,17 +867,37 @@ class VocabularyApp {
             wordsToUse = wordsToUse.slice(0, parseInt(quizCount));
         }
 
-        // Set up quiz
-        this.currentQuizWords = wordsToUse;
+        // Set up quiz properly for the learning screen
+        this.selectedQuizWords = wordsToUse;
         this.currentQuizIndex = 0;
-        this.currentScore = 0;
-        this.currentAnswers = [];
-        this.quizMode = 'favorite-practice';
-        this.favoriteQuizType = quizType;
+        this.quizScore = 0;
+        this.quizResults = [];
+        this.quizPhase = this.getQuizPhaseFromType(quizType);
         
-        // Hide quiz selection and show quiz
-        document.getElementById('quiz-selection').style.display = 'none';
-        this.showQuizQuestion();
+        // Navigate to learning screen properly
+        this.showScreen('learning');
+        
+        // Hide word selection phase
+        const wordSelectionPhase = document.getElementById('word-selection-phase');
+        if (wordSelectionPhase) wordSelectionPhase.style.display = 'none';
+        
+        const quizPersonalization = document.getElementById('quiz-personalization');
+        if (quizPersonalization) quizPersonalization.style.display = 'none';
+        
+        // Start the actual quiz
+        this.startQuiz();
+    }
+
+    getQuizPhaseFromType(quizType) {
+        switch(quizType) {
+            case 'translation': return 'turkish-to-english-only';
+            case 'reverse': return 'english-to-turkish-only';
+            case 'writing': return 'writing-only';
+            case 'audio': return 'audio-only';
+            case 'mixed':
+            default:
+                return 'mixed';
+        }
     }
 
     startListeningPractice() {
@@ -1850,10 +1870,11 @@ class VocabularyApp {
         this.startQuiz();
     }
 
-    // Quiz customization functions
-    startFavoriteQuiz() {
+    // Enhanced Quiz customization functions with personalization
+    startFavoriteQuizFromCustomization() {
         const wordCount = document.getElementById('favorite-quiz-word-count').value;
         const quizType = document.getElementById('favorite-quiz-type').value;
+        const wordSelection = document.getElementById('favorite-word-selection').value;
         
         const favoriteWords = this.words.filter(word => this.favoriteWords.includes(word.id));
         
@@ -1862,15 +1883,14 @@ class VocabularyApp {
             return;
         }
         
-        // Select words based on count
-        let selectedWords = favoriteWords;
-        if (wordCount !== 'all') {
-            const count = parseInt(wordCount);
-            selectedWords = favoriteWords.slice(0, count);
-        }
+        // Select words based on personalization settings
+        let selectedWords = this.selectWordsBasedOnSettings(favoriteWords, {
+            count: wordCount,
+            selection: wordSelection
+        });
         
         this.selectedQuizWords = selectedWords;
-        this.quizPhase = quizType === 'mixed' ? 'mixed' : quizType;
+        this.quizPhase = this.getQuizPhaseFromType(quizType);
         
         // Hide quiz personalization and go directly to quiz
         this.hideQuizPersonalization();
@@ -1883,9 +1903,36 @@ class VocabularyApp {
         this.startQuiz();
     }
 
-    startDifficultQuiz() {
+    selectWordsBasedOnSettings(wordList, settings) {
+        let selectedWords = [...wordList];
+        
+        // Apply selection strategy
+        if (settings.selection === 'random') {
+            selectedWords = this.shuffleArray(selectedWords);
+        } else if (settings.selection === 'alphabetical') {
+            selectedWords.sort((a, b) => a.english.localeCompare(b.english));
+        } else if (settings.selection === 'difficulty') {
+            selectedWords.sort((a, b) => {
+                const difficultyOrder = { 'beginner': 1, 'intermediate': 2, 'advanced': 3 };
+                return (difficultyOrder[a.difficulty] || 2) - (difficultyOrder[b.difficulty] || 2);
+            });
+        } else if (settings.selection === 'recent') {
+            selectedWords.sort((a, b) => new Date(b.dateAdded || 0) - new Date(a.dateAdded || 0));
+        }
+        
+        // Apply word count limit
+        if (settings.count !== 'all') {
+            const count = parseInt(settings.count);
+            selectedWords = selectedWords.slice(0, count);
+        }
+        
+        return selectedWords;
+    }
+
+    startDifficultQuizFromCustomization() {
         const wordCount = document.getElementById('difficult-quiz-word-count').value;
         const quizType = document.getElementById('difficult-quiz-type').value;
+        const wordSelection = document.getElementById('difficult-word-selection').value;
         
         const difficultWords = this.words.filter(word => this.difficultWords.includes(word.id));
         
@@ -1894,15 +1941,14 @@ class VocabularyApp {
             return;
         }
         
-        // Select words based on count
-        let selectedWords = difficultWords;
-        if (wordCount !== 'all') {
-            const count = parseInt(wordCount);
-            selectedWords = difficultWords.slice(0, count);
-        }
+        // Select words based on personalization settings
+        let selectedWords = this.selectWordsBasedOnSettings(difficultWords, {
+            count: wordCount,
+            selection: wordSelection
+        });
         
         this.selectedQuizWords = selectedWords;
-        this.quizPhase = quizType === 'mixed' ? 'mixed' : quizType;
+        this.quizPhase = this.getQuizPhaseFromType(quizType);
         
         // Hide quiz personalization and go directly to quiz
         this.hideQuizPersonalization();
