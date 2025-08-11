@@ -726,10 +726,12 @@ class VocabularyApp {
         // Set up learned words for quiz directly
         this.selectedQuizWords = learnedWords;
         this.quizPhase = 'mixed';
+        this.currentQuizIndex = 0;
+        this.quizScore = 0;
+        this.quizAnswers = [];
         
-        // Hide word selection phase and start quiz
-        document.getElementById('word-selection-phase').style.display = 'none';
-        document.getElementById('quiz-personalization').style.display = 'none';
+        // Switch to quiz screen directly
+        this.showScreen('quiz');
         
         // Start the quiz directly
         this.startQuiz();
@@ -745,10 +747,12 @@ class VocabularyApp {
         // Set up difficult words for quiz directly  
         this.selectedQuizWords = difficultWords;
         this.quizPhase = 'mixed';
+        this.currentQuizIndex = 0;
+        this.quizScore = 0;
+        this.quizAnswers = [];
         
-        // Hide word selection phase and start quiz
-        document.getElementById('word-selection-phase').style.display = 'none';
-        document.getElementById('quiz-personalization').style.display = 'none';
+        // Switch to quiz screen directly
+        this.showScreen('quiz');
         
         // Start the quiz directly
         this.startQuiz();
@@ -764,10 +768,12 @@ class VocabularyApp {
         // Set up favorite words for quiz directly
         this.selectedQuizWords = favoriteWords;
         this.quizPhase = 'mixed';
+        this.currentQuizIndex = 0;
+        this.quizScore = 0;
+        this.quizAnswers = [];
         
-        // Hide word selection phase and start quiz
-        document.getElementById('word-selection-phase').style.display = 'none';
-        document.getElementById('quiz-personalization').style.display = 'none';
+        // Switch to quiz screen directly
+        this.showScreen('quiz');
         
         // Start the quiz directly
         this.startQuiz();
