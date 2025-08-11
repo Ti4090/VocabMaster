@@ -721,18 +721,64 @@ body {
     flex-wrap: wrap;
 }
 
-/* Word Card */
+/* Enhanced Animated Word Card */
 .word-card {
     background: white;
     border-radius: 16px;
     padding: 30px;
     box-shadow: 0 10px 30px rgba(0,0,0,0.2);
     animation: slideUp 0.4s ease-out;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.word-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+    transition: left 0.6s ease;
+}
+
+.word-card:hover::before {
+    left: 100%;
+}
+
+.word-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+    border: 2px solid var(--primary-color, #3498db);
+}
+
+.word-card:active {
+    transform: translateY(-6px) scale(1.01);
+    transition: all 0.1s ease;
 }
 
 @keyframes slideUp {
-    from { opacity: 0; transform: translateY(30px); }
-    to { opacity: 1; transform: translateY(0); }
+    from { 
+        opacity: 0; 
+        transform: translateY(30px) scale(0.95); 
+    }
+    to { 
+        opacity: 1; 
+        transform: translateY(0) scale(1); 
+    }
+}
+
+@keyframes wordCardPulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+.word-card.pulse {
+    animation: wordCardPulse 0.6s ease-in-out;
 }
 
 .word-header {
@@ -1213,13 +1259,60 @@ input[type="file"]:focus {
     padding: 25px;
     border-radius: 12px;
     box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-    transition: all 0.3s ease;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
     border-left: 4px solid #3498db;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.category-card::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(-90deg, transparent, rgba(var(--primary-color-rgb, 52, 152, 219), 0.1), transparent);
+    transition: right 0.6s ease;
+}
+
+.category-card:hover::after {
+    right: 100%;
 }
 
 .category-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    transform: translateY(-5px) scale(1.03);
+    box-shadow: 
+        0 12px 30px rgba(0,0,0,0.2),
+        0 0 25px rgba(var(--primary-color-rgb, 52, 152, 219), 0.15);
+    border-left-width: 6px;
+}
+
+.category-card:active {
+    transform: translateY(-3px) scale(1.01);
+    transition: all 0.15s ease;
+}
+
+/* Category card entrance animation */
+.category-card {
+    animation: fadeInUp 0.6s ease-out backwards;
+}
+
+.category-card:nth-child(1) { animation-delay: 0s; }
+.category-card:nth-child(2) { animation-delay: 0.1s; }
+.category-card:nth-child(3) { animation-delay: 0.2s; }
+.category-card:nth-child(4) { animation-delay: 0.3s; }
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
 }
 
 .category-card h3 {
@@ -1287,15 +1380,76 @@ input[type="file"]:focus {
     padding: 20px;
     border-radius: 12px;
     box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-    transition: all 0.3s ease;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
     display: flex;
     justify-content: space-between;
     align-items: center;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    border: 2px solid transparent;
+}
+
+.word-item::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--primary-color, #3498db), var(--accent-color, #74b9ff));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s ease;
+}
+
+.word-item:hover::before {
+    transform: scaleX(1);
 }
 
 .word-item:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+    transform: translateY(-5px) scale(1.02);
+    box-shadow: 
+        0 8px 25px rgba(0,0,0,0.15),
+        0 0 20px rgba(var(--primary-color-rgb, 52, 152, 219), 0.1);
+    border-color: var(--primary-color, #3498db);
+}
+
+.word-item:active {
+    transform: translateY(-3px) scale(1.01);
+    transition: all 0.1s ease;
+}
+
+/* Word item slide-in animation */
+.word-item {
+    animation: slideInFromLeft 0.5s ease-out forwards;
+}
+
+.word-item:nth-child(2) { animation-delay: 0.1s; }
+.word-item:nth-child(3) { animation-delay: 0.2s; }
+.word-item:nth-child(4) { animation-delay: 0.3s; }
+.word-item:nth-child(5) { animation-delay: 0.4s; }
+
+@keyframes slideInFromLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-50px) rotateY(-15deg);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0) rotateY(0deg);
+    }
+}
+
+/* Word item interaction feedback */
+.word-item.clicked {
+    animation: wordItemClick 0.3s ease-out;
+}
+
+@keyframes wordItemClick {
+    0% { transform: scale(1); }
+    50% { transform: scale(0.95); }
+    100% { transform: scale(1); }
 }
 
 .word-info {
@@ -7026,6 +7180,130 @@ input:focus, textarea:focus, select:focus, button:focus {
     background: #333333 !important;
     color: #ffffff !important;
     border-color: rgba(255, 255, 255, 0.5) !important;
+}
+
+/* Enhanced Word Card Interactions - Additional Animations */
+
+/* Word card favorite/unfavorite animation */
+.word-item.favorited {
+    animation: favoriteGlow 0.8s ease-out;
+}
+
+@keyframes favoriteGlow {
+    0% { box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+    50% { 
+        box-shadow: 
+            0 0 30px rgba(255, 193, 7, 0.6),
+            0 5px 15px rgba(0,0,0,0.2);
+        transform: scale(1.05);
+    }
+    100% { box-shadow: 0 4px 15px rgba(255, 193, 7, 0.3); }
+}
+
+/* Word card difficulty marking animation */
+.word-item.marked-difficult {
+    animation: difficultyPulse 0.6s ease-out;
+}
+
+@keyframes difficultyPulse {
+    0% { border-color: transparent; }
+    50% { 
+        border-color: #f44336;
+        box-shadow: 0 0 20px rgba(244, 67, 54, 0.4);
+        transform: scale(1.03);
+    }
+    100% { border-color: #f44336; }
+}
+
+/* Word card learning completion animation */
+.word-item.learned {
+    animation: learningComplete 1s ease-out;
+}
+
+@keyframes learningComplete {
+    0% { transform: scale(1); }
+    25% { 
+        transform: scale(1.1) rotate(2deg);
+        box-shadow: 0 0 25px rgba(76, 175, 80, 0.5);
+    }
+    50% { 
+        transform: scale(1.05) rotate(-1deg);
+        background: rgba(76, 175, 80, 0.1);
+    }
+     75% { transform: scale(1.02) rotate(0.5deg); }
+    100% { 
+        transform: scale(1) rotate(0deg);
+        border-color: #4CAF50;
+    }
+}
+
+/* Floating animation for special word cards */
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+}
+
+.word-item.floating {
+    animation: float 3s ease-in-out infinite;
+}
+
+/* Word action button enhanced animations */
+.word-action-btn {
+    position: relative;
+    overflow: hidden;
+}
+
+.word-action-btn::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    transition: width 0.3s ease, height 0.3s ease;
+}
+
+.word-action-btn:hover::before {
+    width: 100px;
+    height: 100px;
+}
+
+/* Word card data loading skeleton animation */
+.word-item.loading {
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+}
+
+/* Word card swipe/delete animation */
+.word-item.swiping-right {
+    animation: swipeRight 0.3s ease-out forwards;
+}
+
+.word-item.swiping-left {
+    animation: swipeLeft 0.3s ease-out forwards;
+}
+
+@keyframes swipeRight {
+    to {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+}
+
+@keyframes swipeLeft {
+    to {
+        transform: translateX(-100%);
+        opacity: 0;
+    }
 }
 
 /* Comprehensive black theme text fixes */
