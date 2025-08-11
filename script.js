@@ -73,6 +73,7 @@ class VocabularyApp {
         this.loadQuizSettings();
         this.setupDynamicThemes();
         this.initializeVoiceRecognition();
+        this.initializeSpeechSynthesis();
         this.initializeAdvancedEffects();
         this.loadSocialData();
         this.initializeAchievements();
@@ -385,6 +386,7 @@ class VocabularyApp {
         this.addEventListenerSafely('reverse-translation-practice', 'click', () => this.startReverseTranslationPractice());
         this.addEventListenerSafely('writing-practice', 'click', () => this.startWritingPractice());
         this.addEventListenerSafely('voice-skip-word', 'click', () => this.skipVoiceWord());
+        this.addEventListenerSafely('pronunciation-practice-btn', 'click', () => this.startPronunciationPractice());
 
         // Quiz selection
         this.addEventListenerSafely('random-words', 'click', () => this.selectRandomWords());
@@ -2878,6 +2880,8 @@ class VocabularyApp {
         this.currentVoiceWordIndex = 0;
         this.voiceResults = [];
         this.recognitionTimeout = null;
+        this.pronunciationScores = [];
+        this.currentPronunciationWord = null;
         
         // Check if speech recognition is supported
         if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
@@ -2886,8 +2890,9 @@ class VocabularyApp {
                 this.recognition = new SpeechRecognition();
                 
                 this.recognition.continuous = false;
-                this.recognition.interimResults = false;
+                this.recognition.interimResults = true;
                 this.recognition.lang = 'en-US';
+                this.recognition.maxAlternatives = 3;
                 this.recognition.maxAlternatives = 1;
                 
                 this.recognition.onstart = () => this.onRecognitionStart();
@@ -2896,6 +2901,7 @@ class VocabularyApp {
                 this.recognition.onend = () => this.onRecognitionEnd();
                 
                 console.log('Voice recognition initialized successfully');
+                this.setupVoiceRecognitionEvents();
             } catch (error) {
                 console.error('Error initializing voice recognition:', error);
                 this.recognition = null;
@@ -5915,6 +5921,409 @@ Report created on ${analysis.userInfo.reportDate} at ${analysis.userInfo.reportT
 
 Keep learning and expanding your vocabulary! 🚀📚
         `.trim();
+    }
+
+    // Initialize Speech Synthesis for pronunciation practice
+    initializeSpeechSynthesis() {
+        this.speechSynthesis = window.speechSynthesis;
+        this.currentVoice = null;
+        this.voiceRate = 0.8;
+        this.voicePitch = 1;
+        this.pronunciationScores = [];
+        this.currentPronunciationWord = null;
+        this.pronunciationWords = [];
+        this.currentPronunciationIndex = 0;
+        
+        if (this.speechSynthesis) {
+            this.loadVoices();
+            
+            if (this.speechSynthesis.onvoiceschanged !== undefined) {
+                this.speechSynthesis.onvoiceschanged = () => this.loadVoices();
+            }
+            
+            console.log('Speech synthesis initialized successfully');
+        } else {
+            console.warn('Speech synthesis not supported in this browser');
+        }
+    }
+
+    loadVoices() {
+        const voices = this.speechSynthesis.getVoices();
+        this.currentVoice = voices.find(voice => 
+            voice.lang.startsWith('en') && voice.localService
+        ) || voices.find(voice => voice.lang.startsWith('en')) || voices[0];
+    }
+
+    speakWord(word, rate = this.voiceRate) {
+        if (!this.speechSynthesis || !word) return;
+        this.speechSynthesis.cancel();
+        
+        const utterance = new SpeechSynthesisUtterance(word);
+        utterance.voice = this.currentVoice;
+        utterance.rate = rate;
+        utterance.pitch = this.voicePitch;
+        utterance.volume = 1;
+        
+        this.speechSynthesis.speak(utterance);
+    }
+
+    startPronunciationPractice() {
+        if (this.words.length === 0) {
+            this.showToast('No words available for pronunciation practice.', 'warning');
+            return;
+        }
+
+        this.showScreen('learning');
+        this.showPronunciationInterface();
+        this.pronunciationWords = this.getRandomWords(5);
+        this.currentPronunciationIndex = 0;
+        this.pronunciationScores = [];
+        this.startPronunciationSession();
+    }
+
+    showPronunciationInterface() {
+        document.getElementById('word-selection-phase').style.display = 'none';
+        document.getElementById('quiz-phase').style.display = 'none';
+        document.getElementById('word-display').style.display = 'none';
+        
+        let pronunciationInterface = document.getElementById('pronunciation-practice');
+        if (!pronunciationInterface) {
+            this.createPronunciationInterface();
+        } else {
+            pronunciationInterface.style.display = 'block';
+        }
+    }
+
+    createPronunciationInterface() {
+        const learningScreen = document.getElementById('learning-screen');
+        
+        const pronunciationHTML = `
+            <div id="pronunciation-practice" class="pronunciation-container">
+                <div class="pronunciation-header">
+                    <h3>🎤 Pronunciation Practice</h3>
+                    <p>Listen to the word, then speak it clearly into your microphone</p>
+                    <div class="practice-progress">
+                        <span id="pronunciation-progress">Word 1 of 5</span>
+                        <div class="progress-bar">
+                            <div id="pronunciation-progress-fill" class="progress-fill"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="pronunciation-word-card">
+                    <div class="word-display">
+                        <h2 id="pronunciation-word">Welcome</h2>
+                        <p id="pronunciation-translation">Hoş geldiniz</p>
+                        <p class="word-phonetic" id="pronunciation-phonetic">/ˈwelkəm/</p>
+                    </div>
+                    
+                    <div class="pronunciation-controls">
+                        <button id="play-pronunciation" class="pronunciation-btn primary">
+                            <span class="btn-icon">🔊</span>
+                            <span>Listen</span>
+                        </button>
+                        <button id="start-pronunciation-recording" class="pronunciation-btn secondary">
+                            <span class="btn-icon" id="pronunciation-mic-icon">🎤</span>
+                            <span id="pronunciation-recording-text">Speak Now</span>
+                        </button>
+                        <button id="skip-pronunciation" class="pronunciation-btn tertiary">
+                            <span class="btn-icon">⏭️</span>
+                            <span>Skip</span>
+                        </button>
+                    </div>
+                    
+                    <div class="voice-feedback" id="pronunciation-voice-feedback" style="display: none;">
+                        <div class="transcript-display">
+                            <p>You said: <span id="pronunciation-voice-transcript"></span></p>
+                        </div>
+                        <div class="accuracy-display">
+                            <div class="accuracy-score">
+                                <span class="score-label">Accuracy:</span>
+                                <span id="pronunciation-accuracy-percentage" class="score-value">0%</span>
+                                <div class="score-bar">
+                                    <div id="pronunciation-accuracy-bar-fill" class="score-bar-fill"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="feedback-message">
+                            <p id="pronunciation-feedback-text">Great job!</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="pronunciation-navigation">
+                    <button id="back-to-learning-modes" class="nav-btn">← Back to Learning</button>
+                </div>
+            </div>
+        `;
+        
+        learningScreen.insertAdjacentHTML('beforeend', pronunciationHTML);
+        this.setupPronunciationEventListeners();
+    }
+
+    setupPronunciationEventListeners() {
+        this.addEventListenerSafely('play-pronunciation', 'click', () => {
+            if (this.currentPronunciationWord) {
+                this.speakWord(this.currentPronunciationWord.english);
+            }
+        });
+        
+        this.addEventListenerSafely('start-pronunciation-recording', 'click', () => {
+            this.togglePronunciationRecording();
+        });
+        
+        this.addEventListenerSafely('skip-pronunciation', 'click', () => {
+            this.nextPronunciationWord();
+        });
+        
+        this.addEventListenerSafely('back-to-learning-modes', 'click', () => {
+            this.exitPronunciationPractice();
+        });
+    }
+
+    togglePronunciationRecording() {
+        if (!this.recognition) {
+            this.showToast('Voice recognition not supported in this browser.', 'error');
+            return;
+        }
+        
+        if (this.isListening) {
+            this.recognition.stop();
+        } else {
+            this.startPronunciationRecording();
+        }
+    }
+
+    startPronunciationRecording() {
+        if (!this.currentPronunciationWord) return;
+        
+        try {
+            const micIcon = document.getElementById('pronunciation-mic-icon');
+            const recordingText = document.getElementById('pronunciation-recording-text');
+            const recordingBtn = document.getElementById('start-pronunciation-recording');
+            
+            micIcon.textContent = '🔴';
+            recordingText.textContent = 'Listening...';
+            recordingBtn.classList.add('recording');
+            
+            this.recognition.onresult = (event) => {
+                let finalTranscript = '';
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    if (event.results[i].isFinal) {
+                        finalTranscript += event.results[i][0].transcript;
+                    }
+                }
+                
+                if (finalTranscript) {
+                    this.processPronunciationResult(finalTranscript.trim().toLowerCase());
+                }
+            };
+            
+            this.recognition.onend = () => {
+                micIcon.textContent = '🎤';
+                recordingText.textContent = 'Speak Now';
+                recordingBtn.classList.remove('recording');
+            };
+            
+            this.recognition.start();
+        } catch (error) {
+            console.error('Error starting pronunciation recording:', error);
+            this.showToast('Could not start voice recognition. Please try again.', 'error');
+        }
+    }
+
+    processPronunciationResult(spokenText) {
+        if (!this.currentPronunciationWord) return;
+
+        const targetWord = this.currentPronunciationWord.english.toLowerCase();
+        const accuracy = this.calculatePronunciationAccuracy(spokenText, targetWord);
+        
+        this.pronunciationScores.push({
+            word: this.currentPronunciationWord,
+            spoken: spokenText,
+            target: targetWord,
+            accuracy: accuracy,
+            timestamp: Date.now()
+        });
+
+        document.getElementById('pronunciation-voice-transcript').textContent = spokenText;
+        this.showPronunciationFeedback(accuracy, spokenText, targetWord);
+        
+        setTimeout(() => {
+            this.nextPronunciationWord();
+        }, 2500);
+    }
+
+    calculatePronunciationAccuracy(spoken, target) {
+        if (spoken === target) return 100;
+        
+        const distance = this.levenshteinDistance(spoken, target);
+        const maxLength = Math.max(spoken.length, target.length);
+        const similarity = ((maxLength - distance) / maxLength) * 100;
+        
+        if (spoken.includes(target) || target.includes(spoken)) {
+            return Math.max(similarity, 75);
+        }
+        
+        return Math.max(similarity, 0);
+    }
+
+    levenshteinDistance(str1, str2) {
+        const matrix = [];
+        
+        for (let i = 0; i <= str2.length; i++) {
+            matrix[i] = [i];
+        }
+        
+        for (let j = 0; j <= str1.length; j++) {
+            matrix[0][j] = j;
+        }
+        
+        for (let i = 1; i <= str2.length; i++) {
+            for (let j = 1; j <= str1.length; j++) {
+                if (str2.charAt(i - 1) === str1.charAt(j - 1)) {
+                    matrix[i][j] = matrix[i - 1][j - 1];
+                } else {
+                    matrix[i][j] = Math.min(
+                        matrix[i - 1][j - 1] + 1,
+                        matrix[i][j - 1] + 1,
+                        matrix[i - 1][j] + 1
+                    );
+                }
+            }
+        }
+        
+        return matrix[str2.length][str1.length];
+    }
+
+    startPronunciationSession() {
+        if (this.pronunciationWords.length === 0) {
+            this.showToast('No words selected for pronunciation practice.', 'warning');
+            return;
+        }
+        
+        this.currentPronunciationIndex = 0;
+        this.displayCurrentPronunciationWord();
+    }
+
+    displayCurrentPronunciationWord() {
+        if (this.currentPronunciationIndex >= this.pronunciationWords.length) {
+            this.completePronunciationSession();
+            return;
+        }
+        
+        this.currentPronunciationWord = this.pronunciationWords[this.currentPronunciationIndex];
+        
+        document.getElementById('pronunciation-word').textContent = this.currentPronunciationWord.english;
+        document.getElementById('pronunciation-translation').textContent = this.currentPronunciationWord.turkish;
+        document.getElementById('pronunciation-phonetic').textContent = this.generatePhonetic(this.currentPronunciationWord.english);
+        
+        document.getElementById('pronunciation-progress').textContent = 
+            `Word ${this.currentPronunciationIndex + 1} of ${this.pronunciationWords.length}`;
+        
+        const progressPercentage = ((this.currentPronunciationIndex) / this.pronunciationWords.length) * 100;
+        document.getElementById('pronunciation-progress-fill').style.width = `${progressPercentage}%`;
+        
+        document.getElementById('pronunciation-voice-feedback').style.display = 'none';
+        
+        setTimeout(() => {
+            this.speakWord(this.currentPronunciationWord.english);
+        }, 500);
+    }
+
+    generatePhonetic(word) {
+        const phoneticMap = {
+            'hello': '/həˈloʊ/',
+            'world': '/wɜːrld/',
+            'welcome': '/ˈwelkəm/',
+            'good': '/ɡʊd/',
+            'morning': '/ˈmɔːrnɪŋ/',
+            'evening': '/ˈiːvnɪŋ/',
+            'night': '/naɪt/',
+            'please': '/pliːz/',
+            'thank': '/θæŋk/',
+            'you': '/juː/',
+            'water': '/ˈwɔːtər/',
+            'food': '/fuːd/',
+            'house': '/haʊs/',
+            'book': '/bʊk/',
+            'time': '/taɪm/',
+            'love': '/lʌv/',
+            'happy': '/ˈhæpi/',
+            'family': '/ˈfæməli/',
+            'friend': '/frend/',
+            'school': '/skuːl/'
+        };
+        
+        return phoneticMap[word.toLowerCase()] || `/${word}/`;
+    }
+
+    showPronunciationFeedback(accuracy, spoken, target) {
+        const feedbackContainer = document.getElementById('pronunciation-voice-feedback');
+        const accuracyPercentage = document.getElementById('pronunciation-accuracy-percentage');
+        const accuracyBarFill = document.getElementById('pronunciation-accuracy-bar-fill');
+        const feedbackText = document.getElementById('pronunciation-feedback-text');
+        
+        feedbackContainer.style.display = 'block';
+        
+        accuracyPercentage.textContent = `${Math.round(accuracy)}%`;
+        accuracyBarFill.style.width = `${accuracy}%`;
+        
+        if (accuracy >= 90) {
+            accuracyBarFill.className = 'score-bar-fill excellent';
+            feedbackText.textContent = 'Excellent pronunciation! 🎉';
+        } else if (accuracy >= 75) {
+            accuracyBarFill.className = 'score-bar-fill good';
+            feedbackText.textContent = 'Good job! Keep practicing! 👍';
+        } else if (accuracy >= 60) {
+            accuracyBarFill.className = 'score-bar-fill fair';
+            feedbackText.textContent = 'Not bad! Try to pronounce more clearly. 🔄';
+        } else {
+            accuracyBarFill.className = 'score-bar-fill poor';
+            feedbackText.textContent = 'Keep trying! Listen carefully and repeat. 💪';
+        }
+        
+        if (spoken !== target) {
+            feedbackText.innerHTML += `<br><small>Expected: "${target}" | You said: "${spoken}"</small>`;
+        }
+    }
+
+    nextPronunciationWord() {
+        this.currentPronunciationIndex++;
+        this.displayCurrentPronunciationWord();
+    }
+
+    completePronunciationSession() {
+        if (this.pronunciationScores.length === 0) {
+            this.showToast('No pronunciation attempts recorded.', 'info');
+        } else {
+            const averageAccuracy = this.pronunciationScores.reduce((sum, score) => sum + score.accuracy, 0) / this.pronunciationScores.length;
+            this.showToast(`Pronunciation practice completed! Average accuracy: ${Math.round(averageAccuracy)}%`, 'success');
+        }
+        
+        setTimeout(() => {
+            this.exitPronunciationPractice();
+        }, 2000);
+    }
+
+    exitPronunciationPractice() {
+        if (this.isListening && this.recognition) {
+            this.recognition.stop();
+        }
+        if (this.speechSynthesis) {
+            this.speechSynthesis.cancel();
+        }
+        
+        const pronunciationInterface = document.getElementById('pronunciation-practice');
+        if (pronunciationInterface) {
+            pronunciationInterface.style.display = 'none';
+        }
+        
+        document.getElementById('word-selection-phase').style.display = 'block';
+        
+        this.currentPronunciationWord = null;
+        this.pronunciationWords = [];
+        this.currentPronunciationIndex = 0;
     }
 }
 
