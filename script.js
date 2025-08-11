@@ -465,9 +465,16 @@ class VocabularyApp {
         this.addEventListenerSafely('start-favorite-quiz', 'click', () => this.startFavoriteQuiz());
         this.addEventListenerSafely('start-difficult-quiz', 'click', () => this.startDifficultQuiz());
 
-        // Theme options
-        document.querySelectorAll('.theme-option').forEach(option => {
-            option.addEventListener('click', (e) => this.changeTheme(e.target.dataset.theme));
+        // Theme options - use event delegation for better reliability
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('theme-option')) {
+                e.preventDefault();
+                e.stopPropagation();
+                const theme = e.target.dataset.theme;
+                if (theme) {
+                    this.changeTheme(theme);
+                }
+            }
         });
 
         // Close theme options when clicking outside
@@ -2229,13 +2236,28 @@ class VocabularyApp {
 
     // Theme Management
     initializeTheme() {
-        const savedTheme = this.userPreferences.theme;
+        // Load theme from multiple possible sources for reliability
+        let savedTheme = this.userPreferences.theme || 
+                        localStorage.getItem('vocabularyTheme') || 
+                        localStorage.getItem('selectedTheme') || 
+                        'default';
+        
+        // Ensure valid theme
+        const validThemes = ['default', 'white', 'black', 'green', 'orange', 'red', 'blue', 'pink'];
+        if (!validThemes.includes(savedTheme)) {
+            savedTheme = 'default';
+        }
+        
+        // Apply theme immediately and store consistently
+        this.userPreferences.theme = savedTheme;
         this.applyTheme(savedTheme);
         
-        // Update active theme option
-        document.querySelectorAll('.theme-option').forEach(option => {
-            option.classList.toggle('active', option.dataset.theme === savedTheme);
-        });
+        // Wait for DOM to be ready before updating theme options
+        setTimeout(() => {
+            document.querySelectorAll('.theme-option').forEach(option => {
+                option.classList.toggle('active', option.dataset.theme === savedTheme);
+            });
+        }, 100);
     }
 
     toggleThemeOptions() {
@@ -2245,23 +2267,42 @@ class VocabularyApp {
     }
 
     changeTheme(theme) {
+        // Ensure theme change is reliable and immediate
         this.userPreferences.theme = theme;
-        this.applyTheme(theme);
+        
+        // Force immediate theme application
+        document.body.setAttribute('data-theme', theme);
+        localStorage.setItem('vocabularyTheme', theme);
+        
         this.saveData();
         
-        // Update active theme option
-        document.querySelectorAll('.theme-option').forEach(option => {
-            option.classList.toggle('active', option.dataset.theme === theme);
-        });
+        // Update active theme option with a slight delay to ensure DOM is ready
+        setTimeout(() => {
+            document.querySelectorAll('.theme-option').forEach(option => {
+                option.classList.toggle('active', option.dataset.theme === theme);
+            });
+        }, 50);
         
-        // Keep theme options visible after selection so user can see the change
-        // They can click outside to close if needed
+        // Close theme options after selection
+        setTimeout(() => {
+            const options = document.getElementById('theme-options');
+            if (options) options.style.display = 'none';
+        }, 100);
         
         this.showToast(`Theme changed to ${theme}`, 'success');
     }
 
     applyTheme(theme) {
-        document.body.setAttribute('data-theme', theme);
+        // Force immediate theme application with error handling
+        try {
+            document.body.setAttribute('data-theme', theme);
+            localStorage.setItem('vocabularyTheme', theme);
+            
+            // Also store in legacy location for compatibility
+            localStorage.setItem('selectedTheme', theme);
+        } catch (error) {
+            console.error('Error applying theme:', error);
+        }
     }
 
     // Toast Notifications
