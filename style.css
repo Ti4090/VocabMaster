@@ -1285,9 +1285,20 @@ body {
     margin-bottom: 30px;
 }
 
+[data-theme="black"] .add-note-section {
+    background: #1a1a1a !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.3) !important;
+}
+
 .add-note-section h3 {
     margin-bottom: 20px;
     color: #2c3e50;
+}
+
+[data-theme="black"] .add-note-section h3,
+[data-theme="black"] .add-note-section * {
+    color: #ffffff !important;
 }
 
 .note-form {
@@ -5163,6 +5174,46 @@ button, input, textarea, select {
     color: #ffffff !important;
 }
 
+/* Black theme data management specific fixes */
+[data-theme="black"] .data-management-screen,
+[data-theme="black"] .categories-screen,
+[data-theme="black"] .notes-screen,
+[data-theme="black"] .dictionary-screen {
+    background: #000000 !important;
+}
+
+[data-theme="black"] .data-management-screen *,
+[data-theme="black"] .categories-screen *,
+[data-theme="black"] .notes-screen *,
+[data-theme="black"] .dictionary-screen * {
+    color: #ffffff !important;
+}
+
+[data-theme="black"] .data-management-screen .container,
+[data-theme="black"] .categories-screen .container,
+[data-theme="black"] .notes-screen .container,
+[data-theme="black"] .dictionary-screen .container {
+    background: #1a1a1a !important;
+    border: 1px solid rgba(255, 255, 255, 0.3) !important;
+}
+
+/* Black theme screen-specific comprehensive fixes */
+[data-theme="black"] #data-management-screen,
+[data-theme="black"] #categories-screen,
+[data-theme="black"] #notes-screen,
+[data-theme="black"] #dictionary-screen,
+[data-theme="black"] #statistics-screen {
+    background: #000000 !important;
+}
+
+[data-theme="black"] #data-management-screen *,
+[data-theme="black"] #categories-screen *,
+[data-theme="black"] #notes-screen *,
+[data-theme="black"] #dictionary-screen *,
+[data-theme="black"] #statistics-screen * {
+    color: #ffffff !important;
+}
+
 /* Remove data management specific overrides - now using consistent container rules */
 
 /* Social Features Styling */
@@ -6654,6 +6705,80 @@ input:focus, textarea:focus, select:focus, button:focus {
 [data-theme="black"] .help-panel *,
 [data-theme="black"] .data-panel * {
     color: #ffffff !important;
+}
+
+/* Additional black theme specific fixes */
+[data-theme="black"] .data-management-section,
+[data-theme="black"] .category-management,
+[data-theme="black"] .notes-section,
+[data-theme="black"] .all-words-section,
+[data-theme="black"] .word-list,
+[data-theme="black"] .category-list,
+[data-theme="black"] .notes-list {
+    background: #000000 !important;
+    color: #ffffff !important;
+}
+
+[data-theme="black"] .data-management-section *,
+[data-theme="black"] .category-management *,
+[data-theme="black"] .notes-section *,
+[data-theme="black"] .all-words-section *,
+[data-theme="black"] .word-list *,
+[data-theme="black"] .category-list *,
+[data-theme="black"] .notes-list * {
+    color: #ffffff !important;
+}
+
+/* Fix specific text elements in black theme */
+[data-theme="black"] .create-category-text,
+[data-theme="black"] .add-note-text,
+[data-theme="black"] .word-entry,
+[data-theme="black"] .category-entry,
+[data-theme="black"] .note-entry {
+    color: #ffffff !important;
+    background: #1a1a1a !important;
+}
+
+[data-theme="black"] .section-content,
+[data-theme="black"] .content-area,
+[data-theme="black"] .management-panel {
+    background: #000000 !important;
+    color: #ffffff !important;
+}
+
+/* Comprehensive black theme text fixes */
+[data-theme="black"] button,
+[data-theme="black"] .btn,
+[data-theme="black"] .button,
+[data-theme="black"] a,
+[data-theme="black"] span,
+[data-theme="black"] p,
+[data-theme="black"] div,
+[data-theme="black"] label,
+[data-theme="black"] .text,
+[data-theme="black"] .title,
+[data-theme="black"] .description {
+    color: #ffffff !important;
+}
+
+[data-theme="black"] .screen,
+[data-theme="black"] .screen-content,
+[data-theme="black"] .content,
+[data-theme="black"] .panel,
+[data-theme="black"] .section {
+    background: #000000 !important;
+    color: #ffffff !important;
+}
+
+/* Fix any remaining white/light backgrounds in black theme */
+[data-theme="black"] .card,
+[data-theme="black"] .item,
+[data-theme="black"] .entry,
+[data-theme="black"] .list-item,
+[data-theme="black"] .grid-item {
+    background: #1a1a1a !important;
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.3) !important;
 }
 
 [data-theme="black"] .feature-card h4 {

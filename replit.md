@@ -27,6 +27,9 @@ Recent User Requests (January 2025):
 - Fixed all theme definitions to ensure consistent article/component visibility across all 8 themes (January 10, 2025)
 - Comprehensive theme overhaul: white, black, green, orange, red, blue, pink, and default themes now fully support all UI components (January 10, 2025)
 - Complete removal of all social features and replacement with comprehensive statistics and PDF generation system (January 10, 2025)
+- PDF generation functionality fully implemented and tested working (January 11, 2025)
+- Black theme completely overhauled to ensure proper black background with white text visibility throughout all sections (January 11, 2025)
+- Fixed text visibility issues in data management, categories, notes, and all words sections for black theme (January 11, 2025)
 
 ## System Architecture
 
