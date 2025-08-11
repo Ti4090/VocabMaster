@@ -1904,6 +1904,92 @@ input[type="file"]:focus {
     color: #ffffff !important;
 }
 
+/* Black theme quiz text visibility fixes */
+[data-theme="black"] .quiz-question,
+[data-theme="black"] .quiz-option,
+[data-theme="black"] .quiz-option span,
+[data-theme="black"] .quiz-option div,
+[data-theme="black"] .quiz-option p,
+[data-theme="black"] .quiz-feedback,
+[data-theme="black"] .quiz-result,
+[data-theme="black"] .quiz-score,
+[data-theme="black"] .quiz-progress,
+[data-theme="black"] #quiz-phase-title,
+[data-theme="black"] .quiz-question-area,
+[data-theme="black"] .quiz-input-area {
+    color: #ffffff !important;
+    background: transparent !important;
+}
+
+[data-theme="black"] .quiz-option {
+    background: #1a1a1a !important;
+    border-color: rgba(255, 255, 255, 0.3) !important;
+}
+
+[data-theme="black"] .quiz-option:hover {
+    background: #333333 !important;
+    border-color: rgba(255, 255, 255, 0.5) !important;
+}
+
+[data-theme="black"] .quiz-option.selected {
+    background: rgba(255, 255, 255, 0.1) !important;
+    border-color: #ffffff !important;
+}
+
+[data-theme="black"] .quiz-option.correct {
+    background: rgba(34, 197, 94, 0.2) !important;
+    border-color: #22c55e !important;
+    color: #ffffff !important;
+}
+
+[data-theme="black"] .quiz-option.incorrect {
+    background: rgba(239, 68, 68, 0.2) !important;
+    border-color: #ef4444 !important;
+    color: #ffffff !important;
+}
+
+/* Black theme practice/difficult words section fixes */
+[data-theme="black"] .words-list,
+[data-theme="black"] .word-list,
+[data-theme="black"] .difficult-words-list,
+[data-theme="black"] .favorite-words-list,
+[data-theme="black"] .practice-words {
+    background: #000000 !important;
+    color: #ffffff !important;
+}
+
+[data-theme="black"] .words-list *,
+[data-theme="black"] .word-list *,
+[data-theme="black"] .difficult-words-list *,
+[data-theme="black"] .favorite-words-list *,
+[data-theme="black"] .practice-words * {
+    color: #ffffff !important;
+}
+
+[data-theme="black"] .word-item {
+    background: #1a1a1a !important;
+    border-color: rgba(255, 255, 255, 0.3) !important;
+    color: #ffffff !important;
+}
+
+[data-theme="black"] .word-item * {
+    color: #ffffff !important;
+}
+
+[data-theme="black"] .word-info,
+[data-theme="black"] .word-content,
+[data-theme="black"] .word-details,
+[data-theme="black"] .word-translation {
+    color: #ffffff !important;
+    background: transparent !important;
+}
+
+[data-theme="black"] .no-words,
+[data-theme="black"] .no-words h3,
+[data-theme="black"] .no-words p {
+    color: #ffffff !important;
+}
+
 /* Pink Theme */
 [data-theme="pink"] {
     --primary-color: #ed64a6;
@@ -6904,6 +6990,42 @@ input:focus, textarea:focus, select:focus, button:focus {
 [data-theme="black"] .management-panel {
     background: #000000 !important;
     color: #ffffff !important;
+}
+
+/* Comprehensive black theme text visibility master override */
+[data-theme="black"] .quiz-customization,
+[data-theme="black"] .quiz-customization *,
+[data-theme="black"] .setting-group,
+[data-theme="black"] .setting-group *,
+[data-theme="black"] .quiz-container,
+[data-theme="black"] .quiz-container *,
+[data-theme="black"] .practice-section,
+[data-theme="black"] .practice-section *,
+[data-theme="black"] .difficult-words-screen,
+[data-theme="black"] .difficult-words-screen *,
+[data-theme="black"] .favorite-words-screen,
+[data-theme="black"] .favorite-words-screen *,
+[data-theme="black"] .learning-screen,
+[data-theme="black"] .learning-screen * {
+    color: #ffffff !important;
+}
+
+[data-theme="black"] button,
+[data-theme="black"] .main-btn,
+[data-theme="black"] .quiz-type-btn,
+[data-theme="black"] .action-btn {
+    background: #1a1a1a !important;
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.3) !important;
+}
+
+[data-theme="black"] button:hover,
+[data-theme="black"] .main-btn:hover,
+[data-theme="black"] .quiz-type-btn:hover,
+[data-theme="black"] .action-btn:hover {
+    background: #333333 !important;
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.5) !important;
 }
 
 /* Comprehensive black theme text fixes */
