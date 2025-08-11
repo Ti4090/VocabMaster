@@ -1818,6 +1818,8 @@ class VocabularyApp {
         if (existingWord) {
             this.showValidationError('english-error', 'This word already exists');
             return;
+
+           
         }
 
         // Handle image upload
