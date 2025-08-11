@@ -726,15 +726,31 @@ class VocabularyApp {
         // Set up learned words for quiz directly
         this.selectedQuizWords = learnedWords;
         this.quizPhase = 'mixed';
+        
+        // Reset quiz state completely
         this.currentQuizIndex = 0;
+        this.currentQuizStep = 0;
         this.quizScore = 0;
+        this.quizCorrectAnswers = 0;
         this.quizAnswers = [];
+        this.currentWordIndex = 0;
+        this.currentQuestionTypeIndex = 0;
+        this.wordAnswerHistory = {};
         
-        // Switch to quiz screen directly
-        this.showScreen('quiz');
+        // Switch to learning screen first, then to quiz
+        this.showScreen('learning');
         
-        // Start the quiz directly
-        this.startQuiz();
+        // Force show quiz phase and hide other phases
+        setTimeout(() => {
+            document.getElementById('word-selection-phase').style.display = 'none';
+            document.getElementById('quiz-phase').style.display = 'block';
+            document.getElementById('quiz-results').style.display = 'none';
+            document.getElementById('quiz-personalization').style.display = 'none';
+            document.getElementById('word-display').style.display = 'none';
+            
+            // Start the quiz
+            this.startQuiz();
+        }, 100);
     }
 
     startDifficultWordsPractice() {
@@ -747,15 +763,31 @@ class VocabularyApp {
         // Set up difficult words for quiz directly  
         this.selectedQuizWords = difficultWords;
         this.quizPhase = 'mixed';
+        
+        // Reset quiz state completely
         this.currentQuizIndex = 0;
+        this.currentQuizStep = 0;
         this.quizScore = 0;
+        this.quizCorrectAnswers = 0;
         this.quizAnswers = [];
+        this.currentWordIndex = 0;
+        this.currentQuestionTypeIndex = 0;
+        this.wordAnswerHistory = {};
         
-        // Switch to quiz screen directly
-        this.showScreen('quiz');
+        // Switch to learning screen first, then to quiz
+        this.showScreen('learning');
         
-        // Start the quiz directly
-        this.startQuiz();
+        // Force show quiz phase and hide other phases
+        setTimeout(() => {
+            document.getElementById('word-selection-phase').style.display = 'none';
+            document.getElementById('quiz-phase').style.display = 'block';
+            document.getElementById('quiz-results').style.display = 'none';
+            document.getElementById('quiz-personalization').style.display = 'none';
+            document.getElementById('word-display').style.display = 'none';
+            
+            // Start the quiz
+            this.startQuiz();
+        }, 100);
     }
 
     startFavoriteWordsPractice() {
@@ -765,18 +797,36 @@ class VocabularyApp {
             return;
         }
         
-        // Set up favorite words for quiz directly
+        console.log('Starting favorite words practice with', favoriteWords.length, 'words'); // Debug
+        
+        // Set up favorite words for quiz directly - ensure proper initialization
         this.selectedQuizWords = favoriteWords;
         this.quizPhase = 'mixed';
+        
+        // Reset quiz state completely
         this.currentQuizIndex = 0;
+        this.currentQuizStep = 0;
         this.quizScore = 0;
+        this.quizCorrectAnswers = 0;
         this.quizAnswers = [];
+        this.currentWordIndex = 0;
+        this.currentQuestionTypeIndex = 0;
+        this.wordAnswerHistory = {};
         
-        // Switch to quiz screen directly
-        this.showScreen('quiz');
+        // Switch to learning screen first, then to quiz
+        this.showScreen('learning');
         
-        // Start the quiz directly
-        this.startQuiz();
+        // Force show quiz phase and hide other phases
+        setTimeout(() => {
+            document.getElementById('word-selection-phase').style.display = 'none';
+            document.getElementById('quiz-phase').style.display = 'block';
+            document.getElementById('quiz-results').style.display = 'none';
+            document.getElementById('quiz-personalization').style.display = 'none';
+            document.getElementById('word-display').style.display = 'none';
+            
+            // Start the quiz
+            this.startQuiz();
+        }, 100);
     }
 
     showFavoriteWordsQuizInterface() {
