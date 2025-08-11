@@ -924,6 +924,95 @@ body {
     margin: 0 auto;
 }
 
+/* File Input Styling */
+input[type="file"] {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    background: #ffffff;
+    font-size: 1rem;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    color: #2c3e50;
+}
+
+input[type="file"]:hover {
+    border-color: #3498db;
+    background: #f8f9fa;
+}
+
+input[type="file"]:focus {
+    outline: none;
+    border-color: #3498db;
+    box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+}
+
+/* File input styling for different themes */
+[data-theme="black"] input[type="file"] {
+    background: #2d2d2d !important;
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.3) !important;
+}
+
+[data-theme="black"] input[type="file"]:hover {
+    background: #3d3d3d !important;
+    border-color: rgba(255, 255, 255, 0.5) !important;
+}
+
+[data-theme="black"] input[type="file"]:focus {
+    border-color: #ffffff !important;
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.1) !important;
+}
+
+[data-theme="white"] input[type="file"] {
+    background: #ffffff !important;
+    color: #000000 !important;
+    border-color: #dee2e6 !important;
+}
+
+[data-theme="green"] input[type="file"] {
+    background: rgba(255, 255, 255, 0.95) !important;
+    color: #14532d !important;
+    border-color: rgba(34, 197, 94, 0.3) !important;
+}
+
+[data-theme="green"] input[type="file"]:hover {
+    border-color: #22c55e !important;
+    background: #f0fdf4 !important;
+}
+
+[data-theme="orange"] input[type="file"] {
+    background: rgba(255, 255, 255, 0.95) !important;
+    color: #5a1f15 !important;
+    border-color: rgba(253, 116, 108, 0.3) !important;
+}
+
+[data-theme="red"] input[type="file"] {
+    background: rgba(255, 255, 255, 0.95) !important;
+    color: #721c24 !important;
+    border-color: rgba(248, 113, 113, 0.3) !important;
+}
+
+[data-theme="blue"] input[type="file"] {
+    background: rgba(255, 255, 255, 0.95) !important;
+    color: #1e3a8a !important;
+    border-color: rgba(59, 130, 246, 0.3) !important;
+}
+
+[data-theme="pink"] input[type="file"] {
+    background: rgba(255, 255, 255, 0.95) !important;
+    color: #702459 !important;
+    border-color: rgba(237, 100, 166, 0.3) !important;
+}
+
+[data-theme="default"] input[type="file"] {
+    background: rgba(255, 255, 255, 0.95) !important;
+    color: #1e293b !important;
+    border-color: #cbd5e1 !important;
+}
+
 .form-group {
     margin-bottom: 25px;
 }
