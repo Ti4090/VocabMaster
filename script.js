@@ -2462,20 +2462,32 @@ class VocabularyApp {
         
         this.saveData();
         
-        // Update active theme option with a slight delay to ensure DOM is ready
+        // Close theme options immediately
+        document.getElementById('theme-options').style.display = 'none';
+        
+        // Update active theme option 
         setTimeout(() => {
             document.querySelectorAll('.theme-option').forEach(option => {
-                option.classList.toggle('active', option.dataset.theme === theme);
+                option.classList.remove('active');
+                if (option.dataset.theme === theme) {
+                    option.classList.add('active');
+                }
             });
         }, 50);
         
-        // Close theme options after selection
-        setTimeout(() => {
-            const options = document.getElementById('theme-options');
-            if (options) options.style.display = 'none';
-        }, 100);
+        // Show confirmation with proper theme name
+        const themeNames = {
+            'default': 'Default',
+            'white': 'White',
+            'black': 'Black',
+            'green': 'Green',
+            'orange': 'Orange',
+            'red': 'Red',
+            'blue': 'Blue',
+            'pink': 'Rose Pink'
+        };
         
-        this.showToast(`Theme changed to ${theme}`, 'success');
+        this.showToast(`Theme changed to ${themeNames[theme] || theme}`, 'success');
     }
 
     applyTheme(theme) {

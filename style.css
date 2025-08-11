@@ -1784,15 +1784,21 @@ input[type="file"]:focus {
 }
 
 .theme-toggle {
-    background: rgba(255,255,255,0.9);
-    border: none;
-    padding: 12px;
+    background: rgba(255,255,255,0.95);
+    border: 2px solid rgba(0,0,0,0.1);
+    padding: 15px;
     border-radius: 50%;
-    font-size: 1.2rem;
+    font-size: 1.3rem;
     cursor: pointer;
     box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-    backdrop-filter: blur(10px);
+    backdrop-filter: blur(15px);
     transition: all 0.3s ease;
+    min-width: 50px;
+    min-height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
 }
 
 .theme-toggle:hover {
@@ -1845,20 +1851,23 @@ input[type="file"]:focus {
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 12px 8px;
-    border: 2px solid rgba(0, 0, 0, 0.1) !important;
-    border-radius: 8px;
-    background: rgba(255, 255, 255, 0.95) !important;
+    padding: 15px 10px;
+    border: 3px solid rgba(0, 0, 0, 0.1) !important;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.98) !important;
     cursor: pointer;
     transition: all 0.3s ease;
     text-decoration: none;
-    gap: 6px;
+    gap: 8px;
+    min-height: 70px;
+    user-select: none;
 }
 
 .theme-option:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    transform: translateY(-3px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
     border-color: var(--primary-color) !important;
+    background: rgba(255, 255, 255, 1) !important;
 }
 
 .theme-color {
@@ -1913,6 +1922,8 @@ input[type="file"]:focus {
     background: var(--primary-color) !important;
     color: white !important;
     border-color: var(--primary-color) !important;
+    box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+    transform: translateY(-2px);
 }
 
 .theme-option.active .theme-name {
