@@ -7176,6 +7176,10 @@ input:focus, textarea:focus, select:focus, button:focus {
 [data-theme="black"] .favorite-words-screen *,
 [data-theme="black"] .learning-screen,
 [data-theme="black"] .learning-screen *,
+[data-theme="black"] .word-selection,
+[data-theme="black"] .word-selection *,
+[data-theme="black"] .learning-mode-grid,
+[data-theme="black"] .learning-mode-grid *,
 [data-theme="black"] .data-management-screen,
 [data-theme="black"] .data-management-screen *,
 [data-theme="black"] .categories-screen,
@@ -7194,8 +7198,39 @@ input:focus, textarea:focus, select:focus, button:focus {
 [data-theme="black"] .notes-screen,
 [data-theme="black"] .dictionary-screen,
 [data-theme="black"] .difficult-words-screen,
-[data-theme="black"] .favorite-words-screen {
+[data-theme="black"] .favorite-words-screen,
+[data-theme="black"] .learning-screen {
     background: #000000 !important;
+}
+
+/* Learning screen text visibility fixes for all themes */
+.learning-screen h2,
+.learning-screen h3,
+.learning-screen p,
+.word-selection h3,
+.word-selection p,
+.mode-btn .mode-title,
+.mode-btn .mode-desc,
+.quiz-personalization h3,
+.quiz-personalization p,
+.quiz-container h3,
+.quiz-container p {
+    color: var(--text-color) !important;
+}
+
+/* Black theme specific learning screen fixes */
+[data-theme="black"] .learning-screen h2,
+[data-theme="black"] .learning-screen h3,
+[data-theme="black"] .learning-screen p,
+[data-theme="black"] .word-selection h3,
+[data-theme="black"] .word-selection p,
+[data-theme="black"] .mode-btn .mode-title,
+[data-theme="black"] .mode-btn .mode-desc,
+[data-theme="black"] .quiz-personalization h3,
+[data-theme="black"] .quiz-personalization p,
+[data-theme="black"] .quiz-container h3,
+[data-theme="black"] .quiz-container p {
+    color: #ffffff !important;
 }
 
 [data-theme="black"] button,
@@ -7222,9 +7257,27 @@ input:focus, textarea:focus, select:focus, button:focus {
     color: #ffffff !important;
 }
 
-/* All black theme elements must have white text */
-[data-theme="black"] *:not(button):not(.main-btn):not(.action-btn):not(.mode-btn):not(.quiz-option) {
+/* All black theme elements must have white text - COMPREHENSIVE FIX */
+[data-theme="black"] *:not(.main-btn):not(.action-btn):not(.mode-btn):not(.quiz-option):not(button) {
     color: #ffffff !important;
+}
+
+/* All theme elements text visibility universal fix */
+[data-theme] .learning-screen,
+[data-theme] .learning-screen *,
+[data-theme] .word-selection,
+[data-theme] .word-selection *,
+[data-theme] .learning-mode-grid,
+[data-theme] .learning-mode-grid *,
+[data-theme] .mode-desc,
+[data-theme] .mode-title,
+[data-theme] .quiz-personalization,
+[data-theme] .quiz-personalization *,
+[data-theme] .quiz-container,
+[data-theme] .quiz-container *,
+[data-theme] .quiz-phase,
+[data-theme] .quiz-phase * {
+    color: inherit !important;
 }
 
 /* Black theme form elements */
@@ -7255,6 +7308,62 @@ input:focus, textarea:focus, select:focus, button:focus {
 /* Word card favorite/unfavorite animation */
 .word-item.favorited {
     animation: favoriteGlow 0.8s ease-out;
+}
+
+/* COMPREHENSIVE TEXT VISIBILITY FIXES - FINAL */
+
+/* Learning screen text fixes for all themes */
+.learning-screen h2,
+.learning-screen h3,
+.learning-screen p,
+.word-selection h3,
+.word-selection p,
+.mode-title,
+.mode-desc,
+.mode-btn .mode-title,
+.mode-btn .mode-desc {
+    color: var(--text-color) !important;
+}
+
+/* Ensure learning mode buttons display text correctly */
+.mode-btn.primary .mode-title,
+.mode-btn.primary .mode-desc,
+.mode-btn.success .mode-title,
+.mode-btn.success .mode-desc,
+.mode-btn.danger .mode-title,
+.mode-btn.danger .mode-desc,
+.mode-btn.warning .mode-title,
+.mode-btn.warning .mode-desc,
+.mode-btn.info .mode-title,
+.mode-btn.info .mode-desc,
+.mode-btn.audio .mode-title,
+.mode-btn.audio .mode-desc,
+.mode-btn.translate .mode-title,
+.mode-btn.translate .mode-desc,
+.mode-btn.reverse .mode-title,
+.mode-btn.reverse .mode-desc,
+.mode-btn.write .mode-title,
+.mode-btn.write .mode-desc {
+    color: white !important;
+}
+
+/* All themes learning screen text fixes */
+[data-theme] .learning-screen h2,
+[data-theme] .learning-screen h3,
+[data-theme] .learning-screen p,
+[data-theme] .word-selection h3,
+[data-theme] .word-selection p {
+    color: var(--text-color) !important;
+}
+
+/* Black theme learning screen comprehensive fixes */
+[data-theme="black"] .learning-screen h2,
+[data-theme="black"] .learning-screen h3,
+[data-theme="black"] .learning-screen p,
+[data-theme="black"] .word-selection h3,
+[data-theme="black"] .word-selection p,
+[data-theme="black"] .screen-header h2 {
+    color: #ffffff !important;
 }
 
 @keyframes favoriteGlow {
