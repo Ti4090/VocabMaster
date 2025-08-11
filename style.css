@@ -7332,7 +7332,11 @@ input:focus, textarea:focus, select:focus, button:focus {
 .mode-title,
 .mode-desc,
 .mode-btn .mode-title,
-.mode-btn .mode-desc,
+.mode-btn .mode-desc {
+    color: var(--text-color) !important;
+}
+
+/* Quiz elements get black text by default */
 .quiz-question,
 .quiz-option,
 #quiz-phase-title,
@@ -7340,10 +7344,10 @@ input:focus, textarea:focus, select:focus, button:focus {
 .quiz-result,
 .quiz-score,
 .quiz-progress {
-    color: var(--text-color) !important;
+    color: #000000 !important;
 }
 
-/* Quiz interface universal text fixes - MAKE TEXT BLACK FOR VISIBILITY */
+/* UNIVERSAL QUIZ TEXT VISIBILITY - BLACK TEXT FOR ALL THEMES */
 .quiz-container,
 .quiz-container *,
 .quiz-question-area,
@@ -7359,8 +7363,42 @@ input:focus, textarea:focus, select:focus, button:focus {
 .quiz-score,
 .quiz-progress,
 .quiz-input-area,
-.quiz-input-area * {
+.quiz-input-area *,
+.quiz-navigation,
+.quiz-navigation *,
+.quiz-header,
+.quiz-header * {
     color: #000000 !important;
+}
+
+/* Quiz option buttons - ensure black text visibility */
+.quiz-option {
+    color: #000000 !important;
+    background: #ffffff !important;
+    border: 2px solid #cccccc !important;
+}
+
+.quiz-option:hover {
+    background: #f0f0f0 !important;
+    color: #000000 !important;
+}
+
+.quiz-option.selected {
+    background: #e3f2fd !important;
+    color: #000000 !important;
+    border-color: #2196f3 !important;
+}
+
+.quiz-option.correct {
+    background: #c8e6c9 !important;
+    color: #000000 !important;
+    border-color: #4caf50 !important;
+}
+
+.quiz-option.incorrect {
+    background: #ffcdd2 !important;
+    color: #000000 !important;
+    border-color: #f44336 !important;
 }
 
 /* Ensure learning mode buttons display text correctly */
@@ -7420,37 +7458,56 @@ input:focus, textarea:focus, select:focus, button:focus {
     background: transparent !important;
 }
 
-/* Override black text for other themes - ensure visibility */
+/* FORCE BLACK TEXT FOR ALL THEMES EXCEPT BLACK THEME */
 [data-theme="white"] .quiz-container,
 [data-theme="white"] .quiz-container *,
 [data-theme="white"] .quiz-question,
 [data-theme="white"] .quiz-option,
 [data-theme="white"] #quiz-phase-title,
+[data-theme="white"] .quiz-feedback,
+[data-theme="white"] .quiz-navigation *,
 [data-theme="green"] .quiz-container,
 [data-theme="green"] .quiz-container *,
 [data-theme="green"] .quiz-question,
 [data-theme="green"] .quiz-option,
 [data-theme="green"] #quiz-phase-title,
+[data-theme="green"] .quiz-feedback,
+[data-theme="green"] .quiz-navigation *,
 [data-theme="orange"] .quiz-container,
 [data-theme="orange"] .quiz-container *,
 [data-theme="orange"] .quiz-question,
 [data-theme="orange"] .quiz-option,
 [data-theme="orange"] #quiz-phase-title,
+[data-theme="orange"] .quiz-feedback,
+[data-theme="orange"] .quiz-navigation *,
 [data-theme="red"] .quiz-container,
 [data-theme="red"] .quiz-container *,
 [data-theme="red"] .quiz-question,
 [data-theme="red"] .quiz-option,
 [data-theme="red"] #quiz-phase-title,
+[data-theme="red"] .quiz-feedback,
+[data-theme="red"] .quiz-navigation *,
 [data-theme="blue"] .quiz-container,
 [data-theme="blue"] .quiz-container *,
 [data-theme="blue"] .quiz-question,
 [data-theme="blue"] .quiz-option,
 [data-theme="blue"] #quiz-phase-title,
+[data-theme="blue"] .quiz-feedback,
+[data-theme="blue"] .quiz-navigation *,
 [data-theme="pink"] .quiz-container,
 [data-theme="pink"] .quiz-container *,
 [data-theme="pink"] .quiz-question,
 [data-theme="pink"] .quiz-option,
-[data-theme="pink"] #quiz-phase-title {
+[data-theme="pink"] #quiz-phase-title,
+[data-theme="pink"] .quiz-feedback,
+[data-theme="pink"] .quiz-navigation *,
+[data-theme] .quiz-container,
+[data-theme] .quiz-container *,
+[data-theme] .quiz-question,
+[data-theme] .quiz-option,
+[data-theme] #quiz-phase-title,
+[data-theme] .quiz-feedback,
+[data-theme] .quiz-navigation * {
     color: #000000 !important;
 }
 
