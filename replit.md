@@ -38,6 +38,8 @@ Recent User Requests (January 2025):
 - Fixed favorite words quiz screen to show actual quiz interface instead of just word information (January 11, 2025)
 - Added comprehensive personalization options for difficult and favorite word quizzes with word count, quiz type, and selection strategy settings (January 11, 2025)
 - Restored and enhanced black theme text visibility fixes for all quiz, data management, categories, and notes sections (January 11, 2025)
+- Implemented comprehensive daily practice system with automatic new-day detection and learned word review (January 11, 2025)
+- Added pronunciation practice system with voice recognition, accuracy scoring, and real-time feedback (January 11, 2025)
 
 ## System Architecture
 
@@ -59,6 +61,21 @@ Recent User Requests (January 2025):
 - **Randomized Questions**: Shuffles question order for better learning experience
 - **Favorite Words Quiz**: Dedicated quiz interface for favorite words with multiple quiz types and customizable settings
 - **Comprehensive Progress Analysis**: Detailed analytics with performance scoring, personalized recommendations, and downloadable reports
+
+### Daily Practice System
+- **Automatic New-Day Detection**: System automatically detects when user visits on a new day and prompts for daily practice
+- **Learned Words Review**: Daily practice focuses on previously learned words to reinforce memory retention
+- **Interactive Multiple Choice**: Dynamic question generation with various question types (Turkish meaning, definitions, usage examples)
+- **Streak Tracking**: Maintains daily practice streaks with motivational messages and achievement milestones
+- **Progress Visualization**: Real-time progress tracking with completion statistics and accuracy scoring
+- **Flexible Options**: Users can start daily practice immediately, skip for later, or dismiss the prompt
+
+### Pronunciation Practice System
+- **Speech Synthesis Integration**: Uses Web Speech API for native English pronunciation playback
+- **Voice Recognition**: Advanced speech recognition with real-time accuracy scoring using Levenshtein distance algorithm
+- **Phonetic Representations**: Displays IPA phonetic transcriptions for correct pronunciation guidance
+- **Accuracy Feedback**: Visual and textual feedback with color-coded accuracy indicators and improvement suggestions
+- **Session Management**: Structured practice sessions with progress tracking and completion statistics
 
 ### Statistics & Analytics System
 - **Four-Tab Interface**: Overview, Detailed Analysis, Progress Tracking, and Reports & PDF Generation

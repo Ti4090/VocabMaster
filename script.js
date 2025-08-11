@@ -74,6 +74,7 @@ class VocabularyApp {
         this.setupDynamicThemes();
         this.initializeVoiceRecognition();
         this.initializeSpeechSynthesis();
+        this.initializeDailyPractice();
         this.initializeAdvancedEffects();
         this.loadSocialData();
         this.initializeAchievements();
@@ -387,6 +388,9 @@ class VocabularyApp {
         this.addEventListenerSafely('writing-practice', 'click', () => this.startWritingPractice());
         this.addEventListenerSafely('voice-skip-word', 'click', () => this.skipVoiceWord());
         this.addEventListenerSafely('pronunciation-practice-btn', 'click', () => this.startPronunciationPractice());
+        this.addEventListenerSafely('start-daily-practice', 'click', () => this.startDailyPractice());
+        this.addEventListenerSafely('skip-daily-practice', 'click', () => this.skipDailyPractice());
+        this.addEventListenerSafely('close-daily-practice', 'click', () => this.closeDailyPractice());
 
         // Quiz selection
         this.addEventListenerSafely('random-words', 'click', () => this.selectRandomWords());
@@ -6324,6 +6328,523 @@ Keep learning and expanding your vocabulary! 🚀📚
         this.currentPronunciationWord = null;
         this.pronunciationWords = [];
         this.currentPronunciationIndex = 0;
+    }
+
+    // Daily Practice System
+    initializeDailyPractice() {
+        this.dailyPracticeData = {
+            lastPracticeDate: null,
+            streak: 0,
+            totalDays: 0,
+            currentWords: [],
+            currentIndex: 0,
+            scores: [],
+            isActive: false
+        };
+        
+        this.loadDailyPracticeData();
+        this.checkDailyPractice();
+    }
+
+    loadDailyPracticeData() {
+        const saved = localStorage.getItem('vocabmaster_daily_practice');
+        if (saved) {
+            this.dailyPracticeData = { ...this.dailyPracticeData, ...JSON.parse(saved) };
+        }
+    }
+
+    saveDailyPracticeData() {
+        localStorage.setItem('vocabmaster_daily_practice', JSON.stringify(this.dailyPracticeData));
+    }
+
+    checkDailyPractice() {
+        const today = new Date().toDateString();
+        const lastPractice = this.dailyPracticeData.lastPracticeDate;
+        
+        // Check if it's a new day and user has learned words
+        if (lastPractice !== today && this.learnedWords.size > 0) {
+            setTimeout(() => {
+                this.showDailyPracticePrompt();
+            }, 1000);
+        }
+    }
+
+    showDailyPracticePrompt() {
+        const learnedWordsArray = Array.from(this.learnedWords).map(id => 
+            this.words.find(w => w.id === id)
+        ).filter(word => word);
+        
+        if (learnedWordsArray.length === 0) return;
+        
+        // Create daily practice prompt overlay
+        const promptHTML = `
+            <div id="daily-practice-overlay" class="daily-practice-overlay">
+                <div class="daily-practice-prompt">
+                    <div class="prompt-header">
+                        <h2>🌅 Daily Practice Time!</h2>
+                        <p>Review your learned words to maintain your progress</p>
+                    </div>
+                    
+                    <div class="practice-stats">
+                        <div class="stat-item">
+                            <span class="stat-number">${learnedWordsArray.length}</span>
+                            <span class="stat-label">Words to Review</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">${this.dailyPracticeData.streak}</span>
+                            <span class="stat-label">Day Streak</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">${Math.ceil(learnedWordsArray.length / 2)}</span>
+                            <span class="stat-label">Minutes</span>
+                        </div>
+                    </div>
+                    
+                    <div class="prompt-message">
+                        <p>Keep your vocabulary fresh with a quick daily review!</p>
+                        <p class="practice-benefit">Daily practice helps move words to long-term memory 🧠</p>
+                    </div>
+                    
+                    <div class="prompt-actions">
+                        <button id="start-daily-practice" class="daily-btn primary">
+                            ✨ Start Daily Practice
+                        </button>
+                        <button id="skip-daily-practice" class="daily-btn secondary">
+                            ⏭️ Maybe Later
+                        </button>
+                        <button id="close-daily-practice" class="daily-btn tertiary">
+                            ✕ Close
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        document.body.insertAdjacentHTML('beforeend', promptHTML);
+    }
+
+    startDailyPractice() {
+        // Remove the prompt overlay
+        const overlay = document.getElementById('daily-practice-overlay');
+        if (overlay) {
+            overlay.remove();
+        }
+        
+        // Prepare daily practice session
+        const learnedWordsArray = Array.from(this.learnedWords).map(id => 
+            this.words.find(w => w.id === id)
+        ).filter(word => word);
+        
+        if (learnedWordsArray.length === 0) {
+            this.showToast('No learned words available for practice.', 'info');
+            return;
+        }
+        
+        // Shuffle learned words for varied practice
+        this.dailyPracticeData.currentWords = this.shuffleArray(learnedWordsArray);
+        this.dailyPracticeData.currentIndex = 0;
+        this.dailyPracticeData.scores = [];
+        this.dailyPracticeData.isActive = true;
+        
+        this.showScreen('learning');
+        this.showDailyPracticeInterface();
+        this.startDailyPracticeSession();
+    }
+
+    skipDailyPractice() {
+        const overlay = document.getElementById('daily-practice-overlay');
+        if (overlay) {
+            overlay.remove();
+        }
+        this.showToast('Daily practice skipped. You can start it anytime from the home screen!', 'info');
+    }
+
+    closeDailyPractice() {
+        const overlay = document.getElementById('daily-practice-overlay');
+        if (overlay) {
+            overlay.remove();
+        }
+    }
+
+    showDailyPracticeInterface() {
+        // Hide other learning modes
+        document.getElementById('word-selection-phase').style.display = 'none';
+        document.getElementById('quiz-phase').style.display = 'none';
+        document.getElementById('word-display').style.display = 'none';
+        const pronunciationInterface = document.getElementById('pronunciation-practice');
+        if (pronunciationInterface) {
+            pronunciationInterface.style.display = 'none';
+        }
+        
+        // Show or create daily practice interface
+        let dailyInterface = document.getElementById('daily-practice-interface');
+        if (!dailyInterface) {
+            this.createDailyPracticeInterface();
+        } else {
+            dailyInterface.style.display = 'block';
+        }
+    }
+
+    createDailyPracticeInterface() {
+        const learningScreen = document.getElementById('learning-screen');
+        
+        const dailyHTML = `
+            <div id="daily-practice-interface" class="daily-practice-container">
+                <div class="daily-practice-header">
+                    <h3>🌅 Daily Practice</h3>
+                    <p>Review your learned words to strengthen your memory</p>
+                    <div class="daily-progress">
+                        <span id="daily-progress-text">Word 1 of 10</span>
+                        <div class="progress-bar">
+                            <div id="daily-progress-fill" class="progress-fill"></div>
+                        </div>
+                        <div class="streak-display">
+                            <span class="streak-icon">🔥</span>
+                            <span id="current-streak">${this.dailyPracticeData.streak} day streak</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="daily-word-card">
+                    <div class="word-display">
+                        <h2 id="daily-word">Loading...</h2>
+                        <p id="daily-translation">Loading...</p>
+                    </div>
+                    
+                    <div class="daily-question">
+                        <p id="daily-question-text">What does this word mean?</p>
+                        <div id="daily-options" class="daily-options">
+                            <!-- Options will be populated dynamically -->
+                        </div>
+                    </div>
+                    
+                    <div class="daily-feedback" id="daily-feedback" style="display: none;">
+                        <div class="feedback-content">
+                            <p id="daily-feedback-text"></p>
+                            <div class="word-details">
+                                <p><strong>Definition:</strong> <span id="daily-word-definition"></span></p>
+                                <p><strong>Example:</strong> <span id="daily-word-example"></span></p>
+                            </div>
+                        </div>
+                        <button id="daily-next-word" class="daily-btn primary">Next Word</button>
+                    </div>
+                </div>
+                
+                <div class="daily-controls">
+                    <button id="daily-play-audio" class="daily-control-btn">🔊 Listen</button>
+                    <button id="exit-daily-practice" class="daily-control-btn secondary">← Back to Home</button>
+                </div>
+            </div>
+        `;
+        
+        learningScreen.insertAdjacentHTML('beforeend', dailyHTML);
+        this.setupDailyPracticeEventListeners();
+    }
+
+    setupDailyPracticeEventListeners() {
+        this.addEventListenerSafely('daily-play-audio', 'click', () => {
+            if (this.dailyPracticeData.currentWords[this.dailyPracticeData.currentIndex]) {
+                this.speakWord(this.dailyPracticeData.currentWords[this.dailyPracticeData.currentIndex].english);
+            }
+        });
+        
+        this.addEventListenerSafely('daily-next-word', 'click', () => {
+            this.nextDailyWord();
+        });
+        
+        this.addEventListenerSafely('exit-daily-practice', 'click', () => {
+            this.exitDailyPractice();
+        });
+    }
+
+    startDailyPracticeSession() {
+        if (this.dailyPracticeData.currentWords.length === 0) {
+            this.showToast('No words available for daily practice.', 'warning');
+            return;
+        }
+        
+        this.displayCurrentDailyWord();
+    }
+
+    displayCurrentDailyWord() {
+        const currentIndex = this.dailyPracticeData.currentIndex;
+        const totalWords = this.dailyPracticeData.currentWords.length;
+        
+        if (currentIndex >= totalWords) {
+            this.completeDailyPractice();
+            return;
+        }
+        
+        const currentWord = this.dailyPracticeData.currentWords[currentIndex];
+        
+        // Update progress
+        document.getElementById('daily-progress-text').textContent = `Word ${currentIndex + 1} of ${totalWords}`;
+        const progressPercentage = (currentIndex / totalWords) * 100;
+        document.getElementById('daily-progress-fill').style.width = `${progressPercentage}%`;
+        
+        // Display word
+        document.getElementById('daily-word').textContent = currentWord.english;
+        document.getElementById('daily-translation').textContent = currentWord.turkish;
+        
+        // Create multiple choice question
+        this.createDailyQuestion(currentWord);
+        
+        // Hide feedback initially
+        document.getElementById('daily-feedback').style.display = 'none';
+    }
+
+    createDailyQuestion(currentWord) {
+        const questionTypes = ['turkish-meaning', 'definition', 'usage'];
+        const questionType = questionTypes[Math.floor(Math.random() * questionTypes.length)];
+        
+        const questionElement = document.getElementById('daily-question-text');
+        const optionsElement = document.getElementById('daily-options');
+        
+        let question, correctAnswer, wrongAnswers;
+        
+        switch (questionType) {
+            case 'turkish-meaning':
+                question = `What is the Turkish meaning of "${currentWord.english}"?`;
+                correctAnswer = currentWord.turkish;
+                wrongAnswers = this.getRandomTurkishTranslations(currentWord.turkish, 3);
+                break;
+                
+            case 'definition':
+                question = `What does "${currentWord.english}" mean?`;
+                correctAnswer = currentWord.definition || currentWord.turkish;
+                wrongAnswers = this.getRandomDefinitions(correctAnswer, 3);
+                break;
+                
+            case 'usage':
+                question = `Which sentence correctly uses "${currentWord.english}"?`;
+                correctAnswer = this.generateUsageExample(currentWord);
+                wrongAnswers = this.generateWrongUsageExamples(currentWord, 3);
+                break;
+        }
+        
+        questionElement.textContent = question;
+        
+        // Create options array and shuffle
+        const options = [correctAnswer, ...wrongAnswers];
+        const shuffledOptions = this.shuffleArray(options);
+        
+        // Generate option buttons
+        optionsElement.innerHTML = '';
+        shuffledOptions.forEach((option, index) => {
+            const button = document.createElement('button');
+            button.className = 'daily-option';
+            button.textContent = option;
+            button.onclick = () => this.selectDailyOption(option, correctAnswer, button);
+            optionsElement.appendChild(button);
+        });
+    }
+
+    selectDailyOption(selectedOption, correctAnswer, buttonElement) {
+        const isCorrect = selectedOption === correctAnswer;
+        const allOptions = document.querySelectorAll('.daily-option');
+        
+        // Disable all options
+        allOptions.forEach(btn => {
+            btn.disabled = true;
+            if (btn.textContent === correctAnswer) {
+                btn.classList.add('correct');
+            } else if (btn === buttonElement && !isCorrect) {
+                btn.classList.add('incorrect');
+            }
+        });
+        
+        // Record the result
+        this.dailyPracticeData.scores.push({
+            word: this.dailyPracticeData.currentWords[this.dailyPracticeData.currentIndex],
+            correct: isCorrect,
+            timestamp: Date.now()
+        });
+        
+        // Show feedback
+        this.showDailyFeedback(isCorrect);
+    }
+
+    showDailyFeedback(isCorrect) {
+        const currentWord = this.dailyPracticeData.currentWords[this.dailyPracticeData.currentIndex];
+        const feedbackElement = document.getElementById('daily-feedback');
+        const feedbackText = document.getElementById('daily-feedback-text');
+        const definitionElement = document.getElementById('daily-word-definition');
+        const exampleElement = document.getElementById('daily-word-example');
+        
+        if (isCorrect) {
+            feedbackText.innerHTML = '✅ Correct! Well done!';
+            feedbackElement.className = 'daily-feedback correct';
+        } else {
+            feedbackText.innerHTML = '❌ Not quite right. Let\'s review this word.';
+            feedbackElement.className = 'daily-feedback incorrect';
+        }
+        
+        definitionElement.textContent = currentWord.definition || currentWord.turkish;
+        exampleElement.textContent = this.generateUsageExample(currentWord);
+        
+        feedbackElement.style.display = 'block';
+    }
+
+    nextDailyWord() {
+        this.dailyPracticeData.currentIndex++;
+        this.displayCurrentDailyWord();
+    }
+
+    completeDailyPractice() {
+        const correctAnswers = this.dailyPracticeData.scores.filter(s => s.correct).length;
+        const totalQuestions = this.dailyPracticeData.scores.length;
+        const accuracy = Math.round((correctAnswers / totalQuestions) * 100);
+        
+        // Update streak and statistics
+        const today = new Date().toDateString();
+        const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000).toDateString();
+        
+        if (this.dailyPracticeData.lastPracticeDate === yesterday) {
+            this.dailyPracticeData.streak++;
+        } else if (this.dailyPracticeData.lastPracticeDate !== today) {
+            this.dailyPracticeData.streak = 1;
+        }
+        
+        this.dailyPracticeData.lastPracticeDate = today;
+        this.dailyPracticeData.totalDays++;
+        this.dailyPracticeData.isActive = false;
+        
+        this.saveDailyPracticeData();
+        
+        // Show completion message
+        const completionHTML = `
+            <div class="daily-practice-complete">
+                <h3>🎉 Daily Practice Complete!</h3>
+                <div class="completion-stats">
+                    <div class="stat-card">
+                        <span class="stat-number">${accuracy}%</span>
+                        <span class="stat-label">Accuracy</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number">${correctAnswers}/${totalQuestions}</span>
+                        <span class="stat-label">Correct</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number">${this.dailyPracticeData.streak}</span>
+                        <span class="stat-label">Day Streak</span>
+                    </div>
+                </div>
+                <div class="streak-message">
+                    ${this.getDailyStreakMessage()}
+                </div>
+                <div class="completion-actions">
+                    <button onclick="app.showScreen('home')" class="daily-btn primary">🏠 Back to Home</button>
+                    <button onclick="app.showStatistics()" class="daily-btn secondary">📊 View Progress</button>
+                </div>
+            </div>
+        `;
+        
+        const dailyInterface = document.getElementById('daily-practice-interface');
+        dailyInterface.innerHTML = completionHTML;
+        
+        // Show celebration toast
+        this.showToast(`Daily practice complete! ${accuracy}% accuracy - ${this.dailyPracticeData.streak} day streak!`, 'success');
+    }
+
+    getDailyStreakMessage() {
+        const streak = this.dailyPracticeData.streak;
+        
+        if (streak >= 30) {
+            return '🏆 Amazing! 30+ day streak! You\'re a vocabulary master!';
+        } else if (streak >= 14) {
+            return '🔥 Two weeks strong! Your dedication is paying off!';
+        } else if (streak >= 7) {
+            return '⭐ One week streak! Keep the momentum going!';
+        } else if (streak >= 3) {
+            return '🌟 Great consistency! You\'re building a strong habit!';
+        } else {
+            return '🌱 Every day counts! Keep practicing to build your streak!';
+        }
+    }
+
+    exitDailyPractice() {
+        if (this.dailyPracticeData.isActive) {
+            // Ask for confirmation if practice is incomplete
+            if (confirm('Are you sure you want to exit daily practice? Your progress will be lost.')) {
+                this.dailyPracticeData.isActive = false;
+                this.showScreen('home');
+            }
+        } else {
+            this.showScreen('home');
+        }
+    }
+
+    // Helper functions for daily practice
+    getRandomTurkishTranslations(correctAnswer, count) {
+        const allTranslations = this.words.map(w => w.turkish).filter(t => t !== correctAnswer);
+        return this.getRandomItems(allTranslations, count);
+    }
+
+    getRandomDefinitions(correctAnswer, count) {
+        const allDefinitions = this.words.map(w => w.definition || w.turkish).filter(d => d !== correctAnswer);
+        return this.getRandomItems(allDefinitions, count);
+    }
+
+    generateUsageExample(word) {
+        // Simple example generation - could be expanded with more sophisticated examples
+        const examples = {
+            noun: [`The ${word.english} is very important.`, `I need a new ${word.english}.`],
+            verb: [`I ${word.english} every day.`, `Please ${word.english} this.`],
+            adjective: [`This is very ${word.english}.`, `The ${word.english} book is here.`],
+        };
+        
+        const wordType = word.partOfSpeech || 'noun';
+        const exampleTemplates = examples[wordType] || examples.noun;
+        
+        return exampleTemplates[Math.floor(Math.random() * exampleTemplates.length)];
+    }
+
+    generateWrongUsageExamples(word, count) {
+        const wrongExamples = [
+            `The ${word.english} flew away quickly.`,
+            `I ${word.english} to the store yesterday.`,
+            `This ${word.english} is very colorful.`,
+            `Please ${word.english} me the answer.`
+        ];
+        
+        return this.getRandomItems(wrongExamples, count);
+    }
+
+    getRandomItems(array, count) {
+        const shuffled = this.shuffleArray([...array]);
+        return shuffled.slice(0, Math.min(count, shuffled.length));
+    }
+
+    // Add daily practice button to home screen
+    addDailyPracticeToHome() {
+        const learnedCount = this.learnedWords.size;
+        if (learnedCount === 0) return;
+        
+        const today = new Date().toDateString();
+        const lastPractice = this.dailyPracticeData.lastPracticeDate;
+        
+        // Only show if not practiced today
+        if (lastPractice === today) return;
+        
+        const homeScreen = document.getElementById('home-screen');
+        const existingButton = document.getElementById('daily-practice-home-btn');
+        
+        if (existingButton) {
+            existingButton.remove();
+        }
+        
+        const dailyPracticeBtn = document.createElement('button');
+        dailyPracticeBtn.id = 'daily-practice-home-btn';
+        dailyPracticeBtn.className = 'main-btn daily-practice-home';
+        dailyPracticeBtn.innerHTML = `
+            <span class="btn-icon">🌅</span>
+            Daily Practice (${learnedCount} words)
+        `;
+        dailyPracticeBtn.onclick = () => this.startDailyPractice();
+        
+        // Insert after the main buttons
+        const buttonContainer = homeScreen.querySelector('.main-buttons');
+        buttonContainer.appendChild(dailyPracticeBtn);
     }
 }
 
