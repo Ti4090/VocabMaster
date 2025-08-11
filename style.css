@@ -7107,14 +7107,20 @@ input:focus, textarea:focus, select:focus, button:focus {
     color: #ffffff !important;
 }
 
-/* Additional black theme specific fixes */
+/* Comprehensive black theme section fixes */
 [data-theme="black"] .data-management-section,
 [data-theme="black"] .category-management,
 [data-theme="black"] .notes-section,
 [data-theme="black"] .all-words-section,
 [data-theme="black"] .word-list,
 [data-theme="black"] .category-list,
-[data-theme="black"] .notes-list {
+[data-theme="black"] .notes-list,
+[data-theme="black"] .add-category-section,
+[data-theme="black"] .add-note-section,
+[data-theme="black"] .categories-content,
+[data-theme="black"] .notes-content,
+[data-theme="black"] .dictionary-controls,
+[data-theme="black"] .dictionary-stats {
     background: #000000 !important;
     color: #ffffff !important;
 }
@@ -7125,7 +7131,16 @@ input:focus, textarea:focus, select:focus, button:focus {
 [data-theme="black"] .all-words-section *,
 [data-theme="black"] .word-list *,
 [data-theme="black"] .category-list *,
-[data-theme="black"] .notes-list * {
+[data-theme="black"] .notes-list *,
+[data-theme="black"] .add-category-section *,
+[data-theme="black"] .add-note-section *,
+[data-theme="black"] .categories-content *,
+[data-theme="black"] .notes-content *,
+[data-theme="black"] .dictionary-controls *,
+[data-theme="black"] .dictionary-stats *,
+[data-theme="black"] .quiz-settings *,
+[data-theme="black"] .setting-group *,
+[data-theme="black"] .quiz-customization * {
     color: #ffffff !important;
 }
 
@@ -7160,8 +7175,27 @@ input:focus, textarea:focus, select:focus, button:focus {
 [data-theme="black"] .favorite-words-screen,
 [data-theme="black"] .favorite-words-screen *,
 [data-theme="black"] .learning-screen,
-[data-theme="black"] .learning-screen * {
+[data-theme="black"] .learning-screen *,
+[data-theme="black"] .data-management-screen,
+[data-theme="black"] .data-management-screen *,
+[data-theme="black"] .categories-screen,
+[data-theme="black"] .categories-screen *,
+[data-theme="black"] .notes-screen,
+[data-theme="black"] .notes-screen *,
+[data-theme="black"] .dictionary-screen,
+[data-theme="black"] .dictionary-screen * {
     color: #ffffff !important;
+}
+
+/* Black theme backgrounds for sections */
+[data-theme="black"] .quiz-customization,
+[data-theme="black"] .data-management-screen,
+[data-theme="black"] .categories-screen,
+[data-theme="black"] .notes-screen,
+[data-theme="black"] .dictionary-screen,
+[data-theme="black"] .difficult-words-screen,
+[data-theme="black"] .favorite-words-screen {
+    background: #000000 !important;
 }
 
 [data-theme="black"] button,
@@ -7180,6 +7214,40 @@ input:focus, textarea:focus, select:focus, button:focus {
     background: #333333 !important;
     color: #ffffff !important;
     border-color: rgba(255, 255, 255, 0.5) !important;
+}
+
+/* Black theme comprehensive override - FINAL FIX */
+[data-theme="black"] {
+    background: #000000 !important;
+    color: #ffffff !important;
+}
+
+/* All black theme elements must have white text */
+[data-theme="black"] *:not(button):not(.main-btn):not(.action-btn):not(.mode-btn):not(.quiz-option) {
+    color: #ffffff !important;
+}
+
+/* Black theme form elements */
+[data-theme="black"] input,
+[data-theme="black"] textarea,
+[data-theme="black"] select,
+[data-theme="black"] option {
+    background: #1a1a1a !important;
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.4) !important;
+}
+
+/* Black theme card and container backgrounds */
+[data-theme="black"] .word-item,
+[data-theme="black"] .category-card,
+[data-theme="black"] .quiz-option,
+[data-theme="black"] .stat-item,
+[data-theme="black"] .modal-content,
+[data-theme="black"] .add-category-section,
+[data-theme="black"] .add-note-section {
+    background: #1a1a1a !important;
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.3) !important;
 }
 
 /* Enhanced Word Card Interactions - Additional Animations */
