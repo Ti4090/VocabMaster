@@ -551,7 +551,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--text-color) !important;
+    color: #000000 !important; /* Force black text for all themes */
 }
 
 .quiz-option:hover {
@@ -8154,6 +8154,24 @@ input:focus, textarea:focus, select:focus, button:focus {
     .daily-control-btn {
         width: 200px;
     }
+}
+
+/* COMPREHENSIVE QUIZ OPTION TEXT FIX FOR ALL THEMES */
+.quiz-option,
+.daily-option,
+.option,
+[data-theme] .quiz-option,
+[data-theme] .daily-option,
+[data-theme] .option,
+[data-theme="black"] .quiz-option,
+[data-theme="white"] .quiz-option,
+[data-theme="green"] .quiz-option,
+[data-theme="orange"] .quiz-option,
+[data-theme="red"] .quiz-option,
+[data-theme="blue"] .quiz-option,
+[data-theme="pink"] .quiz-option {
+    color: #000000 !important;
+    font-weight: 500 !important;
 }
 
 /* ABSOLUTE QUIZ TEXT VISIBILITY - FORCE BLACK TEXT EVERYWHERE */

@@ -699,7 +699,7 @@ class VocabularyApp {
             return;
         }
         this.selectedQuizWords = this.words.slice();
-        this.startWordDisplay();
+        this.startQuiz(); // Start quiz instead of word display
     }
 
     startRepeatNumber() {
@@ -719,7 +719,7 @@ class VocabularyApp {
         // Select random words
         const shuffled = this.words.slice().sort(() => 0.5 - Math.random());
         this.selectedQuizWords = shuffled.slice(0, count);
-        this.startWordDisplay();
+        this.startQuiz(); // Start quiz instead of word display
     }
 
     startLearnedWordsPractice() {
@@ -986,6 +986,58 @@ class VocabularyApp {
             default:
                 return 'mixed';
         }
+    }
+    
+    startFavoriteQuiz(quizType) {
+        const favoriteWords = this.words.filter(word => this.favoriteWords.has(word.id));
+        
+        if (favoriteWords.length === 0) {
+            this.showToast('No favorite words to practice.', 'warning');
+            return;
+        }
+
+        // Get settings from the UI
+        const countSelect = document.getElementById('favorite-quiz-count');
+        const shuffleSelect = document.getElementById('favorite-quiz-shuffle');
+        
+        let wordCount = favoriteWords.length;
+        let strategy = 'random';
+        
+        if (countSelect && countSelect.value !== 'all') {
+            wordCount = parseInt(countSelect.value);
+        }
+        
+        if (shuffleSelect) {
+            strategy = shuffleSelect.value;
+        }
+        
+        // Apply quiz settings
+        let selectedWords = favoriteWords;
+        if (strategy === 'random') {
+            selectedWords = favoriteWords.sort(() => 0.5 - Math.random());
+        } else if (strategy === 'difficulty') {
+            selectedWords = favoriteWords.sort((a, b) => {
+                const aDifficulty = this.difficultWords.has(a.id) ? 1 : 0;
+                const bDifficulty = this.difficultWords.has(b.id) ? 1 : 0;
+                return bDifficulty - aDifficulty;
+            });
+        } else if (strategy === 'alphabetical') {
+            selectedWords = favoriteWords.sort((a, b) => a.english.localeCompare(b.english));
+        }
+        
+        // Limit word count
+        selectedWords = selectedWords.slice(0, Math.min(wordCount, selectedWords.length));
+        
+        this.selectedQuizWords = selectedWords;
+        this.quizPhase = this.getQuizPhaseFromType(quizType);
+        
+        // Navigate to learning screen and start quiz
+        this.showScreen('learning');
+        
+        // Start the quiz after a brief delay
+        setTimeout(() => {
+            this.startQuiz();
+        }, 100);
     }
 
     startListeningPractice() {
