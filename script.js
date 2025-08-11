@@ -722,8 +722,17 @@ class VocabularyApp {
             this.showToast('No learned words to practice yet.', 'warning');
             return;
         }
+        
+        // Set up learned words for quiz directly
         this.selectedQuizWords = learnedWords;
-        this.startWordDisplay();
+        this.quizPhase = 'mixed';
+        
+        // Hide word selection phase and start quiz
+        document.getElementById('word-selection-phase').style.display = 'none';
+        document.getElementById('quiz-personalization').style.display = 'none';
+        
+        // Start the quiz directly
+        this.startQuiz();
     }
 
     startDifficultWordsPractice() {
@@ -732,8 +741,17 @@ class VocabularyApp {
             this.showToast('No difficult words marked yet.', 'warning');
             return;
         }
+        
+        // Set up difficult words for quiz directly  
         this.selectedQuizWords = difficultWords;
-        this.startWordDisplay();
+        this.quizPhase = 'mixed';
+        
+        // Hide word selection phase and start quiz
+        document.getElementById('word-selection-phase').style.display = 'none';
+        document.getElementById('quiz-personalization').style.display = 'none';
+        
+        // Start the quiz directly
+        this.startQuiz();
     }
 
     startFavoriteWordsPractice() {
@@ -743,8 +761,16 @@ class VocabularyApp {
             return;
         }
         
-        // Show favorite words quiz interface instead of just word display
-        this.showFavoriteWordsQuizInterface();
+        // Set up favorite words for quiz directly
+        this.selectedQuizWords = favoriteWords;
+        this.quizPhase = 'mixed';
+        
+        // Hide word selection phase and start quiz
+        document.getElementById('word-selection-phase').style.display = 'none';
+        document.getElementById('quiz-personalization').style.display = 'none';
+        
+        // Start the quiz directly
+        this.startQuiz();
     }
 
     showFavoriteWordsQuizInterface() {
@@ -2435,35 +2461,11 @@ class VocabularyApp {
 
 
     // Specialized Practice Modes
-    startLearnedWordsPractice() {
-        const learnedWords = this.words.filter(word => this.learnedWords.has(word.id));
-        if (learnedWords.length === 0) {
-            this.showToast('No learned words found. Mark some words as learned first!', 'warning');
-            return;
-        }
-        this.selectedQuizWords = learnedWords.slice(0, 10);
-        this.startWordDisplay();
-    }
+    // Duplicate function removed - using the main one above
 
-    startDifficultWordsPractice() {
-        const difficultWords = this.words.filter(word => this.difficultWords.includes(word.id));
-        if (difficultWords.length === 0) {
-            this.showToast('No difficult words found. Mark some words as difficult first!', 'warning');
-            return;
-        }
-        this.selectedQuizWords = difficultWords.slice(0, 10);
-        this.startQuiz();
-    }
+    // Duplicate function removed - using the main one above
 
-    startFavoriteWordsPractice() {
-        const favoriteWords = this.words.filter(word => this.favoriteWords.includes(word.id));
-        if (favoriteWords.length === 0) {
-            this.showToast('No favorite words found. Mark some words as favorites first!', 'warning');
-            return;
-        }
-        this.selectedQuizWords = favoriteWords.slice(0, 10);
-        this.startWordDisplay();
-    }
+    // Duplicate function removed - using the main one above
 
     showRepeatPractice() {
         document.getElementById('repeat-selection').style.display = 'block';
