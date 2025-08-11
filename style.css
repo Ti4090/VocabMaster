@@ -991,8 +991,8 @@ input[type="file"]:focus {
 
 [data-theme="red"] input[type="file"] {
     background: rgba(255, 255, 255, 0.95) !important;
-    color: #721c24 !important;
-    border-color: rgba(248, 113, 113, 0.3) !important;
+    color: #7f1d1d !important;
+    border-color: rgba(220, 38, 38, 0.3) !important;
 }
 
 [data-theme="blue"] input[type="file"] {
@@ -1011,6 +1011,55 @@ input[type="file"]:focus {
     background: rgba(255, 255, 255, 0.95) !important;
     color: #1e293b !important;
     border-color: #cbd5e1 !important;
+}
+
+/* Add Words Form - Theme-specific styling */
+[data-theme="black"] .word-form {
+    background: #1a1a1a !important;
+    border: 1px solid rgba(255, 255, 255, 0.3) !important;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5) !important;
+}
+
+[data-theme="white"] .word-form {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.1) !important;
+}
+
+[data-theme="green"] .word-form {
+    background: rgba(240, 253, 244, 0.95) !important;
+    border: 1px solid rgba(34, 197, 94, 0.3) !important;
+    box-shadow: 0 8px 25px rgba(34, 197, 94, 0.15) !important;
+}
+
+[data-theme="orange"] .word-form {
+    background: rgba(255, 245, 235, 0.95) !important;
+    border: 1px solid rgba(253, 116, 108, 0.3) !important;
+    box-shadow: 0 8px 25px rgba(253, 116, 108, 0.15) !important;
+}
+
+[data-theme="red"] .word-form {
+    background: rgba(254, 242, 242, 0.95) !important;
+    border: 1px solid rgba(220, 38, 38, 0.3) !important;
+    box-shadow: 0 8px 25px rgba(220, 38, 38, 0.15) !important;
+}
+
+[data-theme="blue"] .word-form {
+    background: rgba(235, 248, 255, 0.95) !important;
+    border: 1px solid rgba(66, 153, 225, 0.3) !important;
+    box-shadow: 0 8px 25px rgba(66, 153, 225, 0.15) !important;
+}
+
+[data-theme="pink"] .word-form {
+    background: rgba(253, 242, 248, 0.95) !important;
+    border: 1px solid rgba(237, 100, 166, 0.3) !important;
+    box-shadow: 0 8px 25px rgba(237, 100, 166, 0.15) !important;
+}
+
+[data-theme="default"] .word-form {
+    background: rgba(255, 255, 255, 0.95) !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.1) !important;
 }
 
 .form-group {
@@ -2125,24 +2174,24 @@ input[type="file"]:focus {
     color: #5a1f15 !important;
 }
 
-/* Red Theme */
+/* Red Theme - Passion Red */
 [data-theme="red"] {
-    --primary-color: #e53e3e;
-    --primary-dark: #c53030;
-    --secondary-color: #fc8181;
-    --accent-color: #feb2b2;
-    --bg-color: #fff5f5;
-    --text-color: #742a2a;
+    --primary-color: #dc2626;
+    --primary-dark: #b91c1c;
+    --secondary-color: #ef4444;
+    --accent-color: #f87171;
+    --bg-color: #fef2f2;
+    --text-color: #7f1d1d;
     --card-bg: rgba(255, 255, 255, 0.9);
-    --border-color: #fed7d7;
-    --success-color: #48bb78;
-    --warning-color: #ed8936;
-    --error-color: #f56565;
-    --shadow-color: rgba(229, 62, 62, 0.2);
+    --border-color: #fecaca;
+    --success-color: #22c55e;
+    --warning-color: #f59e0b;
+    --error-color: #ef4444;
+    --shadow-color: rgba(220, 38, 38, 0.3);
     --glass-bg: rgba(255, 255, 255, 0.25);
-    --hover-bg: rgba(229, 62, 62, 0.1);
+    --hover-bg: rgba(220, 38, 38, 0.1);
     --input-bg: rgba(255, 255, 255, 0.9);
-    background: linear-gradient(135deg, #fff5f5 0%, #fed7d7 50%, #fbb6ce 100%);
+    background: linear-gradient(135deg, #fef2f2 0%, #fecaca 50%, #f87171 100%);
 }
 
 [data-theme="red"] .container,
@@ -2159,18 +2208,18 @@ input[type="file"]:focus {
 [data-theme="red"] .favorite-quiz-header,
 [data-theme="red"] .quiz-settings,
 [data-theme="red"] .favorite-words-preview {
-    background: rgba(255, 245, 245, 0.95) !important;
-    border-color: rgba(229, 62, 62, 0.3) !important;
-    color: #4a1a1a !important;
+    background: rgba(254, 242, 242, 0.95) !important;
+    border-color: rgba(220, 38, 38, 0.3) !important;
+    color: #7f1d1d !important;
 }
 
 [data-theme="red"] .mode-btn,
 [data-theme="red"] .main-btn,
 [data-theme="red"] .quiz-option,
 [data-theme="red"] .quiz-type-btn {
-    background: linear-gradient(135deg, #e53e3e, #fc8181) !important;
+    background: linear-gradient(135deg, #dc2626, #ef4444) !important;
     color: white !important;
-    border-color: #e53e3e !important;
+    border-color: #dc2626 !important;
 }
 
 [data-theme="red"] h1,
@@ -2186,23 +2235,23 @@ input[type="file"]:focus {
 [data-theme="red"] .quiz-title,
 [data-theme="red"] .quiz-desc,
 [data-theme="red"] .stat-label {
-    color: #742a2a !important;
+    color: #7f1d1d !important;
 }
 
 [data-theme="red"] input,
 [data-theme="red"] textarea,
 [data-theme="red"] select {
     background: rgba(255, 255, 255, 0.95) !important;
-    color: #742a2a !important;
-    border-color: rgba(229, 62, 62, 0.3) !important;
+    color: #7f1d1d !important;
+    border-color: rgba(220, 38, 38, 0.3) !important;
 }
 
 [data-theme="red"] .word-item,
 [data-theme="red"] .category-card,
 [data-theme="red"] .stat-item {
-    background: rgba(254, 215, 215, 0.4) !important;
-    border-color: rgba(229, 62, 62, 0.5) !important;
-    color: #4a1a1a !important;
+    background: rgba(254, 202, 202, 0.6) !important;
+    border-color: rgba(220, 38, 38, 0.4) !important;
+    color: #7f1d1d !important;
 }
 
 /* Blue Theme */

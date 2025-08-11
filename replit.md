@@ -32,6 +32,8 @@ Recent User Requests (January 2025):
 - Fixed text visibility issues in data management, categories, notes, and all words sections for black theme (January 11, 2025)
 - Fixed green theme to use actual natural green colors instead of teal/aqua palette (January 11, 2025)
 - Updated default theme to be more professional and subtle like a normal website, removing overly colorful elements (January 11, 2025)
+- Fixed red theme to use proper passion red colors with vibrant red gradients and styling (January 11, 2025)
+- Added comprehensive CSS styling for file input elements and add words form across all themes (January 11, 2025)
 
 ## System Architecture
 
