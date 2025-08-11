@@ -2118,8 +2118,88 @@ input[type="file"]:focus {
 [data-theme="black"] .word-list,
 [data-theme="black"] .difficult-words-list,
 [data-theme="black"] .favorite-words-list,
-[data-theme="black"] .practice-words {
-    background: #000000 !important;
+[data-theme="black"] .practice-words,
+[data-theme="black"] .word-item,
+[data-theme="black"] .category-card,
+[data-theme="black"] .stat-item,
+[data-theme="black"] .mode-btn,
+[data-theme="black"] .main-btn,
+[data-theme="black"] .action-btn {
+    background: #1a1a1a !important;
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.3) !important;
+}
+
+/* Fix all text elements in black theme */
+[data-theme="black"] .word-info h4,
+[data-theme="black"] .word-info p,
+[data-theme="black"] .word-info .word-category,
+[data-theme="black"] .category-card h3,
+[data-theme="black"] .category-card p,
+[data-theme="black"] .category-stats,
+[data-theme="black"] .mode-title,
+[data-theme="black"] .mode-desc,
+[data-theme="black"] .stat-number,
+[data-theme="black"] .stats-overview h3,
+[data-theme="black"] .stats-overview p,
+[data-theme="black"] .tab-content *:not(.main-btn):not(.action-btn):not(.mode-btn):not(.quiz-option):not(button),
+[data-theme="black"] .management-section *:not(.main-btn):not(.action-btn):not(.mode-btn):not(.quiz-option):not(button),
+[data-theme="black"] .categories-section *:not(.main-btn):not(.action-btn):not(.mode-btn):not(.quiz-option):not(button),
+[data-theme="black"] .notes-section *:not(.main-btn):not(.action-btn):not(.mode-btn):not(.quiz-option):not(button),
+[data-theme="black"] .dictionary-controls *:not(.main-btn):not(.action-btn):not(.mode-btn):not(.quiz-option):not(button),
+[data-theme="black"] .progress-details *:not(.main-btn):not(.action-btn):not(.mode-btn):not(.quiz-option):not(button) {
+    color: #ffffff !important;
+}
+
+/* Fix cards and containers */
+[data-theme="black"] .stats-card,
+[data-theme="black"] .progress-card,
+[data-theme="black"] .analysis-card,
+[data-theme="black"] .report-card,
+[data-theme="black"] .overview-card,
+[data-theme="black"] .category-overview,
+[data-theme="black"] .performance-metrics,
+[data-theme="black"] .progress-tracking {
+    background: #1a1a1a !important;
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.3) !important;
+}
+
+/* Fix all card content text */
+[data-theme="black"] .stats-card *,
+[data-theme="black"] .progress-card *,
+[data-theme="black"] .analysis-card *,
+[data-theme="black"] .report-card *,
+[data-theme="black"] .overview-card *,
+[data-theme="black"] .category-overview *,
+[data-theme="black"] .performance-metrics *,
+[data-theme="black"] .progress-tracking * {
+    color: #ffffff !important;
+}
+
+/* Fix specific components that might have white text issues */
+[data-theme="black"] .progress-circle,
+[data-theme="black"] .progress-text,
+[data-theme="black"] .completion-rate,
+[data-theme="black"] .streak-info,
+[data-theme="black"] .achievement-badge,
+[data-theme="black"] .timeline-item,
+[data-theme="black"] .activity-item,
+[data-theme="black"] .recommendation-item {
+    background: #1a1a1a !important;
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.3) !important;
+}
+
+/* Ensure all nested elements have white text */
+[data-theme="black"] .progress-circle *,
+[data-theme="black"] .progress-text *,
+[data-theme="black"] .completion-rate *,
+[data-theme="black"] .streak-info *,
+[data-theme="black"] .achievement-badge *,
+[data-theme="black"] .timeline-item *,
+[data-theme="black"] .activity-item *,
+[data-theme="black"] .recommendation-item * {
     color: #ffffff !important;
 }
 
@@ -8163,7 +8243,6 @@ input:focus, textarea:focus, select:focus, button:focus {
 [data-theme] .quiz-option,
 [data-theme] .daily-option,
 [data-theme] .option,
-[data-theme="black"] .quiz-option,
 [data-theme="white"] .quiz-option,
 [data-theme="green"] .quiz-option,
 [data-theme="orange"] .quiz-option,
@@ -8171,6 +8250,16 @@ input:focus, textarea:focus, select:focus, button:focus {
 [data-theme="blue"] .quiz-option,
 [data-theme="pink"] .quiz-option {
     color: #000000 !important;
+    font-weight: 500 !important;
+}
+
+/* Black theme quiz options need white text for visibility */
+[data-theme="black"] .quiz-option,
+[data-theme="black"] .daily-option,
+[data-theme="black"] .option {
+    color: #ffffff !important;
+    background: #1a1a1a !important;
+    border-color: rgba(255, 255, 255, 0.3) !important;
     font-weight: 500 !important;
 }
 
